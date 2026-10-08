@@ -1,0 +1,10 @@
+*
+!.gitignore
+!src/
+!src/**
+!scripts/
+!scripts/**
+
+# Python 运行缓存是生成文件，不进入代码版本。
+**/__pycache__/
+*.py[cod]
