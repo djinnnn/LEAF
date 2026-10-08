@@ -15,7 +15,9 @@ import sys
 # 从脚本位置确定仓库路径，使脚本不依赖调用时的工作目录。
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 PREPROCESSOR_DIR = REPOSITORY_ROOT / "src" / "rfc-preprocessor"
-DEFAULT_XML_PATH = REPOSITORY_ROOT / "corpus" / "rfcxml" / "doq" / "rfc9250.xml"
+RFCXML_DIR = REPOSITORY_ROOT / "corpus" / "rfcxml"
+REFERENCE_XML_DIR = RFCXML_DIR / "reference"
+DEFAULT_XML_PATH = RFCXML_DIR / "doq" / "rfc9250.xml"
 
 # 当前源码目录带有连字符，不能作为普通 Python package 导入；先让其中的
 # data_models 等模块可被解析器和引用解析器正常找到。
@@ -44,6 +46,10 @@ REFERENCE_RESOLVER = _load_module(
     "reference_resolver",
     PREPROCESSOR_DIR / "reference_resolver.py",
 )
+RFC_FETCHER = _load_module(
+    "rfc_fetcher",
+    PREPROCESSOR_DIR / "rfc_fetcher.py",
+)
 GRAPH_VISUALIZER = _load_module(
     "rfc_graph_visualizer",
     REPOSITORY_ROOT / "scripts" / "rfc_graph_visualizer.py",
@@ -52,6 +58,21 @@ GRAPH_EXPORTER = _load_module(
     "rfc_graph_exporter",
     REPOSITORY_ROOT / "scripts" / "rfc_graph_exporter.py",
 )
+
+# 下载器只负责 reference 专用缓存；根目录中已有的 RFC 由下面的查找函数复用。
+REFERENCE_FETCHER = RFC_FETCHER.RFCXMLFetcher(REFERENCE_XML_DIR)
+
+
+def _get_reference_xml(document_id: str) -> Path:
+    """优先返回 corpus 已有 RFCXML，否则下载到 reference 目录。"""
+
+    # 已知 RFC 可能已经作为实验输入放在 rfcxml 根目录，直接复用以避免重复下载。
+    existing_path = RFCXML_DIR / f"{document_id.lower()}.xml"
+    if existing_path.is_file():
+        return existing_path
+
+    # reference 缓存检查、下载校验和原子写入统一交给现有 RFCXMLFetcher。
+    return REFERENCE_FETCHER.get_or_download(document_id)
 
 
 def _preview(text: str, limit: int = 100) -> str:
@@ -86,7 +107,18 @@ def inspect_graph(
     # S0 解析负责生成 Document、Section、Block、BCP14Anchor 和 Reference。
     graph = RFC_PARSER.parse_rfc_file(xml_path)
 
-    # 引用解析只解析当前图中可确定的目标；缺失的外部 RFC 不在查看脚本中下载。
+    # 仅以主 RFC 初次产生的引用作为扩展起点，保证新增 RFC 的引用不会进入第二层。
+    primary_reference_ids = tuple(graph.references)
+    loaded_document_ids = REFERENCE_RESOLVER.expand_reference_closure(
+        graph,
+        primary_reference_ids,
+        fetch_document=_get_reference_xml,
+        parse_document=RFC_PARSER.parse_rfc_file,
+        max_depth=1,
+        max_documents=len(primary_reference_ids),
+    )
+
+    # 扩展完成后统一统计最终状态，此时第一层 RFC 目标应已绑定到图中节点。
     reference_statuses = REFERENCE_RESOLVER.resolve_references(graph)
 
     # CONTAINS 与 NEXT 由外键和 position 派生，因此这里只统计而不新增冗余边对象。
@@ -105,6 +137,7 @@ def inspect_graph(
     # 汇总各类记录，让一次运行即可确认解析规模和引用解析状态。
     block_kinds = Counter(block.kind.value for block in graph.blocks.values())
     print(f"RFCXML: {xml_path}")
+    print(f"first-level RFC documents loaded: {len(loaded_document_ids)}")
     print(
         "nodes/records: "
         f"documents={len(graph.documents)} "

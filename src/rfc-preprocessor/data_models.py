@@ -63,14 +63,28 @@ class ReferenceTargetKind(str, Enum):
     EXTERNAL = "external"
 
 
+class DocumentSourceFormat(str, Enum):
+    """Document 的本地来源格式。"""
+
+    RFCXML = "rfcxml"
+    TEXT = "text"
+
+
 @dataclass(frozen=True)
 class Document:
-    """一份本地 RFC 文档及其来源信息。"""
+    """一份本地 RFC 文档及其来源信息。
+
+    RFCXML 来源的结构内容保存在 Section 和 Block 中，``text`` 为 ``None``。
+    无法可靠转换为 RFCXML 的纯文本 RFC 不伪造结构，而是把完整内容保存在
+    ``text`` 中，供后续检索工具按 Document 粒度读取。
+    """
 
     id: str
-    xml_path: Path
+    source_path: Path
+    source_format: DocumentSourceFormat
     title: str | None = None
     sha256: str | None = None
+    text: str | None = None
 
 
 @dataclass(frozen=True)

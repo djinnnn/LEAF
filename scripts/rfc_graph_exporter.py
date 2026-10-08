@@ -17,13 +17,15 @@ def write_graph_json(graph: DocumentGraph, output_path: Path) -> None:
 
     # 每类记录按 ID 排序，使相同输入总能产生顺序稳定、便于 diff 的文件。
     payload = {
-        "schema_version": 1,
+        "schema_version": 2,
         "documents": [
             {
                 "id": document.id,
-                "xml_path": str(document.xml_path),
+                "source_path": str(document.source_path),
+                "source_format": document.source_format.value,
                 "title": document.title,
                 "sha256": document.sha256,
+                "text": document.text,
             }
             for document in sorted(graph.documents.values(), key=lambda item: item.id)
         ],

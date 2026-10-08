@@ -22,6 +22,7 @@ from data_models import (
     BlockKind,
     Document,
     DocumentGraph,
+    DocumentSourceFormat,
     Reference,
     Section,
 )
@@ -29,6 +30,11 @@ from data_models import (
 
 _SECTION_NUMBER_PATTERN = re.compile(
     r"(?:sect|section)-(.+)",
+    flags=re.IGNORECASE,
+)
+
+_RFC_TEXT_FILENAME_PATTERN = re.compile(
+    r"rfc(\d+)\.txt",
     flags=re.IGNORECASE,
 )
 
@@ -53,9 +59,42 @@ def parse_rfc_files(xml_paths: Iterable[Path]) -> DocumentGraph:
 
 
 def parse_rfc_file(xml_path: Path) -> DocumentGraph:
-    """解析一份 RFCXML；该函数主要用于单文档测试和调试。"""
+    """解析一份 RFCXML，或将无法结构化的 RFC TXT 保存为 Document。"""
+
+    # TXT fallback 只建立 Document 节点，不通过正则猜测 Section 或 Block 结构。
+    if xml_path.suffix.casefold() == ".txt":
+        return _parse_rfc_text_file(xml_path)
 
     return parse_rfc_files([xml_path])
+
+
+def _parse_rfc_text_file(text_path: Path) -> DocumentGraph:
+    """将整份 RFC TXT 保存为没有 Section/Block 的 DocumentGraph。"""
+
+    # reference 缓存使用稳定的 rfc<number>.txt 文件名，以此确定 Document ID。
+    resolved_path = text_path.resolve()
+    match = _RFC_TEXT_FILENAME_PATTERN.fullmatch(resolved_path.name)
+    if match is None:
+        raise ValueError(f"RFC text filename must be rfc<number>.txt: {resolved_path}")
+
+    # 官方 RFC 文本按 UTF-8 读取；原始字节哈希用于实验 provenance。
+    data = resolved_path.read_bytes()
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError as error:
+        raise ValueError(f"RFC text is not UTF-8: {resolved_path}") from error
+
+    # 纯文本来源不推测标题或内部结构，完整内容直接附着在 Document 上。
+    document_id = f"RFC{match.group(1)}"
+    graph = DocumentGraph()
+    graph.documents[document_id] = Document(
+        id=document_id,
+        source_path=resolved_path,
+        source_format=DocumentSourceFormat.TEXT,
+        sha256=hashlib.sha256(data).hexdigest(),
+        text=text,
+    )
+    return graph
 
 
 class _DocumentScanner:
@@ -90,7 +129,8 @@ class _DocumentScanner:
         title = _extract_text(title_element) if title_element is not None else None
         self.graph.documents[self.document_id] = Document(
             id=self.document_id,
-            xml_path=self.xml_path,
+            source_path=self.xml_path,
+            source_format=DocumentSourceFormat.RFCXML,
             title=title or None,
             sha256=hashlib.sha256(data).hexdigest(),
         )
