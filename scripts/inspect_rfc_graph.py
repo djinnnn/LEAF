@@ -44,6 +44,10 @@ REFERENCE_RESOLVER = _load_module(
     "reference_resolver",
     PREPROCESSOR_DIR / "reference_resolver.py",
 )
+GRAPH_VISUALIZER = _load_module(
+    "rfc_graph_visualizer",
+    REPOSITORY_ROOT / "scripts" / "rfc_graph_visualizer.py",
+)
 
 
 def _preview(text: str, limit: int = 100) -> str:
@@ -65,7 +69,11 @@ def _print_samples(title: str, rows: list[str], limit: int) -> None:
         print(f"  {row}")
 
 
-def inspect_graph(xml_path: Path, sample_limit: int) -> None:
+def inspect_graph(
+    xml_path: Path,
+    sample_limit: int,
+    html_path: Path | None = None,
+) -> None:
     """解析 RFCXML、解析本地图引用，并打印图摘要与样例。"""
 
     # S0 解析负责生成 Document、Section、Block、BCP14Anchor 和 Reference。
@@ -153,6 +161,11 @@ def inspect_graph(xml_path: Path, sample_limit: int) -> None:
     ]
     _print_samples("References", reference_rows, sample_limit)
 
+    # HTML 输出是显式可选项；未提供路径时保持原有纯终端行为。
+    if html_path is not None:
+        GRAPH_VISUALIZER.write_graph_html(graph, html_path)
+        print(f"\nHTML visualization: {html_path}")
+
 
 def _build_argument_parser() -> argparse.ArgumentParser:
     """定义查看脚本的命令行参数。"""
@@ -172,6 +185,11 @@ def _build_argument_parser() -> argparse.ArgumentParser:
         default=3,
         help="number of sample records to show for each category (default: 3)",
     )
+    parser.add_argument(
+        "--html",
+        type=Path,
+        help="write a self-contained HTML graph visualization to this path",
+    )
     return parser
 
 
@@ -186,7 +204,9 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     # 将解析错误收敛为非零退出码，方便未来在自动化脚本中调用。
     try:
-        inspect_graph(args.xml.resolve(), args.samples)
+        # 相对输出路径按照当前调用目录解析，并传给可视化模块进行安全检查。
+        html_path = args.html.resolve() if args.html is not None else None
+        inspect_graph(args.xml.resolve(), args.samples, html_path)
     except (OSError, RuntimeError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
