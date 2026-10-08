@@ -48,6 +48,10 @@ GRAPH_VISUALIZER = _load_module(
     "rfc_graph_visualizer",
     REPOSITORY_ROOT / "scripts" / "rfc_graph_visualizer.py",
 )
+GRAPH_EXPORTER = _load_module(
+    "rfc_graph_exporter",
+    REPOSITORY_ROOT / "scripts" / "rfc_graph_exporter.py",
+)
 
 
 def _preview(text: str, limit: int = 100) -> str:
@@ -73,6 +77,9 @@ def inspect_graph(
     xml_path: Path,
     sample_limit: int,
     html_path: Path | None = None,
+    json_path: Path | None = None,
+    dot_path: Path | None = None,
+    section_selector: str | None = None,
 ) -> None:
     """解析 RFCXML、解析本地图引用，并打印图摘要与样例。"""
 
@@ -166,6 +173,20 @@ def inspect_graph(
         GRAPH_VISUALIZER.write_graph_html(graph, html_path)
         print(f"\nHTML visualization: {html_path}")
 
+    # JSON 保存完整规范化记录，作为后续 agent 和调试工具的数据交换格式。
+    if json_path is not None:
+        GRAPH_EXPORTER.write_graph_json(graph, json_path)
+        print(f"JSON graph: {json_path}")
+
+    # DOT 表达显式节点—边关系；section selector 只限制 DOT 的展示范围。
+    if dot_path is not None:
+        GRAPH_EXPORTER.write_graph_dot(
+            graph,
+            dot_path,
+            section_selector=section_selector,
+        )
+        print(f"DOT graph: {dot_path}")
+
 
 def _build_argument_parser() -> argparse.ArgumentParser:
     """定义查看脚本的命令行参数。"""
@@ -190,6 +211,21 @@ def _build_argument_parser() -> argparse.ArgumentParser:
         type=Path,
         help="write a self-contained HTML graph visualization to this path",
     )
+    parser.add_argument(
+        "--json",
+        dest="json_path",
+        type=Path,
+        help="write the complete normalized DocumentGraph as JSON",
+    )
+    parser.add_argument(
+        "--dot",
+        type=Path,
+        help="write the complete graph or a selected Section subtree as DOT",
+    )
+    parser.add_argument(
+        "--section",
+        help="limit DOT output by Section ID, number, or RFCXML anchor",
+    )
     return parser
 
 
@@ -201,12 +237,24 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.samples < 0:
         print("error: --samples must be non-negative", file=sys.stderr)
         return 2
+    if args.section is not None and args.dot is None:
+        print("error: --section requires --dot", file=sys.stderr)
+        return 2
 
     # 将解析错误收敛为非零退出码，方便未来在自动化脚本中调用。
     try:
         # 相对输出路径按照当前调用目录解析，并传给可视化模块进行安全检查。
         html_path = args.html.resolve() if args.html is not None else None
-        inspect_graph(args.xml.resolve(), args.samples, html_path)
+        json_path = args.json_path.resolve() if args.json_path is not None else None
+        dot_path = args.dot.resolve() if args.dot is not None else None
+        inspect_graph(
+            args.xml.resolve(),
+            args.samples,
+            html_path,
+            json_path,
+            dot_path,
+            args.section,
+        )
     except (OSError, RuntimeError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
