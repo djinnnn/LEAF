@@ -1,7 +1,7 @@
 """将 RFCXML 规范化为只包含 Document、Section 和 Block 的文档图。
 
 当前阶段只处理确定性的文档结构、BCP 14 anchor 和显式 xref。
-ExtractionUnit 构造由独立的 candidate selection 阶段负责。
+后续 candidate selection 逐个选择 BCP14Anchor，不在解析阶段构造上下文。
 """
 
 from __future__ import annotations

@@ -6,8 +6,11 @@ LLM/Agent负责判断：当前语义是否缺上下文、缺什么上下文、�
 工具负责确定性取数：section、node、xref、definition、邻接 block 等。
 LLM不负责“猜引用目标”
 
-# Input 来自S1 阶段：文本处理rfc-parser.py
-extraction task的边界
+# Input
+S0 的 `rfc-parser.py` 生成 `DocumentGraph`，candidate selection 从目标 RFC
+中逐个选择 `BCP14Anchor`。每个 anchor 是一次独立 extraction task 的边界。
+上下文不在预处理阶段固化，由 Agent 根据 `block_id` 从 DocumentGraph
+开始按需检索。
 
 # Output：SemanticUnit
 

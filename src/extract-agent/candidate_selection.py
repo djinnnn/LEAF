@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from collections import defaultdict
 from pathlib import Path
 import sys
 
@@ -12,44 +11,33 @@ _PREPROCESSOR_DIR = Path(__file__).resolve().parents[1] / "rfc-preprocessor"
 if str(_PREPROCESSOR_DIR) not in sys.path:
     sys.path.insert(0, str(_PREPROCESSOR_DIR))
 
-from data_models import BCP14Anchor, DocumentGraph, ExtractionUnit  # noqa: E402
+from data_models import BCP14Anchor, DocumentGraph  # noqa: E402
 
 
 def select_bcp14_candidates(
     graph: DocumentGraph,
     *,
     document_id: str | None = None,
-) -> list[ExtractionUnit]:
-    """按 Primary Block 聚合 anchor，并过滤标准 BCP 14 解释样板。"""
+) -> list[BCP14Anchor]:
+    """逐个返回目标 Document 中可进入提取阶段的 BCP 14 anchor。
 
-    anchors_by_block: dict[str, list[BCP14Anchor]] = defaultdict(list)
+    Candidate selection 只确定任务边界，不提前选择结构上下文或展开引用。
+    同一个 Block 中的多个 anchor 会成为多个独立任务。
+    """
+
+    candidates: list[BCP14Anchor] = []
     for anchor in graph.anchors.values():
-        if anchor.block_id not in graph.blocks:
+        # anchor 必须能够确定性地回到来源 Block，Agent 才能从它开始检索。
+        block = graph.blocks.get(anchor.block_id)
+        if block is None:
             raise ValueError(f"anchor block does not exist: {anchor.block_id}")
-        anchors_by_block[anchor.block_id].append(anchor)
-
-    references_by_block: dict[str, list[str]] = defaultdict(list)
-    for reference in graph.references.values():
-        references_by_block[reference.source_block_id].append(reference.id)
-
-    candidates: list[ExtractionUnit] = []
-    for block in graph.blocks.values():
-        anchors = anchors_by_block.get(block.id)
-        if not anchors:
-            continue
         if document_id is not None and block.document_id != document_id:
             continue
         if _is_bcp14_boilerplate(block.text):
             continue
 
-        candidates.append(
-            ExtractionUnit(
-                id=f"{block.id}:C1",
-                primary_block_id=block.id,
-                anchor_ids=tuple(anchor.id for anchor in anchors),
-                available_reference_ids=tuple(references_by_block[block.id]),
-            )
-        )
+        # 这里只交付 anchor 本身；所需上下文由 Agent 运行时按需检索。
+        candidates.append(anchor)
 
     return candidates
 

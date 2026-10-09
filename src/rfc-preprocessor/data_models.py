@@ -182,26 +182,6 @@ class Reference:
     resolved_target_id: str | None = None
 
 
-@dataclass(frozen=True)
-class ExtractionUnit:
-    """预处理阶段交给语义提取阶段的最小输入边界。
-
-    Primary Block 始终是包含一个或多个 BCP14 anchor 的原子 Block。
-    ``structural_context_block_ids`` 只包含恢复列表主语或后置列表所必需的
-    最小闭包。显式引用只登记在 ``available_reference_ids`` 中，不在此
-    阶段提前展开为文本。
-
-    这里保存 ID 而不复制 Block 文本；真正构造 LLM prompt 时统一从
-    DocumentGraph 读取，避免同一来源内容出现多份不一致副本。
-    """
-
-    id: str
-    primary_block_id: str
-    anchor_ids: tuple[str, ...]
-    structural_context_block_ids: tuple[str, ...] = ()
-    available_reference_ids: tuple[str, ...] = ()
-
-
 @dataclass
 class DocumentGraph:
     """RFC 预处理结果的最小规范化图。
