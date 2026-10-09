@@ -189,6 +189,8 @@ def _build_target_indexes(
         )
 
     for block in graph.blocks.values():
+        # RFCXML 允许 xref 指向 table、figure 或段落 anchor。检索图不暴露
+        # Block 级引用目标，而是保留原始 raw_target 并统一定位到所属 Section。
         keys = {
             block.id,
             block.id.split(":", 1)[-1],
@@ -198,7 +200,7 @@ def _build_target_indexes(
         _add_targets(
             indexes[block.document_id],
             keys,
-            (ReferenceTargetKind.BLOCK, block.id),
+            (ReferenceTargetKind.SECTION, block.section_id),
         )
 
     return indexes

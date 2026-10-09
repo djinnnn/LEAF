@@ -55,11 +55,14 @@ class ReferenceResolutionStatus(str, Enum):
 
 
 class ReferenceTargetKind(str, Enum):
-    """引用解析后的目标类型；解析前可以保持为 ``None``。"""
+    """规范化后的引用目标类型；解析前可以保持为 ``None``。
+
+    RFCXML 可以用 anchor 指向 table、figure 或其他 Block，但检索图统一把
+    这些目标映射到所属 Section，因此这里不暴露 Block 级引用目标。
+    """
 
     DOCUMENT = "document"
     SECTION = "section"
-    BLOCK = "block"
     EXTERNAL = "external"
 
 
@@ -159,8 +162,9 @@ class Reference:
     """Block 中一次显式 ``<xref>`` 引用。
 
     ``raw_target`` 和 ``target_section`` 原样保存 RFCXML 属性；解析器只在
-    能确定目标时填写 resolved 字段。后续 LLM 只能请求展开这些已登记的
-    reference ID，不能自行猜测引用目标。
+    能确定目标时填写 resolved 字段。指向 table、figure 或其他 Block 的
+    RFCXML anchor 会规范化到所属 Section。后续 LLM 只能请求展开这些已
+    登记的 reference ID，不能自行猜测引用目标。
     """
 
     id: str
