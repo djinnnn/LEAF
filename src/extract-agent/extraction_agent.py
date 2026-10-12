@@ -7,6 +7,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from extraction_output import (
+    ExtractionOutputError,
+    SEMANTIC_EXTRACTION_SCHEMA,
+    parse_extraction_output,
+)
 from llm_backend import LLMBackend, LLMMessage, LLMToolCall
 from retrieval_tool_adapter import RetrievalToolAdapter
 from retrieval_tools import GraphRetriever
@@ -99,6 +104,7 @@ class ExtractionAgent:
             response = self._backend.generate(
                 messages,
                 tools=self._tool_adapter.tools,
+                response_schema=SEMANTIC_EXTRACTION_SCHEMA,
             )
             messages.append(
                 LLMMessage(
@@ -114,6 +120,14 @@ class ExtractionAgent:
                     raise ExtractionAgentError(
                         "LLM returned an empty final extraction result"
                     )
+
+                # Provider 约束只是提示；最终内容仍由本地代码独立严格校验。
+                try:
+                    parse_extraction_output(response.content)
+                except ExtractionOutputError as error:
+                    raise ExtractionAgentError(
+                        f"invalid final extraction output: {error}"
+                    ) from error
                 return ExtractionResult(
                     content=response.content,
                     model=response.model,
