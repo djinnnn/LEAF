@@ -314,6 +314,10 @@ A protocol behavior directly constrained by the target anchor.
 An ActionAtom represents one atomic protocol behavior centered on one
 behavioral predicate.
 
+Do not repeat the target BCP 14 keyword in ActionAtom text. Extract the
+constrained behavior itself. The program records the target normative keyword
+deterministically from `target.anchor`.
+
 If the same normative constraint explicitly governs multiple independent
 behaviors, represent them as separate ActionAtoms inside an ActionGroup.
 
@@ -651,9 +655,10 @@ when the RFC requires both but does not specify their order.
    target requirement, but must not broaden extraction beyond semantics
    governed by `target.anchor`.
 
-7. Preserve the normative force of the target anchor. Do not weaken or
-   strengthen MUST, MUST NOT, SHOULD, SHOULD NOT, MAY, or related normative
-   language.
+7. Preserve the normative force of the target anchor. The program records it
+   deterministically from `target.anchor`; do not repeat the target BCP 14
+   keyword in ActionAtom text, substitute another keyword, or otherwise weaken
+   or strengthen its normative force.
 
 8. Preserve the original RFC language and terminology in `subject` and all
    extracted text values. Do not translate them.
