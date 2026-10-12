@@ -22,6 +22,7 @@ def analyze_context_usage(batch_json_path: Path) -> dict[str, object]:
 
     anchor_runs = _object_list(payload, "anchor_runs")
     failed_anchors = _object_list(payload, "failed_anchors")
+    semantic_units = _object_list(payload, "semantic_units")
     statistics = payload.get("statistics")
     if not isinstance(statistics, dict):
         raise ValueError("statistics must be an object")
@@ -101,6 +102,50 @@ def analyze_context_usage(batch_json_path: Path) -> dict[str, object]:
     if processed_count > candidate_count:
         raise ValueError("processed Anchor count exceeds candidate Anchor count")
 
+    # Ambiguity 同时按 Anchor、SemanticUnit 和具体条目计数，避免混淆口径。
+    ambiguous_anchor_ids: list[str] = []
+    ambiguous_anchor_id_set: set[str] = set()
+    ambiguous_semantic_unit_ids: list[str] = []
+    ambiguity_entry_count = 0
+    for index, unit in enumerate(semantic_units):
+        location = f"semantic_units[{index}]"
+        semantic_unit_id = _required_string(
+            unit,
+            "semantic_unit_id",
+            location,
+        )
+        provenance = unit.get("provenance")
+        if not isinstance(provenance, dict):
+            raise ValueError(f"{location}.provenance must be an object")
+        anchor_id = _required_string(
+            provenance,
+            "anchor_id",
+            f"{location}.provenance",
+        )
+        if anchor_id not in all_anchor_ids:
+            raise ValueError(
+                f"{location} refers to a non-successful anchor: {anchor_id}"
+            )
+
+        semantic_review = unit.get("semantic_review")
+        if not isinstance(semantic_review, dict):
+            raise ValueError(f"{location}.semantic_review must be an object")
+        ambiguities = semantic_review.get("ambiguities")
+        if not isinstance(ambiguities, list) or not all(
+            isinstance(item, str) and item for item in ambiguities
+        ):
+            raise ValueError(
+                f"{location}.semantic_review.ambiguities "
+                "must be a list of non-empty strings"
+            )
+
+        if ambiguities:
+            ambiguous_semantic_unit_ids.append(semantic_unit_id)
+            ambiguity_entry_count += len(ambiguities)
+            if anchor_id not in ambiguous_anchor_id_set:
+                ambiguous_anchor_id_set.add(anchor_id)
+                ambiguous_anchor_ids.append(anchor_id)
+
     # 同时返回计数、比例和 ID 集合，供终端报告与后续论文制表复用。
     return {
         "source": str(batch_json_path),
@@ -110,6 +155,7 @@ def analyze_context_usage(batch_json_path: Path) -> dict[str, object]:
         "processed_anchor_count": processed_count,
         "successful_anchor_count": successful_count,
         "failed_anchor_count": failed_count,
+        "semantic_unit_count": len(semantic_units),
         "retrieval_anchor_count": len(retrieval_anchor_ids),
         "retrieval_anchor_rate": _rate(
             len(retrieval_anchor_ids), successful_count
@@ -123,11 +169,22 @@ def analyze_context_usage(batch_json_path: Path) -> dict[str, object]:
         ),
         "no_retrieval_anchor_count": len(no_retrieval_anchor_ids),
         "total_tool_call_count": total_tool_calls,
+        "ambiguous_anchor_count": len(ambiguous_anchor_ids),
+        "ambiguous_anchor_rate": _rate(
+            len(ambiguous_anchor_ids), successful_count
+        ),
+        "ambiguous_semantic_unit_count": len(ambiguous_semantic_unit_ids),
+        "ambiguous_semantic_unit_rate": _rate(
+            len(ambiguous_semantic_unit_ids), len(semantic_units)
+        ),
+        "ambiguity_entry_count": ambiguity_entry_count,
         "retrieval_anchor_ids": retrieval_anchor_ids,
         "used_context_anchor_ids": used_context_anchor_ids,
         "retrieved_but_unused_anchor_ids": retrieved_but_unused_anchor_ids,
         "no_retrieval_anchor_ids": no_retrieval_anchor_ids,
         "failed_anchor_ids": failed_anchor_ids,
+        "ambiguous_anchor_ids": ambiguous_anchor_ids,
+        "ambiguous_semantic_unit_ids": ambiguous_semantic_unit_ids,
     }
 
 
@@ -190,6 +247,19 @@ def _print_report(analysis: dict[str, object], *, show_anchors: bool) -> None:
     )
     print(f"anchors without retrieval: {analysis['no_retrieval_anchor_count']}")
     print(f"total context tool calls: {analysis['total_tool_call_count']}")
+    print(
+        "anchors with ambiguities: "
+        f"{analysis['ambiguous_anchor_count']} / "
+        f"{analysis['successful_anchor_count']} "
+        f"({analysis['ambiguous_anchor_rate']:.2f}%)"
+    )
+    print(
+        "semantic units with ambiguities: "
+        f"{analysis['ambiguous_semantic_unit_count']} / "
+        f"{analysis['semantic_unit_count']} "
+        f"({analysis['ambiguous_semantic_unit_rate']:.2f}%)"
+    )
+    print(f"total ambiguity entries: {analysis['ambiguity_entry_count']}")
 
     # Anchor 列表默认隐藏，避免全量实验的普通输出过长。
     if show_anchors:
@@ -197,6 +267,7 @@ def _print_report(analysis: dict[str, object], *, show_anchors: bool) -> None:
             ("retrieval anchors", "retrieval_anchor_ids"),
             ("used-context anchors", "used_context_anchor_ids"),
             ("retrieved-but-unused anchors", "retrieved_but_unused_anchor_ids"),
+            ("ambiguous anchors", "ambiguous_anchor_ids"),
             ("failed anchors", "failed_anchor_ids"),
         ):
             print(f"\n{label}:")
