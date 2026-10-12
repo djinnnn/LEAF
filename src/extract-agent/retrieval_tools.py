@@ -99,7 +99,7 @@ class GraphRetriever:
         }
 
     def get_structural_group(self, block_id: str) -> JsonObject:
-        """返回与指定 Block 同属一个 list 或 definition 容器的 Blocks。"""
+        """返回同组 Blocks，以及结构上嵌套在目标 Block 下的 Blocks。"""
 
         # 没有 structural_group_id 表示该 Block 不属于可恢复的结构容器。
         block = self._require_block(block_id)
@@ -110,14 +110,23 @@ class GraphRetriever:
                 "blocks": [],
             }
 
-        # 结构组限定在同一 Section，并沿用 position 表达的文档顺序。
+        # 同组成员提供共享的 list/definition 语境；position 以目标位置为
+        # 前缀的更深层 Block 则是目标项直接或间接包含的结构化正文。
+        # 两类结果可能重叠，因此以稳定 Block ID 去重后再按文档位置排序。
+        position_depth = len(block.position)
         members = sorted(
-            (
-                candidate
+            {
+                candidate.id: candidate
                 for candidate in self._graph.blocks.values()
                 if candidate.section_id == block.section_id
-                and candidate.structural_group_id == block.structural_group_id
-            ),
+                and (
+                    candidate.structural_group_id == block.structural_group_id
+                    or (
+                        len(candidate.position) > position_depth
+                        and candidate.position[:position_depth] == block.position
+                    )
+                )
+            }.values(),
             key=lambda item: item.position,
         )
         return {
