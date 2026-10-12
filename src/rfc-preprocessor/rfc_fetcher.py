@@ -13,6 +13,9 @@ import xml.etree.ElementTree as ET
 
 
 _RFC_ID_PATTERN = re.compile(r"RFC(\d+)", flags=re.IGNORECASE)
+_EXTERNAL_ENTITY_DECLARATION_PATTERN = re.compile(
+    rb"<!ENTITY\s+([A-Za-z_][A-Za-z0-9_.-]*)\s+SYSTEM\s+[^>]+>"
+)
 
 
 class RFCXMLFetcher:
@@ -41,11 +44,11 @@ class RFCXMLFetcher:
             _validate_rfcxml(xml_path.read_bytes(), number)
             return xml_path
 
-        # 已落盘的 TXT 表示此前无法可靠结构化，后续运行直接复用 Document 全文。
+        # 已缓存 TXT 仍重新尝试转换，使后来安装或修复的 id2xml 能补全结构。
         if text_path.is_file():
             if not text_path.read_bytes().strip():
                 raise ValueError(f"RFC{number} cached text is empty")
-            return text_path
+            return self._get_or_convert_text(number, xml_path)
 
         # 优先使用 RFC Editor 提供的官方 XML；只有明确返回 404 才回退到文本转换。
         try:
@@ -112,12 +115,13 @@ class RFCXMLFetcher:
             return text_path
 
         # 转换结果只有通过统一 RFCXML 校验才能进入结构化缓存；否则退回完整 TXT。
-        xml_data = temporary_xml.read_bytes()
+        xml_data = _normalize_id2xml_output(temporary_xml.read_bytes())
         try:
             _validate_rfcxml(xml_data, number)
         except ValueError:
             temporary_xml.unlink(missing_ok=True)
             return text_path
+        temporary_xml.write_bytes(xml_data)
         temporary_xml.replace(xml_path)
         return xml_path
 
@@ -141,6 +145,16 @@ def _rfc_number(rfc_id: str) -> str:
     if match is None or int(match.group(1)) <= 0:
         raise ValueError(f"invalid RFC ID: {rfc_id!r}")
     return str(int(match.group(1)))
+
+
+def _normalize_id2xml_output(data: bytes) -> bytes:
+    """移除生成 XML 对外部 bibliography entity 的解析依赖。"""
+
+    # 正文引用已由 xref 表示；空实体只省略 parser 不使用的文末引用展开内容。
+    return _EXTERNAL_ENTITY_DECLARATION_PATTERN.sub(
+        rb'<!ENTITY \1 "">',
+        data,
+    )
 
 
 def _validate_rfcxml(data: bytes, expected_number: str) -> None:
