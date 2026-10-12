@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 
 from extraction_output import (
     ExtractionOutputError,
+    JsonObject,
     SEMANTIC_EXTRACTION_SCHEMA,
     parse_extraction_output,
 )
@@ -37,6 +38,7 @@ class ExtractionResult:
     model: str
     rounds: int
     tool_call_count: int
+    retrieved_context_ids: tuple[str, ...]
     semantic_units: tuple[SemanticUnit, ...]
 
 
@@ -100,6 +102,7 @@ class ExtractionAgent:
         ]
         seen_call_ids: set[str] = set()
         seen_retrievals: set[tuple[str, str]] = set()
+        retrieved_context_ids: set[str] = set()
         tool_call_count = 0
 
         # 一轮表示一次模型响应；工具结果加入历史后才开始下一轮模型响应。
@@ -132,6 +135,12 @@ class ExtractionAgent:
                         f"invalid final extraction output: {error}"
                     ) from error
 
+                # 模型只能声明本轮工具结果中真实出现过的额外上下文 ID。
+                _validate_used_context_ids(
+                    parsed_output,
+                    retrieved_context_ids=retrieved_context_ids,
+                )
+
                 # ID 与 provenance 由当前 Anchor 和来源 Block 确定性补充。
                 semantic_units = build_semantic_units(
                     parsed_output,
@@ -143,6 +152,7 @@ class ExtractionAgent:
                     model=response.model,
                     rounds=round_number,
                     tool_call_count=tool_call_count,
+                    retrieved_context_ids=tuple(sorted(retrieved_context_ids)),
                     semantic_units=semantic_units,
                 )
 
@@ -165,6 +175,13 @@ class ExtractionAgent:
                             "message": str(error),
                         }
                     }
+                else:
+                    # 只记录成功结果中的实体 ID；错误消息不是可用上下文。
+                    retrieved_context_ids.update(
+                        _collect_returned_entity_ids(tool_result)
+                    )
+                    # 初始 Block 始终由任务直接提供，不属于额外检索上下文。
+                    retrieved_context_ids.discard(anchor.block_id)
 
                 messages.append(
                     LLMMessage(
@@ -210,3 +227,40 @@ def _check_tool_call(
 
     seen_call_ids.add(tool_call.id)
     seen_retrievals.add(retrieval_key)
+
+
+def _collect_returned_entity_ids(value: object) -> set[str]:
+    """递归收集工具结果中实体对象显式携带的 ``id``。"""
+
+    # Block、Section、Document 和 Reference 的序列化对象都使用 id 字段。
+    collected: set[str] = set()
+    if isinstance(value, dict):
+        entity_id = value.get("id")
+        if isinstance(entity_id, str) and entity_id:
+            collected.add(entity_id)
+        for child in value.values():
+            collected.update(_collect_returned_entity_ids(child))
+    elif isinstance(value, list):
+        for child in value:
+            collected.update(_collect_returned_entity_ids(child))
+    return collected
+
+
+def _validate_used_context_ids(
+    payload: JsonObject,
+    *,
+    retrieved_context_ids: set[str],
+) -> None:
+    """拒绝模型声明本轮成功工具结果中不存在的上下文 ID。"""
+
+    # JSON 已通过结构校验，因此这里只检查 provenance 的检索来源约束。
+    for index, semantic_unit in enumerate(payload["semantic_units"], start=1):
+        unknown_ids = sorted(
+            set(semantic_unit["used_context_ids"]) - retrieved_context_ids
+        )
+        if unknown_ids:
+            joined_ids = ", ".join(unknown_ids)
+            raise ExtractionAgentError(
+                f"semantic_units[{index}].used_context_ids contains "
+                f"unretrieved context IDs: {joined_ids}"
+            )
