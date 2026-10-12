@@ -599,7 +599,8 @@ def _extract_list_item_text(element: ET.Element) -> str:
         ):
             parts.append(_extract_text(child))
         parts.append(child.tail or "")
-    return _normalize_text(" ".join(parts))
+    # 直接拼接保留 xref 后的标点边界，再统一折叠 XML 中的排版空白。
+    return _normalize_text("".join(parts))
 
 
 def _single_text_child(element: ET.Element) -> ET.Element | None:
@@ -677,7 +678,16 @@ def _extract_text(element: ET.Element) -> str:
             )
         parts.append(child_text)
         parts.append(child.tail or "")
-    return _normalize_text("".join(parts))
+    text = _normalize_text("".join(parts))
+
+    # list item 会直接把 xref 交给本函数，因此当前元素自身也必须回填。
+    if _tag(element) == "xref" and not text:
+        return _normalize_text(
+            element.attrib.get("derivedContent")
+            or element.attrib.get("target")
+            or ""
+        )
+    return text
 
 
 def _preserve_text(element: ET.Element) -> str:
