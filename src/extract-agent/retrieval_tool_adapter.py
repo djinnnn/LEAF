@@ -74,7 +74,8 @@ RETRIEVAL_TOOLS: tuple[LLMTool, ...] = (
         name="get_structural_group",
         description=(
             "Read Blocks in the same registered list, definition container, "
-            "or other structural group as one Block."
+            "or other structural group as one Block, together with Blocks "
+            "structurally nested under the requested Block."
         ),
         parameters={
             "type": "object",

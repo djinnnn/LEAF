@@ -228,8 +228,15 @@ Do not include:
 - context that was retrieved but not used in the final semantic interpretation;
 - a Reference ID when semantic content was obtained from its resolved target;
 - a Document returned only as navigation metadata.
+- a `structural_group_id` or any ID containing `:group:`; structural groups are
+  navigation containers, not semantic content nodes.
 
 Prefer the ID of the Block or Section whose semantic content was actually used.
+
+When `get_structural_group` contributes semantic content, record only the `id`
+of each returned Block whose text was actually used. Do not record the result's
+`source_block_id` merely because it initiated the retrieval, and never record
+the result's `structural_group_id`.
 
 Under the current tools, a Document target returned by `read_reference` is
 navigation metadata only. Do not include its Document ID in `used_context_ids`.
