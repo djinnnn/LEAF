@@ -15,6 +15,8 @@ from extraction_output import (
 from llm_backend import LLMBackend, LLMMessage, LLMToolCall
 from retrieval_tool_adapter import RetrievalToolAdapter
 from retrieval_tools import GraphRetriever
+from semantic_models import SemanticUnit
+from semantic_unit_builder import build_semantic_units
 
 
 if TYPE_CHECKING:
@@ -35,6 +37,7 @@ class ExtractionResult:
     model: str
     rounds: int
     tool_call_count: int
+    semantic_units: tuple[SemanticUnit, ...]
 
 
 class ExtractionAgentError(RuntimeError):
@@ -123,16 +126,24 @@ class ExtractionAgent:
 
                 # Provider 约束只是提示；最终内容仍由本地代码独立严格校验。
                 try:
-                    parse_extraction_output(response.content)
+                    parsed_output = parse_extraction_output(response.content)
                 except ExtractionOutputError as error:
                     raise ExtractionAgentError(
                         f"invalid final extraction output: {error}"
                     ) from error
+
+                # ID 与 provenance 由当前 Anchor 和来源 Block 确定性补充。
+                semantic_units = build_semantic_units(
+                    parsed_output,
+                    anchor=anchor,
+                    source_section_id=target_block["section_id"],
+                )
                 return ExtractionResult(
                     content=response.content,
                     model=response.model,
                     rounds=round_number,
                     tool_call_count=tool_call_count,
+                    semantic_units=semantic_units,
                 )
 
             # 同一响应中的每个 tool call 都必须获得一条对应的 tool message。
