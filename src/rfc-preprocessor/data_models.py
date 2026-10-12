@@ -78,8 +78,9 @@ class Document:
     """一份本地 RFC 文档及其来源信息。
 
     RFCXML 来源的结构内容保存在 Section 和 Block 中，``text`` 为 ``None``。
-    无法可靠转换为 RFCXML 的纯文本 RFC 不伪造结构，而是把完整内容保存在
-    ``text`` 中，供后续检索工具按 Document 粒度读取。
+    无法可靠转换为 RFCXML 的纯文本 RFC 把完整内容保存在 ``text`` 中；若
+    标准 TXT 章节标题可被确定识别，也会同时生成 Section 和正文 Block，
+    供后续检索工具解析章节级引用。
     """
 
     id: str

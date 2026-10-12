@@ -38,6 +38,23 @@ _RFC_TEXT_FILENAME_PATTERN = re.compile(
     flags=re.IGNORECASE,
 )
 
+# RFC 的纯文本版本用“编号 + 句点 + 至少两个空格 + 标题”表示正式章节。
+# 行首锚定会排除目录中带缩进的条目；附录子章节使用 A.1 形式。
+_RFC_TEXT_SECTION_PATTERN = re.compile(
+    r"^(?:(?P<numeric>[1-9]\d*(?:\.\d+)*)|"
+    r"Appendix\s+(?P<appendix>[A-Z])|"
+    r"(?P<appendix_subsection>[A-Z](?:\.\d+)+))\.\s{2,}"
+    r"(?P<title>\S.*)$"
+)
+
+# RFC TXT 每页重复的页眉和页脚不属于章节语义，生成 Block 前将其删除。
+_RFC_TEXT_PAGE_HEADER_PATTERN = re.compile(
+    r"^RFC\s+\d+\s+.*\s+"
+    r"(?:January|February|March|April|May|June|July|August|September|"
+    r"October|November|December)\s+\d{4}\s*$"
+)
+_RFC_TEXT_PAGE_FOOTER_PATTERN = re.compile(r"^.*\[Page\s+\d+\]\s*$")
+
 _NESTED_BLOCK_TAGS = {
     "ul",
     "ol",
@@ -59,9 +76,9 @@ def parse_rfc_files(xml_paths: Iterable[Path]) -> DocumentGraph:
 
 
 def parse_rfc_file(xml_path: Path) -> DocumentGraph:
-    """解析一份 RFCXML，或将无法结构化的 RFC TXT 保存为 Document。"""
+    """解析一份 RFCXML，或恢复 RFC TXT 中可确定识别的章节结构。"""
 
-    # TXT fallback 只建立 Document 节点，不通过正则猜测 Section 或 Block 结构。
+    # TXT fallback 与 RFCXML 扫描分离，避免改变正常 XML 解析路径。
     if xml_path.suffix.casefold() == ".txt":
         return _parse_rfc_text_file(xml_path)
 
@@ -69,7 +86,7 @@ def parse_rfc_file(xml_path: Path) -> DocumentGraph:
 
 
 def _parse_rfc_text_file(text_path: Path) -> DocumentGraph:
-    """将整份 RFC TXT 保存为没有 Section/Block 的 DocumentGraph。"""
+    """保存完整 RFC TXT，并恢复格式明确的 Section 及其正文 Block。"""
 
     # reference 缓存使用稳定的 rfc<number>.txt 文件名，以此确定 Document ID。
     resolved_path = text_path.resolve()
@@ -84,7 +101,7 @@ def _parse_rfc_text_file(text_path: Path) -> DocumentGraph:
     except UnicodeDecodeError as error:
         raise ValueError(f"RFC text is not UTF-8: {resolved_path}") from error
 
-    # 纯文本来源不推测标题或内部结构，完整内容直接附着在 Document 上。
+    # 完整文本始终保留在 Document 上，Section fallback 不会取代原始来源。
     document_id = f"RFC{match.group(1)}"
     graph = DocumentGraph()
     graph.documents[document_id] = Document(
@@ -94,7 +111,90 @@ def _parse_rfc_text_file(text_path: Path) -> DocumentGraph:
         sha256=hashlib.sha256(data).hexdigest(),
         text=text,
     )
+
+    # 只接受 RFC TXT 的标准章节标题格式；无法匹配时仍返回全文 Document。
+    lines = text.splitlines()
+    headings = [
+        (line_index, heading_match)
+        for line_index, line in enumerate(lines)
+        if (heading_match := _RFC_TEXT_SECTION_PATTERN.fullmatch(line))
+    ]
+    section_ids_by_number: dict[str, str] = {}
+    section_orders: Counter[str | None] = Counter()
+
+    for heading_index, (line_index, heading_match) in enumerate(headings):
+        number = _rfc_text_section_number(heading_match)
+        section_id = _rfc_text_section_id(document_id, number)
+        parent_number = number.rpartition(".")[0] or None
+        parent_section_id = (
+            section_ids_by_number.get(parent_number)
+            if parent_number is not None
+            else None
+        )
+
+        # order 只在同一父章节内递增，与 RFCXML Section 的语义保持一致。
+        section_orders[parent_section_id] += 1
+        graph.sections[section_id] = Section(
+            id=section_id,
+            document_id=document_id,
+            title=heading_match.group("title").strip(),
+            order=section_orders[parent_section_id],
+            parent_section_id=parent_section_id,
+            number=number,
+        )
+        section_ids_by_number[number] = section_id
+
+        # 一个 TXT 章节正文保留为一个 Block；子章节从下一标题起另行建模。
+        next_line_index = (
+            headings[heading_index + 1][0]
+            if heading_index + 1 < len(headings)
+            else len(lines)
+        )
+        body = _clean_rfc_text_section_body(lines[line_index + 1 : next_line_index])
+        if body:
+            block_id = f"{section_id}-1"
+            graph.blocks[block_id] = Block(
+                id=block_id,
+                document_id=document_id,
+                section_id=section_id,
+                kind=BlockKind.PARAGRAPH,
+                text=body,
+                position=(1,),
+            )
+
     return graph
+
+
+def _rfc_text_section_number(heading_match: re.Match[str]) -> str:
+    """把普通章节、附录和附录子章节统一成可检索的编号。"""
+
+    # 三个编号分支互斥，因此按优先顺序选择首个非空捕获值。
+    return (
+        heading_match.group("numeric")
+        or heading_match.group("appendix")
+        or heading_match.group("appendix_subsection")
+    )
+
+
+def _rfc_text_section_id(document_id: str, number: str) -> str:
+    """生成与 RFCXML 章节约定兼容的稳定 Section ID。"""
+
+    # 附录使用 appendix 前缀，数字章节继续使用 section-<number>。
+    suffix = f"appendix.{number.casefold()}" if number[0].isalpha() else number
+    return f"{document_id}:section-{suffix}"
+
+
+def _clean_rfc_text_section_body(lines: Sequence[str]) -> str:
+    """删除 TXT 分页噪声并将一节正文规范化为检索文本。"""
+
+    # form feed、重复页眉和带 [Page N] 的页脚都不携带章节语义。
+    semantic_lines = [
+        line.replace("\f", "")
+        for line in lines
+        if not _RFC_TEXT_PAGE_HEADER_PATTERN.fullmatch(line)
+        and not _RFC_TEXT_PAGE_FOOTER_PATTERN.fullmatch(line)
+    ]
+    return _normalize_text("\n".join(semantic_lines))
 
 
 class _DocumentScanner:
