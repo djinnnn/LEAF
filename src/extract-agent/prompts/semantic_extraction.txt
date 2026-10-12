@@ -144,6 +144,26 @@ Use the smallest sufficient retrieval.
 6. Use `read_reference` only when the referenced content may materially affect
    one or more SemanticCore fields.
 
+   When the target requirement incorporates a behavior or condition by
+   reference, the referenced content is material if the current Block does not
+   itself state that behavior or condition sufficiently. This includes
+   requirements to implement, follow, conform to, or use a procedure,
+   mechanism, behavior, or rule defined in the reference. In such a case,
+   inspect the registered reference and read its resolved target when
+   available before finalizing the affected field.
+
+   Reading a reference does not make independently governed normative
+   requirements in the target content part of the current extraction. Do not
+   copy or flatten those requirements into the current SemanticUnit, and do
+   not change their normative force. If the target anchor constrains adoption
+   or implementation of a named procedure as a whole, and expanding that
+   procedure would import independently governed requirements, the named
+   procedure may remain one ActionAtom grounded by the resolved reference.
+
+   Do not follow a reference when the target requirement's core semantics are
+   already explicit and the reference serves only as background, an example,
+   rationale, comparison, or supplementary explanation.
+
 7. Never guess a reference target.
 
 8. Never invent unavailable referenced content.
