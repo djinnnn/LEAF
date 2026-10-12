@@ -4,6 +4,9 @@
 !src/**
 !scripts/
 !scripts/**
+!evaluation/
+!evaluation/scripts/
+!evaluation/scripts/**
 !requirements.txt
 
 # Python 运行缓存是生成文件，不进入代码版本。
