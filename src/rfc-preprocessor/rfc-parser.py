@@ -65,6 +65,21 @@ _NESTED_BLOCK_TAGS = {
     "sourcecode",
 }
 
+# id2xml 转换的旧 RFCXML 会把规范词保留为普通文本。多词规范词必须排在
+# 单词规范词之前，避免把 ``MUST NOT`` 错拆成一个 ``MUST`` Anchor。
+_BCP14_TEXT_PATTERN = re.compile(
+    r"(?<![A-Z])(?:"
+    + "|".join(
+        re.escape(keyword.value.replace("_", " "))
+        for keyword in sorted(
+            BCP14Keyword,
+            key=lambda item: len(item.value),
+            reverse=True,
+        )
+    )
+    + r")(?![A-Z])"
+)
+
 
 def parse_rfc_files(xml_paths: Iterable[Path]) -> DocumentGraph:
     """解析多份本地 RFCXML，并合并为一个 DocumentGraph。"""
@@ -264,6 +279,7 @@ class _DocumentScanner:
             )
 
         self._collect_annotations(root)
+        self._collect_plain_text_anchors()
 
     def _scan_section(
         self,
@@ -591,6 +607,50 @@ class _DocumentScanner:
             else:
                 self._add_reference(element, block_id)
 
+    def _collect_plain_text_anchors(self) -> None:
+        """为没有 ``bcp14`` 标签的旧 RFCXML 恢复规范词 Anchor。"""
+
+        # 现代 RFCXML 继续完全信任显式 bcp14 标记；回退扫描只服务于
+        # id2xml 等转换工具生成的全纯文本旧文档，避免改变已有 RFC9250 图。
+        has_explicit_anchors = any(
+            self.graph.blocks[anchor.block_id].document_id == self.document_id
+            for anchor in self.graph.anchors.values()
+        )
+        if has_explicit_anchors:
+            return
+
+        document_blocks = [
+            block
+            for block in self.graph.blocks.values()
+            if block.document_id == self.document_id
+        ]
+        boilerplate_blocks = [
+            block
+            for block in document_blocks
+            if _is_normative_keyword_boilerplate(block.text)
+        ]
+        if not boilerplate_blocks:
+            return
+
+        # boilerplate 中列举的关键词只是定义，不是独立规范要求，因此不为
+        # 该 Block 建 Anchor；其余全大写匹配按文本偏移顺序稳定编号。
+        boilerplate_ids = {block.id for block in boilerplate_blocks}
+        for block in document_blocks:
+            if block.id in boilerplate_ids:
+                continue
+            for match in _BCP14_TEXT_PATTERN.finditer(block.text):
+                keyword_text = match.group(0)
+                keyword = BCP14Keyword(keyword_text.replace(" ", "_"))
+                self._next_anchor[block.id] += 1
+                anchor_id = f"{block.id}:A{self._next_anchor[block.id]}"
+                self.graph.anchors[anchor_id] = BCP14Anchor(
+                    id=anchor_id,
+                    block_id=block.id,
+                    keyword=keyword,
+                    start_offset=match.start(),
+                    end_offset=match.end(),
+                )
+
     def _add_anchor(self, element: ET.Element, block_id: str) -> None:
         keyword_text = _normalize_text("".join(element.itertext())).upper()
         try:
@@ -821,6 +881,19 @@ def _child(element: ET.Element, name: str) -> ET.Element | None:
 
 def _tag(element: ET.Element) -> str:
     return element.tag.rsplit("}", 1)[-1]
+
+
+def _is_normative_keyword_boilerplate(text: str) -> bool:
+    """判断 Block 是否声明 RFC2119/BCP14 全大写规范词语义。"""
+
+    # 旧 RFC2119 模板和新版 BCP14 模板都包含前两个固定片段；最后接受
+    # RFC 2119 或 BCP 14 标识，避免在没有规范性声明的普通文档中误扫描。
+    normalized = _normalize_text(text).casefold()
+    return (
+        "the key words" in normalized
+        and "are to be interpreted as described in" in normalized
+        and ("rfc 2119" in normalized or "bcp 14" in normalized)
+    )
 
 
 def _normalize_text(text: str) -> str:
