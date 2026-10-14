@@ -9,11 +9,12 @@ import sys
 from typing import Sequence
 
 
-# 源码目录包含连字符，脚本显式加入两个模块目录后再导入主流程组件。
+# 源码目录包含连字符，脚本显式加入共享与阶段模块目录。
 _PROJECT_ROOT = Path(__file__).resolve().parents[1]
+_SHARED_SRC_DIR = _PROJECT_ROOT / "src"
 _EXTRACT_AGENT_DIR = _PROJECT_ROOT / "src" / "extract-agent"
 _PREPROCESSOR_DIR = _PROJECT_ROOT / "src" / "rfc-preprocessor"
-for source_dir in (_EXTRACT_AGENT_DIR, _PREPROCESSOR_DIR):
+for source_dir in (_SHARED_SRC_DIR, _EXTRACT_AGENT_DIR, _PREPROCESSOR_DIR):
     if str(source_dir) not in sys.path:
         sys.path.insert(0, str(source_dir))
 

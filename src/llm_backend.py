@@ -1,4 +1,4 @@
-"""支持原生 tool calling 的轻量 OpenAI-compatible LLM backend。"""
+"""供多个流水线阶段共享的轻量 OpenAI-compatible LLM backend。"""
 
 from __future__ import annotations
 
