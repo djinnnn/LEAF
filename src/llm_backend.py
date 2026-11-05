@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import time
 import tomllib
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from http.client import HTTPException
 from pathlib import Path
 from typing import Literal, Protocol
 from urllib.error import HTTPError, URLError
@@ -44,6 +47,7 @@ class LLMMessage:
     content: str | None = None
     tool_calls: tuple[LLMToolCall, ...] = ()
     tool_call_id: str | None = None
+    reasoning_content: str | None = None
 
 
 @dataclass(frozen=True)
@@ -54,6 +58,7 @@ class LLMResponse:
     model: str
     tool_calls: tuple[LLMToolCall, ...] = ()
     metadata: Mapping[str, object] = field(default_factory=dict)
+    reasoning_content: str | None = None
 
 
 class LLMBackend(Protocol):
@@ -74,6 +79,26 @@ class LLMBackend(Protocol):
 class LLMBackendError(RuntimeError):
     """LLM 请求失败或响应格式无效时抛出的异常。"""
 
+    def __init__(self, message: str, *, details: Mapping[str, object] | None = None) -> None:
+        super().__init__(message)
+        # 仅由 backend 构造的脱敏诊断可落盘；旧调用方的任意异常文本不自动公开。
+        self.details = dict(details or {})
+
+
+def _redact_diagnostic(value: object, api_key: str) -> str:
+    """脱敏后再截断，避免截断的密钥前缀泄漏；不记录任意响应对象。"""
+    text = str(value).replace(api_key, "[REDACTED]")
+    text = re.sub(r"https?://[^\s<>\"']+", "[URL REDACTED]", text, flags=re.I)
+    text = re.sub(r"\bBearer\s+[^\s,;\"']+", "Bearer [REDACTED]", text, flags=re.I)
+    text = re.sub(
+        r"(\b(?:api[_-]?key|access[_-]?token|token|password|secret|authorization)"
+        r"[\"']?\s*[:=]\s*)(?:\"[^\"]*\"|'[^']*'|[^\s,;}]+)",
+        r"\1[REDACTED]", text, flags=re.I,
+    )
+    text = re.sub(r"\bsk-[A-Za-z0-9_-]+", "[REDACTED]", text)
+    text = " ".join(text.split())
+    return text if len(text) <= 2000 else text[:2000] + " [truncated]"
+
 
 class OpenAICompatibleBackend:
     """供 OpenAI、DeepSeek 和兼容 relay 共用的 HTTP backend。"""
@@ -86,6 +111,8 @@ class OpenAICompatibleBackend:
         base_url: str,
         schema_mode: SchemaMode = "json_schema",
         timeout: float = 60.0,
+        thinking: str | None = None,
+        reasoning_effort: str | None = None,
     ) -> None:
         """保存经过基本校验的 provider 配置。"""
 
@@ -96,6 +123,12 @@ class OpenAICompatibleBackend:
             raise ValueError("model must not be empty")
         if schema_mode not in ("json_schema", "json_object"):
             raise ValueError(f"unsupported schema mode: {schema_mode}")
+        if thinking is not None and thinking not in ("enabled", "disabled"):
+            raise ValueError("thinking must be enabled or disabled")
+        if reasoning_effort is not None and reasoning_effort not in ("low", "high", "max"):
+            raise ValueError("reasoning_effort must be low, high or max")
+        if thinking == "disabled" and reasoning_effort is not None:
+            raise ValueError("reasoning_effort requires thinking mode")
 
         # base_url 只接受明确的 HTTP(S) 地址，并统一移除结尾斜杠。
         normalized_url = base_url.rstrip("/")
@@ -107,6 +140,8 @@ class OpenAICompatibleBackend:
         self.base_url = normalized_url
         self.schema_mode = schema_mode
         self.timeout = timeout
+        self.thinking = thinking
+        self.reasoning_effort = reasoning_effort
 
     @classmethod
     def openai(
@@ -182,6 +217,11 @@ class OpenAICompatibleBackend:
         }
         if tools:
             payload["tools"] = _tools_to_data(tools)
+        # Only explicitly configured providers receive DeepSeek's thinking fields.
+        if self.thinking is not None:
+            payload["thinking"] = {"type": self.thinking}
+        if self.reasoning_effort is not None:
+            payload["reasoning_effort"] = self.reasoning_effort
 
         # Structured output 保留旧 backend 行为，与工具调用能力彼此独立。
         if response_schema is not None:
@@ -218,42 +258,76 @@ class OpenAICompatibleBackend:
             method="POST",
         )
 
+        started = time.monotonic()
+        context: dict[str, object] = {
+            "model": self.model,
+            "endpoint_host": urlparse(self.base_url).hostname,
+            "timeout_seconds": self.timeout,
+        }
+
+        def failure(category: str, message: str, cause: Exception) -> LLMBackendError:
+            details = dict(context, category=category, message=message,
+                           cause_type=type(cause).__name__,
+                           elapsed_seconds=round(time.monotonic() - started, 3))
+            details = {key: _redact_diagnostic(value, self._api_key) if isinstance(value, str) else value
+                       for key, value in details.items()}
+            return LLMBackendError(details["message"], details=details)
+
+        def response_headers(headers) -> None:
+            if headers is not None:
+                for name in ("x-request-id", "request-id", "x-amzn-requestid", "cf-ray"):
+                    if headers.get(name):
+                        context["request_id"] = headers.get(name)
+                        break
+                if headers.get("retry-after"):
+                    context["retry_after"] = headers.get("retry-after")
+
+        def provider_error(data: object) -> None:
+            # 只提取标准错误字段，不保存请求回显、响应正文或任意 header。
+            error = data.get("error") if isinstance(data, dict) else None
+            if isinstance(error, str):
+                context["provider_message"] = error
+            elif isinstance(error, dict):
+                for name in ("message", "type", "code", "param"):
+                    if isinstance(error.get(name), (str, int)):
+                        context[f"provider_{name}"] = error[name]
+
         # 将 provider、网络、超时和响应读取错误统一转换为 LLMBackendError。
         try:
             with urlopen(request, timeout=self.timeout) as response:
+                response_headers(response.headers)
                 data = json.load(response)
                 request_id = response.headers.get("x-request-id")
         except HTTPError as error:
-            raise LLMBackendError(
-                f"LLM API returned HTTP {error.code}: {error.reason}"
-            ) from error
+            context["http_status"] = error.code
+            response_headers(error.headers)
+            try:
+                # 限制错误正文读取量；过大或非 JSON 的页面不直接写入报告。
+                body = error.read(65537)
+                if len(body) > 65536:
+                    context["error_body_status"] = "too_large"
+                else:
+                    provider_error(json.loads(body))
+            except (OSError, HTTPException, UnicodeDecodeError, json.JSONDecodeError) as body_error:
+                context["error_body_status"] = type(body_error).__name__
+            finally:
+                error.close()
+            raise failure("http_error", f"LLM API returned HTTP {error.code}: {error.reason}", error) from error
         except TimeoutError as error:
-            raise LLMBackendError(
-                "LLM API response timed out "
-                f"after {self.timeout:g} seconds "
-                f"(model={self.model}, endpoint={self.base_url}/chat/completions)"
-            ) from error
+            raise failure("timeout", f"LLM API response timed out after {self.timeout:g} seconds", error) from error
         except URLError as error:
             if isinstance(error.reason, TimeoutError):
-                raise LLMBackendError(
-                    "LLM API response timed out "
-                    f"after {self.timeout:g} seconds "
-                    f"(model={self.model}, "
-                    f"endpoint={self.base_url}/chat/completions)"
-                ) from error
-            raise LLMBackendError(
-                f"cannot reach LLM API: {error.reason}"
-            ) from error
-        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
-            raise LLMBackendError(
-                f"cannot read LLM API response: {error}"
-            ) from error
+                raise failure("timeout", f"LLM API response timed out after {self.timeout:g} seconds", error.reason) from error
+            raise failure("connection_error", f"cannot reach LLM API: {error.reason}",
+                          error.reason if isinstance(error.reason, Exception) else error) from error
+        except (OSError, HTTPException, UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise failure("response_read_error", f"cannot read LLM API response: {error}", error) from error
 
-        return _parse_response(
-            data,
-            configured_model=self.model,
-            request_id=request_id,
-        )
+        try:
+            return _parse_response(data, configured_model=self.model, request_id=request_id)
+        except LLMBackendError as error:
+            provider_error(data)
+            raise failure("invalid_response", str(error), error) from error
 
 
 def load_llm_backend(
@@ -301,12 +375,17 @@ def load_llm_backend(
         base_url=_required_string(provider_config, "base_url"),
         schema_mode=schema_mode,
         timeout=float(timeout),
+        thinking=provider_config.get("thinking"),
+        reasoning_effort=provider_config.get("reasoning_effort"),
     )
 
 
 def _message_to_data(message: LLMMessage) -> dict[str, object]:
     """把一条内部消息转换为 Chat Completions 消息。"""
 
+    if message.reasoning_content is not None:
+        if message.role != "assistant" or not isinstance(message.reasoning_content, str):
+            raise ValueError("reasoning_content must be a string on an assistant message")
     # system/user 消息必须包含普通文本，且不能携带工具专用字段。
     if message.role in ("system", "user"):
         if message.content is None:
@@ -325,6 +404,8 @@ def _message_to_data(message: LLMMessage) -> dict[str, object]:
             "role": "assistant",
             "content": message.content,
         }
+        if message.reasoning_content is not None:
+            data["reasoning_content"] = message.reasoning_content
         if message.tool_calls:
             data["tool_calls"] = [
                 _tool_call_to_data(tool_call)
@@ -428,6 +509,9 @@ def _parse_response(
     content = message.get("content")
     if content is not None and not isinstance(content, str):
         raise LLMBackendError("LLM API response content must be a string or null")
+    reasoning_content = message.get("reasoning_content")
+    if reasoning_content is not None and not isinstance(reasoning_content, str):
+        raise LLMBackendError("LLM API response reasoning_content must be a string or null")
 
     # tool_calls 缺失时视为空；存在时逐项严格解析函数名和 JSON arguments。
     raw_tool_calls = message.get("tool_calls", [])
@@ -459,6 +543,7 @@ def _parse_response(
         ),
         tool_calls=tool_calls,
         metadata=metadata,
+        reasoning_content=reasoning_content,
     )
 
 

@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "annotation_origin": "assistant_source_audit_before_live_review",
+  "independent_human_gold": false,
+  "created_at": "2026-10-21T02:40:06.496974+00:00",
+  "source_s2_sha256": "d7966d862bff4d7fdb3aa7ef8760222f9593970578f2f47682d51ef7c463d56e",
+  "scope_note": "同 RFC、原自动通过候选中的分层留出验证；与七条校准样本不共享来源块，但不是跨协议验证，相关上下文仍可能重叠。参考判断不是独立人工金标准。",
+  "selection": {
+    "pool_status": "accepted",
+    "excluded_source_blocks": [
+      "RFC9250:section-4.1.1-2",
+      "RFC9250:section-4.3.1-5",
+      "RFC9250:section-4.3.2-2",
+      "RFC9250:section-4.4-4",
+      "RFC9250:section-4.5-1",
+      "RFC9250:section-4.5-3",
+      "RFC9250:section-5.4-3.2",
+      "RFC9250:section-5.5.3-4"
+    ],
+    "ranking": "SHA256(UTF8(seed + anchor_id)) ascending",
+    "seed": "s2-review-holdout-v1-20261021:",
+    "quotas": {
+      "connection": 3,
+      "exchange": 3,
+      "early_data": 2,
+      "operation": 2,
+      "security_and_registration": 2
+    },
+    "pool_counts": {
+      "connection": 6,
+      "exchange": 25,
+      "early_data": 2,
+      "operation": 23,
+      "security_and_registration": 5
+    },
+    "calibration_cases_sha256": "116fb407ce6d052c232f51cc828efa077884bd3bbbe7447a6d95e62cf0c6e637",
+    "allow_multiple_anchors_from_one_block": true
+  },
+  "cases": [
+    {
+      "anchor_id": "RFC9250:section-4.4-3:A1",
+      "source_repeat": 1,
+      "candidate_sha256": "aa984f914260fb61a4e2d5e4f3dbca3e3abfdd59f6cf299935ac4c5bf76e7695",
+      "group": "connection",
+      "expected_decision": "revise",
+      "focus_path": "/requirement",
+      "rationale": "client/server 是两个字面值，implement(DoQ) 没有实现者论元或绑定，无法显式将 implementing DoQ 的主体限定关联到参与协商的端点。只需恢复主体及限定，不要求展开 QUIC 的超时协商内部算法。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-4.4-3",
+          "quote": "Clients and servers implementing DoQ SHOULD negotiate use of the idle timeout. Closing on idle timeout is done without any packet exchange, which minimizes protocol overhead. Per RFC9000, the QUIC transport specification, the effective value of the idle timeout is computed as the minimum of the values advertised by the two endpoints. Practical considerations on setting the idle timeout are discussed in Section 5.5.2."
+        }
+      ]
+    },
+    {
+      "anchor_id": "RFC9250:section-4.4-6:A2",
+      "source_repeat": 1,
+      "candidate_sha256": "b2d44c94356b3744c4fc1965861e9cb10f741090724a94a2253f307e53d3f407",
+      "group": "connection",
+      "expected_decision": "pass",
+      "focus_path": "/requirement",
+      "rationale": "失败条件与全称域均引用同一连接 c，要求放弃的恰为该连接上正在进行的事务；没有把可能收到 stateless reset 强行等同于失败。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-4.4-6",
+          "quote": "Clients and servers MAY close the connection for a variety of other reasons, indicated using QUIC's CONNECTION_CLOSE. Client and servers that send packets over a connection discarded by their peer might receive a stateless reset indication. If a connection fails, all the in-progress transactions on that connection MUST be abandoned."
+        }
+      ]
+    },
+    {
+      "anchor_id": "RFC9250:section-4.4-6:A1",
+      "source_repeat": 1,
+      "candidate_sha256": "3fc753347aee0796198119bea7a412fd914a7fc532bee1bbbc559153acf9d0bc",
+      "group": "connection",
+      "expected_decision": "pass",
+      "focus_path": "/requirement",
+      "rationale": "保留客户端或服务器关闭连接的许可、非穷举原因及 CONNECTION_CLOSE 指示，不额外并入邻句失败时放弃事务的独立 MUST。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-4.4-6",
+          "quote": "Clients and servers MAY close the connection for a variety of other reasons, indicated using QUIC's CONNECTION_CLOSE. Client and servers that send packets over a connection discarded by their peer might receive a stateless reset indication. If a connection fails, all the in-progress transactions on that connection MUST be abandoned."
+        }
+      ]
+    },
+    {
+      "anchor_id": "RFC9250:section-4.3.1-3:A3",
+      "source_repeat": 1,
+      "candidate_sha256": "8378421b5ae7d108eed0cc6fa1b6ea364219c863a42c9286d7cb7fa36150f2e5",
+      "group": "exchange",
+      "expected_decision": "revise",
+      "focus_path": "/requirement",
+      "rationale": "保留达到取消请求限制和帮助调试意图，但丢失 In this case 继承的选择关闭连接这一适用场景；use_error_code 未绑定到该连接关闭行为。应恢复场景，不把相邻 MAY close 变成必执行义务。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-4.3.1-3",
+          "quote": "Servers MAY impose implementation limits on the total number or rate of cancellation requests. If limits are encountered, servers MAY close the connection. In this case, servers wanting to help client debugging MAY use the error code DOQ_EXCESSIVE_LOAD. There is always a trade-off between helping good faith clients debug issues and allowing denial-of-service attackers to test server defenses; depending on circumstances servers might very well choose to send different error codes."
+        }
+      ]
+    },
+    {
+      "anchor_id": "RFC9250:section-4.2-5:A2",
+      "source_repeat": 1,
+      "candidate_sha256": "a4a1d13e306cd7d6d43c8054780a4977c2e2e40f5f8daca6304f5a941869e60c",
+      "group": "exchange",
+      "expected_decision": "pass",
+      "focus_path": "/requirement",
+      "rationale": "到达条件已通过 when 和 arrives 显式关联同一 query/server/stream，主动作保留到达即处理；不需要因 process_on_arrival 名称再次拆出重复条件或引入严格串行处理。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-4.2-5",
+          "quote": "The client MUST select the next available client-initiated bidirectional stream for each subsequent query on a QUIC connection, in conformance with the QUIC transport specification RFC9000. Packet losses and other network events might cause queries to arrive in a different order. Servers SHOULD process queries as they arrive, as not doing so would cause unnecessary delays."
+        }
+      ]
+    },
+    {
+      "anchor_id": "RFC9250:section-4.3.4-2:A1",
+      "source_repeat": 1,
+      "candidate_sha256": "520408b5439670d65091f0cead615b86af23c1336bcf2ac90c5b255ebd5eb8b3",
+      "group": "exchange",
+      "expected_decision": "pass",
+      "focus_path": "/requirement",
+      "rationale": "unexpected context 或 unknown code 两类条件及等同处理均引用同一错误码，选择和规范作用域保留；开放分类谓词不要求枚举未知码。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-4.3.4-2",
+          "quote": "Because new error codes can be defined without negotiation, use of an error code in an unexpected context or receipt of an unknown error code MUST be treated as equivalent to DOQ_UNSPECIFIED_ERROR."
+        }
+      ]
+    },
+    {
+      "anchor_id": "RFC9250:section-4.5-2:A1",
+      "source_repeat": 1,
+      "candidate_sha256": "971f58fac197daa0084173cce996a53ebb9c0aac18d7a99f5f2963866a6b043d",
+      "group": "early_data",
+      "expected_decision": "pass",
+      "focus_path": "/requirement",
+      "rationale": "由同段定义展开 QUERY/NOTIFY 之外的请求域，MUST NOT 的动作体为正向 send，避免双重否定。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-4.5-2",
+          "quote": "The 0-RTT mechanism MUST NOT be used to send DNS requests that are not \"replayable\" transactions. In this specification, only transactions that have an OPCODE of QUERY or NOTIFY are considered replayable; therefore, other OPCODES MUST NOT be sent in 0-RTT data. See Appendix A for a detailed discussion of why NOTIFY is included here."
+        }
+      ]
+    },
+    {
+      "anchor_id": "RFC9250:section-4.5-2:A2",
+      "source_repeat": 1,
+      "candidate_sha256": "48eb496bea0fe5f5e3db0392c90d9ad57970cdcb15a88f249d68fa26933e9d95",
+      "group": "early_data",
+      "expected_decision": "pass",
+      "focus_path": "/requirement",
+      "rationale": "全称限制明确给出排除 QUERY/NOTIFY 的 OPCODE 参数列表，并禁止在 0-RTT 数据中发送；比较关系允许用具名且有明确论元的谓词表达。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-4.5-2",
+          "quote": "The 0-RTT mechanism MUST NOT be used to send DNS requests that are not \"replayable\" transactions. In this specification, only transactions that have an OPCODE of QUERY or NOTIFY are considered replayable; therefore, other OPCODES MUST NOT be sent in 0-RTT data. See Appendix A for a detailed discussion of why NOTIFY is included here."
+        }
+      ]
+    },
+    {
+      "anchor_id": "RFC9250:section-5.5.3-3:A1",
+      "source_repeat": 1,
+      "candidate_sha256": "816b358915659b554ac8939263759a6437dbe9478e2918905efcd86522f60c1c",
+      "group": "operation",
+      "expected_decision": "pass",
+      "focus_path": "/requirement",
+      "rationale": "每张票据的客户端使用次数不超过 1，保留 only once 且不引入必须使用票据的义务；无需把邻句 connectivity 条件并入当前 anchor。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-5.5.3-3",
+          "quote": "Clients SHOULD use resumption tickets only once, as specified in RFC8446. By default, clients SHOULD NOT use session resumption if the client's connectivity has changed."
+        }
+      ]
+    },
+    {
+      "anchor_id": "RFC9250:section-5.1-1:A1",
+      "source_repeat": 1,
+      "candidate_sha256": "7d97efaa48a778bba483cb08fae1de8a49fd15988fe5d3ed739976867e6b8e85",
+      "group": "operation",
+      "expected_decision": "revise",
+      "focus_path": "/requirement",
+      "rationale": "service s 与被认证的 server v 分别绑定但未建立所属/对应关系，目的调用允许认证与服务无关的服务器。RFC8932 身份说明支持将被认证服务器关联到提供凭据的服务，不要求导入证书配置等独立规范。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-5.1-1",
+          "quote": "For the stub to recursive scenario, the authentication requirements are the same as described in DoT RFC7858 and \"Usage Profiles for DNS over TLS and DNS over DTLS\" RFC8310. RFC8932 states that DNS privacy services SHOULD provide credentials that clients can use to authenticate the server. Given this, and to align with the authentication model for DoH, DoQ stubs SHOULD use a Strict usage profile. Client authentication for the encrypted stub to recursive scenario is not described in any DNS RFC."
+        },
+        {
+          "source_id": "RFC8932:section-5.1.2-1.4",
+          "quote": "Mitigations:\nDNS privacy services should ensure clients can authenticate the server. Note that this, in effect, commits the DNS privacy service to a public identity users will trust. When using DoT, clients that select a \"Strict Privacy\" usage profile RFC8310 (to mitigate the threat of active attack on the client) require the ability to authenticate the DNS server. To enable this, DNS privacy services that offer DoT need to provide credentials that will be accepted by the client's trust model, in the form of either X.509 certificates RFC5280 or Subject Public Key Info (SPKI) pin sets RFC8310. When offering DoH RFC8484, HTTPS requires authentication of the server as part of the protocol."
+        }
+      ]
+    },
+    {
+      "anchor_id": "RFC9250:section-8.4-5:A1",
+      "source_repeat": 1,
+      "candidate_sha256": "7ce095d73d8f9168db6f7eda20246ad74b0515a90c3fcde4707296709b79340d",
+      "group": "security_and_registration",
+      "expected_decision": "pass",
+      "focus_path": "/requirement",
+      "rationale": "this registry 已绑定具体 registry 名称，注册域受限于该 registry，后续列表的 Value/Status/Contact 及状态选择均保留，不并入 permanent-only 的下一项要求。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-8.4-5",
+          "quote": "Registrations in this registry MUST include the following fields:"
+        }
+      ]
+    },
+    {
+      "anchor_id": "RFC9250:section-8.4-8.6:A1",
+      "source_repeat": 1,
+      "candidate_sha256": "695aac33a3e61736d163de169da1eefe1903700feb46448de1afc05068e2c570",
+      "group": "security_and_registration",
+      "expected_decision": "pass",
+      "focus_path": "/requirement",
+      "rationale": "继承 permanent registrations 的外层适用范围，另保留有 specification reference 的条件及 description 可以是摘要的许可，字段均属于同一 registration。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-8.4-8.6",
+          "quote": "Description:\nA brief description of the error code semantics, which MAY be a summary if a specification reference is provided"
+        }
+      ]
+    }
+  ]
+}

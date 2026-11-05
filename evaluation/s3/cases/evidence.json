@@ -1,0 +1,420 @@
+{
+  "schema_version": 1,
+  "kind": "s3_case_evidence_catalog",
+  "created_on": "2026-10-20",
+  "purpose": "案例选择与证据盘点；不是运行契约或验证结果。",
+  "sources": [
+    {
+      "id": "core-v1.12.1-server",
+      "kind": "versioned_source",
+      "publisher": "CoreDNS",
+      "url": "https://raw.githubusercontent.com/coredns/coredns/707c7c10acd52cb94e959e76ae233d9b76af0854/core/dnsserver/server_quic.go",
+      "revision": "707c7c10acd52cb94e959e76ae233d9b76af0854",
+      "path": "core/dnsserver/server_quic.go",
+      "sha256": "fa0a8d5cd8550c683488ed7451d4b2f300d9c8a0bec6888aea2c23d09f006e69",
+      "hash_scope": "downloaded raw response bytes",
+      "review_status": "listed_sections_reviewed",
+      "reviewed_on": "2026-10-20",
+      "locators": [
+        "NewServerQUIC",
+        "serveQUICConnection",
+        "readDOQMessage"
+      ],
+      "finding": "接纳后直接启动处理任务；MaxIncomingStreams 为 math.MaxUint16，不能解释为无任何流上限。",
+      "scope_limit": "静态源码依据；没有构建、运行或复现漏洞。"
+    },
+    {
+      "id": "core-v1.12.1-deps",
+      "kind": "versioned_source",
+      "publisher": "CoreDNS",
+      "url": "https://raw.githubusercontent.com/coredns/coredns/707c7c10acd52cb94e959e76ae233d9b76af0854/go.mod",
+      "revision": "707c7c10acd52cb94e959e76ae233d9b76af0854",
+      "path": "go.mod",
+      "sha256": "ce863e161a6a15293957151d86b1475bacd4b2778263b8fd32683672c56fb19a",
+      "hash_scope": "downloaded raw response bytes",
+      "review_status": "listed_sections_reviewed",
+      "reviewed_on": "2026-10-20",
+      "locators": [
+        "go directive",
+        "github.com/quic-go/quic-go requirement"
+      ],
+      "finding": "记录构建所需 Go 版本下限和 quic-go 依赖；不等于实际构建环境版本。",
+      "scope_limit": "静态源码依据；没有构建、运行或复现漏洞。"
+    },
+    {
+      "id": "core-v1.12.2-server",
+      "kind": "versioned_source",
+      "publisher": "CoreDNS",
+      "url": "https://raw.githubusercontent.com/coredns/coredns/0eb55420350647a788e96282d03978e8a782d478/core/dnsserver/server_quic.go",
+      "revision": "0eb55420350647a788e96282d03978e8a782d478",
+      "path": "core/dnsserver/server_quic.go",
+      "sha256": "eb1cef284dc391cb6a0e0b73e2e701bf91a79cd616e0ab5a0aaf8821c5ab1556",
+      "hash_scope": "downloaded raw response bytes",
+      "review_status": "listed_sections_reviewed",
+      "reviewed_on": "2026-10-20",
+      "locators": [
+        "NewServerQUIC",
+        "serveQUICConnection",
+        "readDOQMessage"
+      ],
+      "finding": "接纳后在连接循环内取得 worker 槽位，再启动处理任务。",
+      "scope_limit": "静态源码依据；没有构建、运行或复现漏洞。"
+    },
+    {
+      "id": "core-v1.12.2-deps",
+      "kind": "versioned_source",
+      "publisher": "CoreDNS",
+      "url": "https://raw.githubusercontent.com/coredns/coredns/0eb55420350647a788e96282d03978e8a782d478/go.mod",
+      "revision": "0eb55420350647a788e96282d03978e8a782d478",
+      "path": "go.mod",
+      "sha256": "c88c4c14c9b44901e709f466b4b1875798c48e329a82824832b5851df045578f",
+      "hash_scope": "downloaded raw response bytes",
+      "review_status": "listed_sections_reviewed",
+      "reviewed_on": "2026-10-20",
+      "locators": [
+        "go directive",
+        "github.com/quic-go/quic-go requirement"
+      ],
+      "finding": "记录构建所需 Go 版本下限和 quic-go 依赖；不等于实际构建环境版本。",
+      "scope_limit": "静态源码依据；没有构建、运行或复现漏洞。"
+    },
+    {
+      "id": "core-v1.14.2-server",
+      "kind": "versioned_source",
+      "publisher": "CoreDNS",
+      "url": "https://raw.githubusercontent.com/coredns/coredns/dd1df4f5db93767a44e37638df44969503b320d2/core/dnsserver/server_quic.go",
+      "revision": "dd1df4f5db93767a44e37638df44969503b320d2",
+      "path": "core/dnsserver/server_quic.go",
+      "sha256": "1cd80ee4867a16a474cb55ce9ed871fd016b9470b182827fb3ef8a34baa2d11a",
+      "hash_scope": "downloaded raw response bytes",
+      "review_status": "listed_sections_reviewed",
+      "reviewed_on": "2026-10-20",
+      "locators": [
+        "NewServerQUIC",
+        "serveQUICConnection",
+        "readDOQMessage"
+      ],
+      "finding": "池满时另建等待任务，等待槽位或连接取消。",
+      "scope_limit": "静态源码依据；没有构建、运行或复现漏洞。"
+    },
+    {
+      "id": "core-v1.14.2-deps",
+      "kind": "versioned_source",
+      "publisher": "CoreDNS",
+      "url": "https://raw.githubusercontent.com/coredns/coredns/dd1df4f5db93767a44e37638df44969503b320d2/go.mod",
+      "revision": "dd1df4f5db93767a44e37638df44969503b320d2",
+      "path": "go.mod",
+      "sha256": "f0b793dac86aa21537b037d374112c5c50ada52a98f88ad4170ee24ce0de2feb",
+      "hash_scope": "downloaded raw response bytes",
+      "review_status": "listed_sections_reviewed",
+      "reviewed_on": "2026-10-20",
+      "locators": [
+        "go directive",
+        "github.com/quic-go/quic-go requirement"
+      ],
+      "finding": "记录构建所需 Go 版本下限和 quic-go 依赖；不等于实际构建环境版本。",
+      "scope_limit": "静态源码依据；没有构建、运行或复现漏洞。"
+    },
+    {
+      "id": "core-v1.14.3-server",
+      "kind": "versioned_source",
+      "publisher": "CoreDNS",
+      "url": "https://raw.githubusercontent.com/coredns/coredns/17fceec6d93fd1dde5ba6888c363f131ff6d647f/core/dnsserver/server_quic.go",
+      "revision": "17fceec6d93fd1dde5ba6888c363f131ff6d647f",
+      "path": "core/dnsserver/server_quic.go",
+      "sha256": "80ea698e8ce195289a75e98e873b9f1225103587cf75d1b0145facd884ef0e4f",
+      "hash_scope": "downloaded raw response bytes",
+      "review_status": "listed_sections_reviewed",
+      "reviewed_on": "2026-10-20",
+      "locators": [
+        "NewServerQUIC",
+        "serveQUICConnection",
+        "readDOQMessage",
+        "acquireQUICWorker"
+      ],
+      "finding": "在启动处理任务前等待槽位，支持连接取消；等待位置区别于 v1.14.2。",
+      "scope_limit": "静态源码依据；没有构建、运行或复现漏洞。"
+    },
+    {
+      "id": "core-v1.14.3-deps",
+      "kind": "versioned_source",
+      "publisher": "CoreDNS",
+      "url": "https://raw.githubusercontent.com/coredns/coredns/17fceec6d93fd1dde5ba6888c363f131ff6d647f/go.mod",
+      "revision": "17fceec6d93fd1dde5ba6888c363f131ff6d647f",
+      "path": "go.mod",
+      "sha256": "2393feb72d09e1c37b758169e1e6dd3749d7d8965d318737214fc133756b4c35",
+      "hash_scope": "downloaded raw response bytes",
+      "review_status": "listed_sections_reviewed",
+      "reviewed_on": "2026-10-20",
+      "locators": [
+        "go directive",
+        "github.com/quic-go/quic-go requirement"
+      ],
+      "finding": "记录构建所需 Go 版本下限和 quic-go 依赖；不等于实际构建环境版本。",
+      "scope_limit": "静态源码依据；没有构建、运行或复现漏洞。"
+    },
+    {
+      "id": "bind-v9.18.32-http",
+      "kind": "versioned_source",
+      "publisher": "ISC BIND 9",
+      "url": "https://raw.githubusercontent.com/isc-projects/bind9/d1f139270ce2d764d90ad0b8724cf0265792136c/lib/isc/netmgr/http.c",
+      "revision": "d1f139270ce2d764d90ad0b8724cf0265792136c",
+      "path": "lib/isc/netmgr/http.c",
+      "sha256": "a850fb95ff8f949ebfa86b8a70b15cfc6fc2b7e116bf0b2b9554ad06484a9a9f",
+      "hash_scope": "downloaded raw response bytes",
+      "review_status": "listed_sections_reviewed",
+      "reviewed_on": "2026-10-20",
+      "locators": [
+        "http_readcb",
+        "http_do_bio",
+        "http_writecb",
+        "http_process_input_data / http_is_flooding_peer / http_too_many_active_streams (v9.18.33)"
+      ],
+      "finding": "对照 HTTP/2 输入处理、发送进度与读取背压、活跃请求和连接收尾。",
+      "scope_limit": "静态源码依据；没有构建、运行或复现漏洞。"
+    },
+    {
+      "id": "bind-v9.18.33-http",
+      "kind": "versioned_source",
+      "publisher": "ISC BIND 9",
+      "url": "https://raw.githubusercontent.com/isc-projects/bind9/6fc161b582407309ff47a50ba10915bdd66eb2be/lib/isc/netmgr/http.c",
+      "revision": "6fc161b582407309ff47a50ba10915bdd66eb2be",
+      "path": "lib/isc/netmgr/http.c",
+      "sha256": "454531469206699aa40503ee83d143de650488f9e9883e29cc6c9eeb48d6eb59",
+      "hash_scope": "downloaded raw response bytes",
+      "review_status": "listed_sections_reviewed",
+      "reviewed_on": "2026-10-20",
+      "locators": [
+        "http_readcb",
+        "http_do_bio",
+        "http_writecb",
+        "http_process_input_data / http_is_flooding_peer / http_too_many_active_streams (v9.18.33)"
+      ],
+      "finding": "对照 HTTP/2 输入处理、发送进度与读取背压、活跃请求和连接收尾。",
+      "scope_limit": "静态源码依据；没有构建、运行或复现漏洞。"
+    },
+    {
+      "id": "bind-fix-commit",
+      "kind": "commit_diff",
+      "publisher": "ISC BIND 9",
+      "url": "https://github.com/isc-projects/bind9/commit/e733e624147155d6cbee7f0f150c79c7ac6b54bb",
+      "canonical_upstream_url": "https://gitlab.isc.org/isc-projects/bind9/-/commit/e733e624147155d6cbee7f0f150c79c7ac6b54bb",
+      "retrieved_via": "https://api.github.com/repos/isc-projects/bind9/commits/e733e624147",
+      "revision": "e733e624147155d6cbee7f0f150c79c7ac6b54bb",
+      "parents": [
+        "c6e6a7af8ac6b575dd3657b0f5cf4248d734c2b0",
+        "550b692343e398e0debe18ddb5908b4ccb183b91"
+      ],
+      "sha256": "18f8fbed396d964e31837a0f816dcc061d2dcd56977ffe9d7ae1d8e835261e06",
+      "hash_scope": "GitHub commit API response bytes, not a git object or raw patch",
+      "review_status": "commit_message_and_relevant_diff_hunks_reviewed",
+      "reviewed_on": "2026-10-20",
+      "locators": [
+        "lib/isc/netmgr/http.c",
+        "lib/isc/netmgr/netmgr-int.h",
+        "lib/isc/netmgr/netmgr.c",
+        "lib/isc/netmgr/tcp.c",
+        "lib/isc/netmgr/tlsstream.c"
+      ],
+      "finding": "补丁涉及输入处理、背压、洪泛识别以及 HTTP/TLS/TCP 计时与清理；是合并提交，不能忽略父提交选择。",
+      "scope_limit": "GitLab 页面本次未能读取，使用 ISC 官方 GitHub 镜像；没有运行补丁或证明所有资源均有界。"
+    },
+    {
+      "id": "firefox-128-resolver",
+      "kind": "versioned_source",
+      "publisher": "Mozilla Firefox",
+      "url": "https://hg.mozilla.org/releases/mozilla-release/raw-file/14b32d530926c66251f10fe2410184f7cc7de839/netwerk/dns/nsHostResolver.cpp",
+      "revision": "14b32d530926c66251f10fe2410184f7cc7de839",
+      "path": "netwerk/dns/nsHostResolver.cpp",
+      "sha256": "a7e58e7341cac81cc6973e068479a1a6ab7447cd5ee73c49918dcaea768187a5",
+      "hash_scope": "downloaded raw response bytes",
+      "review_status": "listed_sections_reviewed",
+      "reviewed_on": "2026-10-20",
+      "locators": [
+        "ComputeEffectiveTRRMode (1102 onward)",
+        "NameLookup (1179 onward)",
+        "MaybeRetryTRRLookup (1456 onward)"
+      ],
+      "finding": "先计算每请求有效模式，再按模式、失败原因和重试设置选择 TRR 重试或 NativeLookup。",
+      "scope_limit": "静态源码依据；没有构建、运行或复现漏洞。"
+    },
+    {
+      "id": "firefox-128-prefs",
+      "kind": "versioned_source",
+      "publisher": "Mozilla Firefox",
+      "url": "https://hg.mozilla.org/releases/mozilla-release/raw-file/14b32d530926c66251f10fe2410184f7cc7de839/modules/libpref/init/StaticPrefList.yaml",
+      "revision": "14b32d530926c66251f10fe2410184f7cc7de839",
+      "path": "modules/libpref/init/StaticPrefList.yaml",
+      "sha256": "9b47427217be89bae917e0f054fbcd369a110a414b21bd8d1159fccd72913986",
+      "hash_scope": "downloaded raw response bytes",
+      "review_status": "listed_sections_reviewed",
+      "reviewed_on": "2026-10-20",
+      "locators": [
+        "network.trr.retry_on_recoverable_errors",
+        "network.trr.strict_native_fallback",
+        "network.trr.strict_native_fallback_allow_timeouts",
+        "network.trr.request_timeout_ms",
+        "network.trr.request_timeout_mode_trronly_ms",
+        "network.trr.temp_blocklist"
+      ],
+      "finding": "记录该发行版的偏好默认值；实验覆盖值必须与发行默认分开。",
+      "scope_limit": "静态源码依据；没有构建、运行或复现漏洞。"
+    },
+    {
+      "id": "firefox-128-service",
+      "kind": "versioned_source",
+      "publisher": "Mozilla Firefox",
+      "url": "https://hg.mozilla.org/releases/mozilla-release/raw-file/14b32d530926c66251f10fe2410184f7cc7de839/netwerk/dns/TRRService.cpp",
+      "revision": "14b32d530926c66251f10fe2410184f7cc7de839",
+      "path": "netwerk/dns/TRRService.cpp",
+      "sha256": "f5759066a3905561e2d22cddc855a6ccbe4c80b0bb56c3bcd3c0ad0ac32e0ba3",
+      "hash_scope": "downloaded raw response bytes",
+      "review_status": "listed_sections_reviewed",
+      "reviewed_on": "2026-10-20",
+      "locators": [
+        "confirmationNS handling",
+        "CONFIRM_DISABLED",
+        "RetryTRRConfirm"
+      ],
+      "finding": "confirmationNS=skip 和 TRR-only 可跳过确认；主案例显式选择此隔离配置。",
+      "scope_limit": "静态源码依据；没有构建、运行或复现漏洞。"
+    },
+    {
+      "id": "firefox-128-request",
+      "kind": "versioned_source",
+      "publisher": "Mozilla Firefox",
+      "url": "https://hg.mozilla.org/releases/mozilla-release/raw-file/14b32d530926c66251f10fe2410184f7cc7de839/netwerk/dns/TRR.cpp",
+      "revision": "14b32d530926c66251f10fe2410184f7cc7de839",
+      "path": "netwerk/dns/TRR.cpp",
+      "sha256": "aee24c57b734cabfda3c5b9b4d581b0b0ba58b4d036035bdde03492d102ae2ac",
+      "hash_scope": "downloaded raw response bytes",
+      "review_status": "listed_sections_reviewed",
+      "reviewed_on": "2026-10-20",
+      "locators": [
+        "MaybeBlockRequest",
+        "TRR::Run"
+      ],
+      "finding": "请求阻断、临时 blocklist 和发送失败是不同路径，不应合并为同一种网络失败。",
+      "scope_limit": "静态源码依据；没有构建、运行或复现漏洞。"
+    },
+    {
+      "id": "core-advisory-2025",
+      "kind": "advisory",
+      "publisher": "CoreDNS",
+      "url": "https://github.com/coredns/coredns/security/advisories/GHSA-cvx7-x8pj-x2gw",
+      "review_status": "relevant_sections_reviewed",
+      "reviewed_on": "2026-10-20",
+      "revision": null,
+      "sha256": null,
+      "finding": "CVE-2025-47950；以流分配处理任务引起内存压力，公告修复版本为 1.12.2。",
+      "scope_limit": "网页未保存内容快照；引用位置及访问日固定，内容可能更新。"
+    },
+    {
+      "id": "core-advisory-2026",
+      "kind": "advisory",
+      "publisher": "CoreDNS",
+      "url": "https://github.com/coredns/coredns/security/advisories/GHSA-2wpx-qpw2-g5h5",
+      "review_status": "relevant_sections_reviewed",
+      "reviewed_on": "2026-10-20",
+      "revision": null,
+      "sha256": null,
+      "finding": "CVE-2026-32934；worker 等待任务积压与阻塞读取，公告修复版本为 1.14.3。",
+      "scope_limit": "网页未保存内容快照；引用位置及访问日固定，内容可能更新。"
+    },
+    {
+      "id": "bind-advisory",
+      "kind": "advisory",
+      "publisher": "ISC",
+      "url": "https://kb.isc.org/docs/cve-2024-12705",
+      "review_status": "relevant_sections_reviewed",
+      "reviewed_on": "2026-10-20",
+      "revision": null,
+      "sha256": null,
+      "finding": "HTTP/2 流量造成 CPU/内存耗尽及合法连接接纳受阻；属于资源耗尽而非降级。",
+      "scope_limit": "网页未保存内容快照；引用位置及访问日固定，内容可能更新。"
+    },
+    {
+      "id": "bind-release-changelog",
+      "kind": "release_documentation",
+      "publisher": "ISC",
+      "url": "https://bind9.readthedocs.io/en/v9.18.33/changelog.html#bind-9-18-33",
+      "review_status": "relevant_sections_reviewed",
+      "reviewed_on": "2026-10-20",
+      "revision": null,
+      "sha256": null,
+      "finding": "将 CVE-2024-12705 修复明确对应至 e733e624147，并描述背压、分块处理和连接清理。",
+      "scope_limit": "网页未保存内容快照；引用位置及访问日固定，内容可能更新。"
+    },
+    {
+      "id": "firefox-trr-doc",
+      "kind": "implementation_documentation",
+      "publisher": "Mozilla",
+      "url": "https://firefox-source-docs.mozilla.org/networking/dns/dns-over-https-trr.html",
+      "review_status": "relevant_sections_reviewed",
+      "reviewed_on": "2026-10-20",
+      "revision": null,
+      "sha256": null,
+      "finding": "说明 TRR-first 与 TRR-only；具体分支以固定版本源码为准。",
+      "scope_limit": "网页未保存内容快照；引用位置及访问日固定，内容可能更新。"
+    },
+    {
+      "id": "firefox-ui-doc",
+      "kind": "product_documentation",
+      "publisher": "Mozilla",
+      "url": "https://support.mozilla.org/en-US/kb/dns-over-https",
+      "review_status": "relevant_sections_reviewed",
+      "reviewed_on": "2026-10-20",
+      "revision": null,
+      "sha256": null,
+      "finding": "用户保护等级与例外处理的背景；不用于证明 Firefox 128 的 UI 到偏好映射。",
+      "scope_limit": "网页未保存内容快照；引用位置及访问日固定，内容可能更新。"
+    },
+    {
+      "id": "rfc9250",
+      "kind": "protocol_specification",
+      "publisher": "IETF",
+      "url": "https://www.rfc-editor.org/rfc/rfc9250.html",
+      "review_status": "relevant_sections_reviewed",
+      "reviewed_on": "2026-10-20",
+      "revision": null,
+      "sha256": null,
+      "finding": "DoQ 的消息承载、事务失败及资源控制所需协议依据；相关条款仍需逐项映射到 S2。",
+      "scope_limit": "网页未保存内容快照；引用位置及访问日固定，内容可能更新。"
+    },
+    {
+      "id": "rfc8484",
+      "kind": "protocol_specification",
+      "publisher": "IETF",
+      "url": "https://www.rfc-editor.org/rfc/rfc8484.html",
+      "review_status": "relevant_sections_reviewed",
+      "reviewed_on": "2026-10-20",
+      "revision": null,
+      "sha256": null,
+      "finding": "DoH 服务选择与 HTTPS 交换的依据，不规定所有客户端回退策略。",
+      "scope_limit": "网页未保存内容快照；引用位置及访问日固定，内容可能更新。"
+    }
+  ],
+  "version_resolution": {
+    "coredns/v1.12.1": "707c7c10acd52cb94e959e76ae233d9b76af0854",
+    "coredns/v1.12.2": "0eb55420350647a788e96282d03978e8a782d478",
+    "coredns/v1.14.2": "dd1df4f5db93767a44e37638df44969503b320d2",
+    "coredns/v1.14.3": "17fceec6d93fd1dde5ba6888c363f131ff6d647f",
+    "bind/v9.18.32": "d1f139270ce2d764d90ad0b8724cf0265792136c",
+    "bind/v9.18.33": "6fc161b582407309ff47a50ba10915bdd66eb2be",
+    "firefox/FIREFOX_128_0_RELEASE": "14b32d530926c66251f10fe2410184f7cc7de839"
+  },
+  "existing_s2": {
+    "id": "existing-rfc9250-s2",
+    "path_from_repository_root": "artifacts/s2/structured/rfc9250-reviewed-stability-2.json",
+    "sha256": "252ec3a74187e4dbbdcd997ec19fde3d421f5e814bec7d4aa91877f0e36744c4",
+    "coverage_status": "partial_not_a_complete_security_case_input",
+    "note": "既有有限执行只选用 0-RTT 处理与连接失败两个 SU；不能直接支持本文全部资源案例。"
+  },
+  "reproducibility": {
+    "raw_source_snapshots_committed": false,
+    "source_retrieval": "使用证据条目的固定 revision URL，下载后按 hash_scope 核对 SHA-256。",
+    "runtime_experiments_performed": false,
+    "model_checking_performed": false,
+    "scope": "已核对源码和补丁；未固定二进制构建、操作系统或所有运行依赖。"
+  }
+}

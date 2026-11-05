@@ -1,13 +1,20 @@
 *
 !.gitignore
+!README.md
 !src/
 !src/**
 !scripts/
 !scripts/**
 !evaluation/
+!evaluation/s3/
+!evaluation/s3/**
 !evaluation/scripts/
 !evaluation/scripts/**
 !requirements.txt
+!tests/
+!tests/**
+!archive/
+!archive/**
 
 # Python 运行缓存是生成文件，不进入代码版本。
 **/__pycache__/

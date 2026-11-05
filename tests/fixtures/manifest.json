@@ -1,0 +1,14 @@
+[
+  {
+    "source": "artifacts/s2/structured/rfc9250-reviewed-stability-2.json",
+    "fixture": "tests/fixtures/s2/rfc9250-reviewed-stability-2.json",
+    "sha256": "252ec3a74187e4dbbdcd997ec19fde3d421f5e814bec7d4aa91877f0e36744c4",
+    "role": "fixed regression input copied from development data; not a new experimental observation"
+  },
+  {
+    "source": "artifacts/document-graphs/rfc9250-depth1.json",
+    "fixture": "tests/fixtures/document-graphs/rfc9250-depth1.json",
+    "sha256": "d91fa183cf4fac45dbeb39ffea77730b698878cb9f3d5c4d6f5294859e0ef73e",
+    "role": "fixed regression input copied from development data; not a new experimental observation"
+  }
+]

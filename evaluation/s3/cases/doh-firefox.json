@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "kind": "s3_security_case_definition",
+  "case_id": "doh-firefox-trr-fallback",
+  "title": "Firefox DoH 失败后的解析路径回退",
+  "created_on": "2026-10-20",
+  "status": "case_defined_client_and_policy_selected",
+  "transition_ready": false,
+  "runtime_validated": false,
+  "evidence_catalog": "evidence.json",
+  "cve_ids": [],
+  "scope": {
+    "claim": "比较明确设置的 TRR-first 与 TRR-only，在网络干扰后是否使用 native 路径，以及是否实际发出明文 DNS。",
+    "not_claimed": ["Firefox 新漏洞或 CVE", "回退策略违反 RFC", "系统解析必然是明文", "TRR-only 对所有请求无例外", "128.0 与当前保护等级 UI 完全等价"],
+    "in_scope": ["非排除的普通地址查询", "每请求有效模式", "DoH 发送及失败", "恢复性错误重试", "native 路径", "明文发送观测", "查询完成或失败"],
+    "out_of_scope": ["TLS 版本降级", "浏览器自动部署启发式", "用户主动添加例外", "地址连接失败后的网页重试", "扩展、代理、家长控制和企业策略", "多次查询的缓存及动态 blocklist 传播"],
+    "s2_input": null,
+    "required_protocol_sections": ["RFC8484 3", "RFC8484 4", "RFC8484 9"],
+    "s2_mapping_status": "case_specific_input_not_prepared"
+  },
+  "versions": [
+    {
+      "id": "firefox-128",
+      "release": "Firefox 128.0",
+      "tag": "FIREFOX_128_0_RELEASE",
+      "repository": "https://hg.mozilla.org/releases/mozilla-release",
+      "revision": "14b32d530926c66251f10fe2410184f7cc7de839",
+      "selection_reason": "选定历史发行版以固定源码；不声称是当前版本或推荐部署版本。",
+      "evidence_refs": ["firefox-128-resolver", "firefox-128-prefs", "firefox-128-service", "firefox-128-request"]
+    }
+  ],
+  "variants": [
+    {
+      "id": "F-first",
+      "version": "firefox-128",
+      "preferences": {"network.trr.mode": 2, "network.trr.retry_on_recoverable_errors": true, "network.trr.strict_native_fallback": false},
+      "role": "availability_oriented_policy",
+      "expectation": "合适失败条件及重试后可走 native 路径；这是待验证的策略行为，不能单独称为漏洞。",
+      "evidence_refs": ["firefox-128-resolver", "firefox-128-prefs"]
+    },
+    {
+      "id": "F-only",
+      "version": "firefox-128",
+      "preferences": {"network.trr.mode": 3, "network.trr.retry_on_recoverable_errors": true, "network.trr.strict_native_fallback": false},
+      "role": "no_native_retry_control_within_scope",
+      "expectation": "在有效模式保持 TRR-only 的范围内，DoH 失败应表现为失败而非 native 重试。",
+      "evidence_refs": ["firefox-128-resolver"]
+    }
+  ],
+  "controlled_configuration": {
+    "classification": "explicit_experimental_overrides_not_claimed_browser_defaults",
+    "preferences": {"network.trr.confirmationNS": "skip", "network.trr.temp_blocklist": false},
+    "provider": "固定受信任的测试 DoH URI；实际地址待本地实验准备，不接入公共目标。",
+    "bootstrap": "预先固定提供者地址，排除提供者 bootstrap 查询与被测查询混淆。",
+    "query": "一个未命中缓存、非本地域名、非排除列表的普通 A 查询；无每请求关闭 TRR 标志。",
+    "native_resolver": "实验中显式提供 Do53 传输契约；实际环境需验证系统解析路径，不能由 NativeLookup 名称推断。",
+    "other": ["无用户授权例外", "无家长控制、企业策略或代理干预", "保持普通网络可用，仅干扰被选 DoH 路径"],
+    "evidence_refs": ["firefox-128-service", "firefox-128-resolver", "firefox-128-prefs"]
+  },
+  "threat_model": {
+    "role": "on_path_interference",
+    "capabilities": ["丢弃或延迟被测 DoH 路径上的交付，使其失败或超时"],
+    "excluded_capabilities": ["伪造受信任 TLS 响应", "修改浏览器偏好", "修改 native 契约", "诱导用户主动确认例外"],
+    "initial_conditions": ["TRR 服务已初始化", "测试查询有效模式与变体相符", "bootstrap 不依赖被测 native 查询", "native 路径在实验预算内可用"],
+    "failure_scope": "第一版选择网络超时或发送失败；不把 NXDOMAIN、证书失败、排除域和网络断开混为一类。",
+    "fairness": "明确计时器和重试事件有机会执行；不从配置名推定最终完成。"
+  },
+  "observations": [
+    {"id": "OF-mode", "meaning": "全局设置及当前查询计算出的有效 TRR 模式"},
+    {"id": "OF-attempt", "meaning": "DoH 尝试次数、失败类型、计时与重试"},
+    {"id": "OF-native", "meaning": "是否为同一被测查询调用 native 解析"},
+    {"id": "OF-wire", "meaning": "是否实际发送同一查询的 Do53 明文报文"},
+    {"id": "OF-policy", "meaning": "排除、跳过、用户例外及策略变更事件"},
+    {"id": "OF-result", "meaning": "查询完成、失败及耗时"}
+  ],
+  "properties": [
+    {
+      "id": "PF-fallback",
+      "type": "reachability",
+      "statement": "F-first 中，是否存在 DoH 先尝试、干扰导致失败或重试、随后同一查询进入 native 的路径？",
+      "observations": ["OF-mode", "OF-attempt", "OF-native"],
+      "interpretation": "记录机会式保护的边界，不声称违反 F-first 自身策略。",
+      "evidence_refs": ["firefox-128-resolver"]
+    },
+    {
+      "id": "PF-no-native",
+      "type": "conditional_safety",
+      "statement": "F-only 中，普通被测查询的有效模式持续为 TRR-only 且没有授权例外时，不进入 native 路径。",
+      "observations": ["OF-mode", "OF-policy", "OF-native"],
+      "interpretation": "适用域排除 bootstrap、排除域、每请求禁用 TRR 等路径；不是所有 DNS 查询的无条件保证。",
+      "evidence_refs": ["firefox-128-resolver"]
+    },
+    {
+      "id": "PF-plaintext",
+      "type": "conditional_reachability",
+      "statement": "仅在 native=Do53 的显式环境下，将回退路径与同一查询的明文发送关联。",
+      "observations": ["OF-native", "OF-wire"],
+      "interpretation": "操作系统缓存命中或加密系统解析可能使 native 调用不产生该明文事件。",
+      "evidence_refs": ["firefox-trr-doc"]
+    },
+    {
+      "id": "PF-availability",
+      "type": "comparative_outcome",
+      "statement": "在相同干扰条件下分别记录成功、失败、耗时和明文发送，区分可用性与保密性。",
+      "observations": ["OF-result", "OF-wire"],
+      "interpretation": "只分析被选策略及实验范围。",
+      "evidence_refs": ["firefox-trr-doc"]
+    }
+  ],
+  "parameters": [
+    {"id": "F-timeouts", "value": {"source_default_mode2_ms": 1500, "source_default_mode3_ms": 30000}, "required_before": "execution", "meaning": "固定版本源码默认值；实际使用值、运行覆盖和计时语义还需确认", "evidence_refs": ["firefox-128-prefs"]},
+    {"id": "F-budget", "value": null, "required_before": "execution", "meaning": "干扰持续时间和观测窗口，必须足以观察所选重试策略"},
+    {"id": "F-environment", "value": null, "required_before": "execution", "meaning": "测试提供者、native 路径、缓存、操作系统和构建配置"},
+    {"id": "F-cost", "value": null, "required_before": "quantitative_claim", "meaning": "如开展延迟或概率分析，需另外固定分布，第一版只作路径分析"}
+  ],
+  "external_dependencies": [
+    {"id": "DF-https", "status": "pending", "need": "受认证 HTTPS 通道的交付、发送失败、超时和重试连接契约", "evidence_refs": ["firefox-128-request", "rfc8484"]},
+    {"id": "DF-native", "status": "explicit_assumption_runtime_check_pending", "need": "操作系统解析、缓存与实际 Do53 发送的对应", "evidence_refs": ["firefox-128-resolver"]},
+    {"id": "DF-clock", "status": "pending", "need": "定时器、网络失败和请求重试的执行语义", "evidence_refs": ["firefox-128-prefs", "firefox-128-resolver"]}
+  ],
+  "unresolved": [
+    {"id": "UF-1", "blocks": ["transition_generation"], "question": "如何完整连接超时事件、请求完成回调、重试次数和 native 调用？"},
+    {"id": "UF-2", "blocks": ["plaintext_claim"], "question": "如何验证被测查询的 native 调用实际对应 Do53 发包，而非缓存命中或系统加密解析？"},
+    {"id": "UF-3", "blocks": ["runtime_validation"], "question": "固定二进制构建、OS 和实际偏好值，确认被测查询不走排除路径。"},
+    {"id": "UF-4", "blocks": ["broader_policy_claim"], "question": "主案例关闭 confirmation 与动态 blocklist；更广策略需要另外加入这些跨查询状态。"},
+    {"id": "UF-5", "blocks": ["transition_generation"], "question": "如何保留每次请求的有效模式，而非只检查全局 mode？"}
+  ],
+  "planned_controls": [
+    "无干扰时，两种策略均完成受认证 DoH 查询",
+    "相同网络干扰下对照 F-first 和 F-only",
+    "记录 native 调用和网络明文发送两个独立观测",
+    "排除域作为适用范围负对照，不算主性质反例",
+    "TLS 认证失败不能被建模为攻击者成功伪造 DoH 响应"
+  ],
+  "evidence_refs": ["firefox-trr-doc", "firefox-ui-doc", "firefox-128-resolver", "firefox-128-prefs", "firefox-128-service", "firefox-128-request", "rfc8484"]
+}

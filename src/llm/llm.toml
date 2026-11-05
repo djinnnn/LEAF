@@ -1,0 +1,24 @@
+provider = "deepseek"
+
+[providers.openai]
+base_url = "https://api.openai.com/v1"
+model = "gpt-5"
+api_key_env = "OPENAI_API_KEY"
+schema_mode = "json_schema"
+timeout = 60
+
+[providers.deepseek]
+base_url = "https://api.deepseek.com"
+model = "deepseek-v4-pro"
+api_key_env = "DEEPSEEK_API_KEY"
+schema_mode = "json_object"
+timeout = 300
+thinking = "enabled"
+reasoning_effort = "high"
+
+[providers.relay]
+base_url = "https://api.chatanywhere.tech/v1"
+model = "gpt-6.1-sol"
+api_key_env = "CHATANYWHERE_API_KEY"
+schema_mode = "json_object"
+timeout = 300

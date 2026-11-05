@@ -1,0 +1,39 @@
+--- Attempt-level on-path interference; no client policy or timeout rules.
+fmod DOH-INTERFERENCE-SIGNATURE is
+  protecting NAT .
+
+  sorts Endpoint QueryId AttemptId GateStatus Item Config .
+  subsort Item < Config .
+  op endpoint : Nat -> Endpoint [ctor] .
+  op query : Nat -> QueryId [ctor] .
+  op attempt : Nat -> AttemptId [ctor] .
+  ops undecided permitted blocked : -> GateStatus [ctor] .
+
+  op none : -> Config [ctor] .
+  op __ : Config Config -> Config [ctor assoc comm id: none] .
+  --- Exactly one attacker per configuration; budget counts blocked attempts.
+  op attacker : Endpoint Nat -> Item [ctor] .
+  --- Exactly one gate per (endpoint, query, attempt), supplied by the adapter.
+  op gate : Endpoint QueryId AttemptId GateStatus -> Item [ctor] .
+endfm
+
+mod DOH-INTERFERENCE is
+  protecting DOH-INTERFERENCE-SIGNATURE .
+
+  vars TARGET DEST : Endpoint .
+  var Q : QueryId .
+  var A : AttemptId .
+  var B : Nat .
+
+  --- Abstention is always possible, including with zero budget.
+  --- A permit is a transport permission, not successful delivery.
+  rl [permit-doh-attempt] :
+    attacker(TARGET, B) gate(DEST, Q, A, undecided)
+    => attacker(TARGET, B) gate(DEST, Q, A, permitted) .
+
+  --- The attacker cannot select by DNS contents or change the client's policy.
+  --- Blocking covers this whole attempt; retries require new attempt handles.
+  rl [block-doh-attempt] :
+    attacker(TARGET, s(B)) gate(TARGET, Q, A, undecided)
+    => attacker(TARGET, B) gate(TARGET, Q, A, blocked) .
+endm

@@ -1,0 +1,53 @@
+load ../attacker-models/doh-interference.maude
+load model-checker.maude
+
+--- Component fixtures, not an executable DoH client or downgrade experiment.
+mod DOH-INTERFERENCE-CHECK is
+  including DOH-INTERFERENCE .
+  including MODEL-CHECKER .
+
+  subsort Config < State .
+  vars C : Config .
+  vars E F : Endpoint .
+  var Q : QueryId .
+  var A : AttemptId .
+  vars S S' : GateStatus .
+  var B : Nat .
+
+  op init : Nat -> Config .
+  eq init(B) = attacker(endpoint(0), B)
+    gate(endpoint(0), query(0), attempt(0), undecided)
+    gate(endpoint(0), query(0), attempt(1), undecided)
+    gate(endpoint(1), query(1), attempt(0), undecided) .
+
+  op countStatus : GateStatus Config -> Nat .
+  eq countStatus(S, none) = 0 .
+  eq countStatus(S, attacker(E, B) C) = countStatus(S, C) .
+  eq countStatus(S, gate(E, Q, A, S) C) = s(countStatus(S, C)) .
+  ceq countStatus(S, gate(E, Q, A, S') C) = countStatus(S, C)
+    if S =/= S' .
+
+  op remaining : Config -> Nat .
+  eq remaining(attacker(E, B) C) = B .
+
+  op blockedAt : Endpoint Config -> Nat .
+  eq blockedAt(E, none) = 0 .
+  eq blockedAt(E, attacker(F, B) C) = blockedAt(E, C) .
+  eq blockedAt(E, gate(F, Q, A, S) C) =
+    if E == F and S == blocked then s(blockedAt(E, C))
+    else blockedAt(E, C) fi .
+
+  op budgetConserved : Nat -> Prop .
+  ops decisionsComplete onlyTargetBlocked : -> Prop .
+  eq C |= budgetConserved(B) =
+    remaining(C) + countStatus(blocked, C) == B .
+  eq C |= decisionsComplete = countStatus(undecided, C) == 0 .
+  eq C |= onlyTargetBlocked = blockedAt(endpoint(1), C) == 0 .
+endm
+
+--- Interactive examples (the Python tests execute these and other checks).
+--- search in DOH-INTERFERENCE-CHECK : init(1) =>! C:Config .
+--- red in DOH-INTERFERENCE-CHECK :
+---   modelCheck(init(1), [] budgetConserved(1)) .
+--- red in DOH-INTERFERENCE-CHECK :
+---   modelCheck(init(1), [] onlyTargetBlocked /\ <> decisionsComplete) .

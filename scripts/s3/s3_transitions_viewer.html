@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S3 配置转移图</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#1d3045;background:#f4f7fb;font-size:14px}
+*{box-sizing:border-box}body{margin:0}header{padding:18px 24px;background:white;border-bottom:1px solid #dce4ee}
+h1{font-size:22px;margin:0 0 6px}p{line-height:1.6;margin:6px 0}.muted{color:#62758a;font-size:12px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 24px;background:#fff}
+button,select,input{font:inherit;border:1px solid #c5d3e1;border-radius:6px;background:white;padding:7px 10px;color:inherit}
+button{cursor:pointer}button:hover{background:#eaf2fc}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #246bd1}
+input[type=search]{width:250px}input[type=number]{width:80px}label{display:flex;align-items:center;gap:5px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 410px;height:calc(100vh - 200px);min-height:540px;border-top:1px solid #dce4ee}
+.canvas{position:relative;min-width:0;background:radial-gradient(#dce5ee 1px,transparent 1px);background-size:20px 20px}
+svg{width:100%;height:100%;touch-action:none}aside{overflow:auto;background:white;border-left:1px solid #dce4ee;padding:18px}
+#view-info{padding:7px 24px;background:#edf3fa;font-size:12px}.legend{position:absolute;left:12px;bottom:12px;background:#fffffff0;padding:8px;border-radius:6px;font-size:12px;pointer-events:none}
+.edge{fill:none;stroke:#94a7bb;stroke-width:1.6}.edge.observation{stroke:#6092a6;stroke-dasharray:6 3}.edge.bad{stroke:#d13e4f}.edge.selected{stroke:#8b4bc3;stroke-width:3}
+.hit{fill:none;stroke:transparent;stroke-width:16;cursor:pointer}.node{cursor:pointer}.node circle{fill:white;stroke:#607f9c;stroke-width:2}
+.node.initial circle{stroke:#178262;stroke-width:4}.node.bad circle{fill:#fff0f1;stroke:#d13e4f}.node.selected circle{stroke:#8b4bc3;stroke-width:4}
+.node text{text-anchor:middle;fill:#203c56;font-size:13px;pointer-events:none}.node .small{font-size:10px;fill:#62758a}
+.edge-label{font-size:10px;fill:#4b6278;paint-order:stroke;stroke:#f4f7fb;stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:14px;margin:18px 0 8px}pre{font:12px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f7fb;padding:10px;border-radius:6px;max-height:330px;overflow:auto}
+details{border-top:1px solid #e0e7ef;margin-top:12px;padding-top:10px}summary{cursor:pointer;font-weight:600}
+.linkrow{display:block;width:100%;text-align:left;margin:5px 0;font-size:12px;overflow-wrap:anywhere}.tag{display:inline-block;padding:3px 7px;border-radius:5px;background:#eaf2fc;margin:3px}
+.warn{color:#a94a25}.row{display:flex;gap:6px;flex-wrap:wrap}#notice{margin:8px 0;color:#a94a25}
+@media(max-width:900px){main{grid-template-columns:1fr;height:auto}.canvas{height:60vh;min-height:360px}aside{max-height:70vh;border-top:1px solid #dce4ee}header,.controls{padding:12px}}
+</style>
+<header><h1>S3 · Config → Config′</h1><p id="summary"></p><p class="muted">点击配置或箭头查看详情；拖动空白区域平移，滚轮缩放。图中只展示已生成的转移。</p></header>
+<div class="controls">
+  <label>视图 <select id="mode"><option value="local">选中配置附近</option><option value="all">全部配置</option><option value="path">初始配置 → 选中配置</option></select></label>
+  <label>邻域 <select id="radius"><option value="1">1 步</option><option value="2" selected>2 步</option><option value="3">3 步</option></select></label>
+  <label>跳到 C<input id="jump" type="number" min="0" value="0"></label><button id="go">定位</button>
+  <input id="filter" type="search" placeholder="筛选边：操作、对象或要求 ID" aria-label="筛选边">
+  <label><input id="violations" type="checkbox">仅本步违例</label>
+  <button id="reset">回到初始配置</button><button id="fit">适应画布</button><button id="export">导出当前 SVG</button>
+</div>
+<div id="view-info" aria-live="polite"></div>
+<main><div class="canvas"><svg id="graph" aria-label="配置转移有向图"></svg><div class="legend">绿色圈：初始配置 · 红色：记录了违例 · 虚线：环境事件 · 箭头：转移方向</div></div>
+<aside><div id="detail"></div><details><summary>模型范围与未解决项</summary><div id="scope"></div></details></aside></main>
+<script type="application/json" id="data">__S3_DATA__</script>
+<script>
+'use strict';
+const DATA=JSON.parse(document.getElementById('data').textContent), G=DATA.graph, M=DATA.metadata;
+const $=id=>document.getElementById(id), svg=$('graph'), NS='http://www.w3.org/2000/svg';
+const ops=new Map((M?.operations||[]).map(o=>[o.id,o])), duties=new Map((M?.obligations||[]).map(o=>[o.id,o]));
+const constraints=new Map((M?.constraints||[]).map(o=>[o.id,o]));
+const outgoing=G.states.map(()=>[]), incoming=G.states.map(()=>[]);
+G.edges.forEach((e,i)=>{outgoing[e.from].push(i);incoming[e.to].push(i)});
+const pretty=x=>JSON.stringify(x,null,2), fact=f=>`${f[0]}(${f.slice(1).join(', ')})`;
+const label=e=>{const o=ops.get(e.id);return o?`${o.contract}(${Object.values(o.arguments).join(', ')})`:e.id};
+const haystacks=G.edges.map(e=>JSON.stringify([e,ops.get(e.id)]).toLowerCase());
+let selected=G.initial, selectedEdge=null, box=[0,0,1000,600], fitted=box.slice();
+function html(tag,text,parent){const n=document.createElement(tag);if(text!==null)n.textContent=text;parent?.append(n);return n}
+function sn(tag,attrs={},text){const n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;return n}
+function block(title,value,parent=$('detail')){const d=html('details',null,parent);html('summary',title,d);html('pre',typeof value==='string'?value:pretty(value),d);return d}
+function button(text,callback,parent){const b=html('button',text,parent);b.className='linkrow';b.onclick=callback;return b}
+function expandDuty(d){const source=duties.get(d.id);return {...d,...(source?{source:source.source,substitution:source.substitution}:{})}}
+function stateDetail(id){
+  selectedEdge=null;selected=id;$('jump').value=id;
+  const p=$('detail');p.replaceChildren();const s=G.states[id];html('h2',`配置 C${id}`,p);
+  html('p',`${s.facts.length} 个事实 · ${s.obligations.filter(d=>d.status==='pending').length} 个待履行义务 · ${s.violations.length} 个违例记录`,p);
+  block('协议事实 F',s.facts.map(fact).join('\n'),p).open=true;
+  block('已观察事件 H',s.used_events,p);
+  block('激活记录 A',s.activations,p);
+  block('义务 / 约束记录 D（已激活）',s.obligations.filter(d=>d.status!=='inactive').map(expandDuty),p);
+  block('违例记录 V',s.violations.map(id=>constraints.get(id)||id),p);
+  html('h3',`后继转移（${outgoing[id].length}）`,p);
+  for(const i of outgoing[id])button(`${label(G.edges[i])} → C${G.edges[i].to}`,()=>edgeDetail(i),p);
+  if(!outgoing[id].length)html('p',G.complete?'此配置没有后继转移；这不自动表示所有义务已完成。':'当前已探索图中没有后继；枚举尚未完成。',p);
+  const prev=html('details',null,p);html('summary',`前驱转移（${incoming[id].length}）`,prev);
+  for(const i of incoming[id])button(`C${G.edges[i].from} → ${label(G.edges[i])}`,()=>edgeDetail(i),prev);
+  render();
+}
+function edgeDetail(i){
+  selectedEdge=i;const e=G.edges[i],a=G.states[e.from],b=G.states[e.to],op=ops.get(e.id),p=$('detail');p.replaceChildren();
+  html('h2',`C${e.from} → C${e.to}`,p);html('p',label(e),p);
+  const nav=html('div',null,p);nav.className='row';button(`查看 C${e.from}`,()=>stateDetail(e.from),nav);button(`查看 C${e.to}`,()=>stateDetail(e.to),nav);
+  const af=new Set(a.facts.map(JSON.stringify)),bf=new Set(b.facts.map(JSON.stringify));
+  const changes=[...b.facts.filter(f=>!af.has(JSON.stringify(f))).map(f=>'+ '+fact(f)),...a.facts.filter(f=>!bf.has(JSON.stringify(f))).map(f=>'− '+fact(f))];
+  block('事实变化 F → F′',changes.join('\n')||'无事实变化',p).open=true;
+  const prior=new Map(a.obligations.map(d=>[d.id,d]));
+  block('义务 / 约束记录变化',b.obligations.filter(d=>JSON.stringify(d)!==JSON.stringify(prior.get(d.id))).map(d=>({before:prior.get(d.id),after:expandDuty(d)})),p);
+  block('新激活的要求',e.activated_requirements||[],p);
+  block('行为依据与前置条件',{guard:op?.guard,obligations:e.enabled_by||[],capabilities:e.capability_contexts||[],realizations:e.realization_contexts||[],effect_basis:e.effect_basis},p);
+  block('本步检查的约束',(e.semantic_constraints||[]).map(id=>constraints.get(id)||id),p);
+  block('本步违例',(e.semantic_violations||[]).map(id=>constraints.get(id)||id),p).open=Boolean(e.semantic_violations?.length);
+  const related=new Set([...(e.enabled_by||[]),...(e.capability_contexts||[]),...(e.realization_contexts||[])]);
+  block('要求来源与效果证据',{operation_sources:e.sources||[],supporting_requirements:[...related].map(id=>duties.get(id)||id),effect_basis:op?.effect_basis||e.effect_basis},p);
+  block('完整转移记录',e,p);render();
+}
+function shortestPath(target,allowed){
+  const prev=new Map([[G.initial,null]]),queue=[G.initial];
+  for(let j=0;j<queue.length&&!prev.has(target);j++)for(const i of outgoing[queue[j]]){
+    const e=G.edges[i];if(allowed.has(i)&&!prev.has(e.to)){prev.set(e.to,i);queue.push(e.to)}
+  }
+  if(!prev.has(target))return null;
+  const path=[];for(let n=target;n!==G.initial;){const i=prev.get(n);path.unshift(i);n=G.edges[i].from}return path;
+}
+function visible(){
+  const query=$('filter').value.toLowerCase().trim(),bad=$('violations').checked;
+  const allowed=new Set(G.edges.map((e,i)=>i).filter(i=>(!query||haystacks[i].includes(query))&&(!bad||G.edges[i].semantic_violations?.length)));
+  let nodes=new Set([selected]),edges=[],note='';const mode=$('mode').value;
+  if(mode==='path'){
+    const path=shortestPath(selected,allowed);nodes.add(G.initial);
+    if(path===null)note='当前筛选下没有从初始配置到选中配置的路径；不表示原图不连通。';else edges=path;
+    edges.forEach(i=>{nodes.add(G.edges[i].from);nodes.add(G.edges[i].to)});
+  }else{
+    if(mode==='all'){
+      if(!query&&!bad)nodes=new Set(G.states.map((_,i)=>i));
+      else allowed.forEach(i=>{nodes.add(G.edges[i].from);nodes.add(G.edges[i].to)});
+    }else{
+      let frontier=[selected];for(let d=0;d<Number($('radius').value);d++){
+        const next=[];for(const n of frontier)for(const i of [...outgoing[n],...incoming[n]])if(allowed.has(i)){
+          for(const target of [G.edges[i].from,G.edges[i].to])if(!nodes.has(target)){nodes.add(target);next.push(target)}
+        }frontier=next;
+      }
+    }
+    edges=[...allowed].filter(i=>nodes.has(G.edges[i].from)&&nodes.has(G.edges[i].to));
+  }
+  if(selectedEdge!==null&&!edges.includes(selectedEdge))note+=' 当前选中边不在此视图中；详情仍显示原图记录。';
+  return {nodes,edges,note};
+}
+// Layer by shortest distance in the original graph. Unreachable nodes remain visible.
+const depth=new Map([[G.initial,0]]),queue=[G.initial];
+for(let j=0;j<queue.length;j++)for(const i of outgoing[queue[j]]){const e=G.edges[i];if(!depth.has(e.to)){depth.set(e.to,depth.get(e.from)+1);queue.push(e.to)}}
+function render(){
+  const {nodes,edges,note}=visible(),layers=new Map();
+  for(const id of [...nodes].sort((a,b)=>a-b)){const d=depth.get(id)??-1;if(!layers.has(d))layers.set(d,[]);layers.get(d).push(id)}
+  const keys=[...layers.keys()].sort((a,b)=>a-b),max=Math.max(1,...[...layers.values()].map(a=>a.length));
+  const pos=new Map();keys.forEach((d,x)=>layers.get(d).forEach((id,y)=>pos.set(id,[90+x*230,70+(max-layers.get(d).length)*48+y*96])));
+  svg.replaceChildren();const defs=sn('defs');
+  for(const [id,color] of [['arrow','#94a7bb'],['bad-arrow','#d13e4f'],['selected-arrow','#8b4bc3']]){
+    const marker=sn('marker',{id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'});
+    marker.append(sn('path',{d:'M 0 0 L 10 5 L 0 10 z',fill:color}));defs.append(marker);
+  }svg.append(defs);
+  const groups=new Map();for(const i of edges){const e=G.edges[i],key=`${e.from}:${e.to}`;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(i)}
+  for(const i of edges){
+    const e=G.edges[i],[x,y]=pos.get(e.from),[tx,ty]=pos.get(e.to),siblings=groups.get(`${e.from}:${e.to}`),offset=(siblings.indexOf(i)-(siblings.length-1)/2)*24;
+    let path,lx,ly;
+    if(e.from===e.to){path=`M ${x-14} ${y-25} C ${x-90} ${y-105} ${x+90} ${y-105} ${x+14} ${y-25}`;lx=x;ly=y-72-offset}
+    else{const dx=tx-x,dy=ty-y,len=Math.hypot(dx,dy),sx=x+dx/len*30,sy=y+dy/len*30,ex=tx-dx/len*34,ey=ty-dy/len*34;
+      lx=(sx+ex)/2-dy/len*offset;ly=(sy+ey)/2+dx/len*offset;path=`M ${sx} ${sy} Q ${lx} ${ly} ${ex} ${ey}`}
+    const bad=e.semantic_violations?.length,cls=`edge ${e.kind==='observation'?'observation':''} ${bad?'bad':''} ${selectedEdge===i?'selected':''}`;
+    const group=sn('g'),line=sn('path',{d:path,class:cls,'marker-end':`url(#${selectedEdge===i?'selected-arrow':bad?'bad-arrow':'arrow'})`});
+    group.append(line);const hit=sn('path',{d:path,class:'hit',tabindex:0,role:'button','aria-label':`C${e.from} → C${e.to}: ${label(e)}`});
+    hit.append(sn('title',{},`C${e.from} → C${e.to}: ${label(e)}`));hit.onclick=()=>edgeDetail(i);hit.onkeydown=ev=>{if(ev.key==='Enter')edgeDetail(i)};group.append(hit);
+    if(edges.length<=45)group.append(sn('text',{x:lx,y:ly-5,'text-anchor':'middle',class:'edge-label'},label(e).slice(0,42)));
+    svg.append(group);
+  }
+  for(const [id,[x,y]] of pos){
+    const s=G.states[id],group=sn('g',{class:`node ${id===G.initial?'initial':''} ${s.violations.length?'bad':''} ${id===selected?'selected':''}`,transform:`translate(${x} ${y})`,tabindex:0,role:'button','aria-label':`配置 C${id}`});
+    group.append(sn('circle',{r:29}),sn('text',{y:0},`C${id}`),sn('text',{y:15,class:'small'},`待履行 ${s.obligations.filter(d=>d.status==='pending').length}`));
+    group.append(sn('title',{},`C${id} · ${s.facts.length} 个事实 · ${s.violations.length} 个违例记录`));group.onclick=()=>stateDetail(id);group.onkeydown=e=>{if(e.key==='Enter')stateDetail(id)};svg.append(group);
+  }
+  fitted=[0,0,Math.max(300,keys.length*230),Math.max(230,max*96+70)];fit();
+  $('view-info').textContent=`显示 ${nodes.size}/${G.states.length} 个配置，${edges.length}/${G.edges.length} 条转移。${$('mode').value==='local'?'邻域同时包含前驱和后继。':''}${edges.length>45?'边标签已隐藏，可悬停或点击查看。':''} ${note}`;
+}
+function setBox(){svg.setAttribute('viewBox',box.join(' '))}function fit(){box=fitted.slice();setBox()}
+function point(ev){return new DOMPoint(ev.clientX,ev.clientY).matrixTransform(svg.getScreenCTM().inverse())}
+svg.addEventListener('wheel',ev=>{ev.preventDefault();const p=point(ev),scale=ev.deltaY>0?1.15:1/1.15;if(box[2]*scale<80||box[2]*scale>100000)return;box=[p.x+(box[0]-p.x)*scale,p.y+(box[1]-p.y)*scale,box[2]*scale,box[3]*scale];setBox()},{passive:false});
+let drag=null;
+svg.addEventListener('pointerdown',ev=>{if(ev.target!==svg||ev.button!==0)return;drag=point(ev);svg.setPointerCapture(ev.pointerId)});
+svg.addEventListener('pointermove',ev=>{if(!drag)return;const p=point(ev);box[0]+=drag.x-p.x;box[1]+=drag.y-p.y;setBox()});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(type,()=>{drag=null});
+$('go').onclick=()=>{const raw=$('jump').value,id=Number(raw);if(raw!==''&&Number.isInteger(id)&&id>=0&&id<G.states.length)stateDetail(id);else $('view-info').textContent=`配置编号必须在 0 到 ${G.states.length-1} 之间。`};
+$('jump').max=G.states.length-1;$('jump').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+for(const id of ['mode','radius','violations'])$(id).onchange=render;$('filter').oninput=render;$('fit').onclick=fit;
+$('reset').onclick=()=>{$('filter').value='';$('violations').checked=false;$('mode').value='local';stateDetail(G.initial)};
+$('export').onclick=()=>{
+  const copy=svg.cloneNode(true);copy.setAttribute('xmlns',NS);copy.setAttribute('width','1600');copy.setAttribute('height',String(Math.round(1600*box[3]/box[2])));
+  const style=sn('style');style.textContent=document.querySelector('style').textContent;copy.prepend(style);
+  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml'}));
+  const link=html('a',null,document.body);link.href=url;link.download='s3-transitions.svg';link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+$('summary').textContent=`${DATA.name} · ${G.states.length} 个配置 / ${G.edges.length} 条转移 · ${M?.mode||'未提供组合元数据'} · ${G.complete?'当前有限模型已完整枚举':'枚举未完成，图可能缺少后继'}`;
+document.title=`S3 配置转移 · ${DATA.name}`;
+html('p','展示当前有限模型的已保存结果；不代表全部 RFC 行为或完整安全性验证。',$('scope'));
+if(M){block('未解决解释 / 歧义',M.unresolved,$('scope'));block('阻断项与缺失连接',{blockers:M.blockers,connection_gaps:M.connection_gaps},$('scope'));block('未纳入本图的要求',M.out_of_scope,$('scope'));block('建模假设',M.assumptions,$('scope'))}
+else html('p','未提供 composition.json，操作契约和要求来源详情不完整。',$('scope'));
+block('图中的义务诊断',G.composition_findings||{},$('scope'));stateDetail(G.initial);
+</script>
+</html>

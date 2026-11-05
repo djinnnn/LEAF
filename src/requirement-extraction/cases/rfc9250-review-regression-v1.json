@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "annotation_origin": "assistant_source_audit",
+  "annotation_date": "2026-10-21",
+  "independent_human_gold": false,
+  "scope_note": "定向选取的 3 个关键关系正例与 4 个结构语义问题样本，仅用于校准；不是随机样本或总体正确率金标准。pass 表示本轮来源对照未发现目标范围内的实质错误，不是形式化证明。",
+  "source_s2_sha256": "d7966d862bff4d7fdb3aa7ef8760222f9593970578f2f47682d51ef7c463d56e",
+  "cases": [
+    {
+      "anchor_id": "RFC9250:section-4.5-3:A4",
+      "source_repeat": 1,
+      "candidate_sha256": "c0d68a9234c61e4a622c269a22d406473521f450aca0742e97058112bc83c70f",
+      "expected_decision": "pass",
+      "focus_path": "/requirement",
+      "rationale": "保留共享适用条件、非重放事务定义、三个选择分支及服务器端握手时间门槛。"
+    },
+    {
+      "anchor_id": "RFC9250:section-5.4-3.2:A1",
+      "source_repeat": 1,
+      "candidate_sha256": "e967580ef49c676dafbfaaf6337263deb4a8d970181321136f177734f73fbc1b",
+      "expected_decision": "pass",
+      "focus_path": "/requirement",
+      "rationale": "允许以符号集合和定性谓词表示未指定具体成员的小型固定大小集合，不要求编造数值。"
+    },
+    {
+      "anchor_id": "RFC9250:section-5.5.3-4:A1",
+      "source_repeat": 1,
+      "candidate_sha256": "e0e1fc28ae6d3bb28333f86c241d0baa3bfe6bab32d8303b687724d7b586b05b",
+      "expected_decision": "pass",
+      "focus_path": "/requirement/body",
+      "rationale": "token 的使用受会话恢复这一必要前提约束，不是由会话恢复触发使用义务。"
+    },
+    {
+      "anchor_id": "RFC9250:section-4.5-1:A2",
+      "source_repeat": 1,
+      "candidate_sha256": "16cefb5d1678cb9b0db850aa60616f0e0bb2b9b1124c8854088b2c89ba72332c",
+      "expected_decision": "revise",
+      "focus_path": "/requirement/body/args/body",
+      "rationale": "多个行为及 before 关系被压进单个谓词名称，未形成下游可识别的组合与时间结构。"
+    },
+    {
+      "anchor_id": "RFC9250:section-4.4-4:A4",
+      "source_repeat": 1,
+      "candidate_sha256": "6fe9058bd19bf8deaf449f3e942dc0427e66345aa61c45d2e676fc5171b21b5f",
+      "expected_decision": "revise",
+      "focus_path": "/requirement/body/args/body/args/body/args/body",
+      "rationale": "建立和发送动作中的连接都是字符串 new，丢失同一新连接的局部引用。不能误称 SHOULD 只统辖建立而不统辖并列的发送动作。"
+    },
+    {
+      "anchor_id": "RFC9250:section-4.3.1-5:A1",
+      "source_repeat": 1,
+      "candidate_sha256": "ff2bb09e0784ac1db4886c700a0f5bd59d3349b4b5b5766c85dbc5509a8a4628",
+      "expected_decision": "revise",
+      "focus_path": "/requirement/body/args/condition",
+      "rationale": "RESET_STREAM/FIN 条件没有关联共同 stream 或被约束事务 t，无法保存同一事务上的适用范围。"
+    },
+    {
+      "anchor_id": "RFC9250:section-4.3.2-2:A4",
+      "source_repeat": 1,
+      "candidate_sha256": "deac8b4a101b3c2efa1f4beca03007806cddf0de4cf26056242501360f11014a",
+      "expected_decision": "revise",
+      "focus_path": "/requirement/body/args/body/args/quantity",
+      "rationale": "number(items=[r]) 只列出单个帧，未恢复该连接上收到的 unsolicited 帧集合及计数范围。"
+    }
+  ]
+}

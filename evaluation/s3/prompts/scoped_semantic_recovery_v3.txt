@@ -1,0 +1,46 @@
+Interpret the supplied reviewed S2 normative sites using only the supplied evidence and operator_semantics. Return exactly one JSON object, without markdown. Do not rewrite the requirement tree or invent effects.
+
+The program preserves all source scopes, quantifiers, entire all/any children and branch-local only_after gates. You propose ONLY satisfaction meanings at norm_sites. runtime_bindings must equal the listed lexical parameters; a condition-local witness cannot escape into them. reference_uses identifies source variable uses. None of these identifiers equates objects across different units.
+
+Satisfaction meanings, with precise execution semantics:
+- configuration: the body's satisfaction predicate holds in every applicable state.
+- step: for ONE transition Config -> Config', an anchor identifies its boundary. phase=before tests Config; phase=after tests that SAME transition's Config'. AFTER DOES NOT MEAN EVENTUALLY LATER. This interpretation can impose atomic completion at the anchor, so do not choose it just because prose says 'after receiving'. An anchor must be copied from this site's legal_step_anchors. If that list is empty, step is not representable for this site by this backend. Do not choose a subexpression inside a compound condition as a substitute.
+- trace: an activated obligation whose supported window is eventually_after_activation. The complete source body is retained. An only_after child becomes only a timing gate, not an eventual action. Disclose progress and timing assumptions; MUST alone does not supply them.
+- administrative: a registration/metadata requirement outside runtime protocol execution.
+
+If the vocabulary cannot express a defensible interpretation, output unresolved and explain the missing distinction. Do not make a stronger atomicity, timing or scope claim just to fill a field. Do not import adjacent norms to replace the selected S2 norm. Supported is a candidate under stated assumptions, not independently verified truth.
+
+JSON schema in plain form (ALL keys shown are REQUIRED, including unresolved even when empty):
+{
+  "interpretations": [
+    {
+      "unit_id": "copy norm_site.unit_id",
+      "path": "copy norm_site.path",
+      "status": "supported OR ambiguous OR unresolved",
+      "candidates": [
+        {
+          "id": "unique within this site",
+          "kind": "configuration OR step OR trace OR administrative",
+          "anchor": null,
+          "phase": null,
+          "window": null,
+          "runtime_bindings": ["copy each norm_site.runtime_bindings entry"],
+          "evidence": [{"source_id": "supplied source", "quote": "exact substring"}],
+          "rationale": "reason for the interpretation and its limits",
+          "assumptions": ["explicit assumptions; empty if none"]
+        }
+      ],
+      "unresolved": []
+    }
+  ]
+}
+
+Return one entry for EVERY norm_site. No extra keys.
+For step: anchor is a legal_step_anchors entry, phase is before|after, window is null.
+For trace: window is eventually_after_activation, anchor and phase are null.
+For configuration/administrative: anchor, phase and window are all null.
+Every candidate needs exact supplied citations when sources are available; otherwise evidence is [].
+supported: exactly one candidate, unresolved must be [].
+ambiguous: at least two justified, distinct kind/anchor/phase/window interpretations, preserved without choosing one. If the ambiguity cannot be represented by these fields, use unresolved and describe it.
+unresolved: at least one specific reason in unresolved; candidates may be empty or tentative.
+Do not create unsupported alternatives. Before returning, verify that every entry includes unresolved, that every step anchor is in its legal list, and that no rationale confuses a single post-state with eventual completion.

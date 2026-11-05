@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "kind": "s3_security_case_definition",
+  "case_id": "doh-bind-http2-resource-lifecycle",
+  "title": "BIND DoH 输入处理与读写背压",
+  "created_on": "2026-10-20",
+  "status": "case_defined_patch_located_and_reviewed",
+  "transition_ready": false,
+  "runtime_validated": false,
+  "evidence_catalog": "evidence.json",
+  "cve_ids": ["CVE-2024-12705"],
+  "scope": {
+    "primary_comparison": ["bind-9.18.32", "bind-9.18.33"],
+    "claim": "以固定分支补丁为依据，分开研究输入工作量、待发送资源、连接清理和正常服务。",
+    "in_scope": ["HTTP/2 输入消费", "请求进展与控制开销", "活跃 DNS 请求", "待发送数据及发送完成", "暂停与恢复读取", "异步继续处理", "计时器和连接清理"],
+    "out_of_scope": ["DoH 降级", "递归 DNS 放大", "完整 HTTP/2 字节解析器", "其他 BIND 分支的自动等价推断"],
+    "s2_input": null,
+    "required_protocol_sections": ["RFC8484 HTTP 交换与 HTTPS 服务身份", "所选 HTTP/2 实现使用的流与流量控制语义"],
+    "s2_mapping_status": "case_specific_input_not_prepared"
+  },
+  "versions": [
+    {"id": "bind-9.18.32", "release": "v9.18.32", "revision": "d1f139270ce2d764d90ad0b8724cf0265792136c", "role": "pre_fix_release", "evidence_refs": ["bind-advisory", "bind-v9.18.32-http"]},
+    {"id": "bind-9.18.33", "release": "v9.18.33", "revision": "6fc161b582407309ff47a50ba10915bdd66eb2be", "role": "patched_release", "evidence_refs": ["bind-release-changelog", "bind-v9.18.33-http"]}
+  ],
+  "patch": {
+    "revision": "e733e624147155d6cbee7f0f150c79c7ac6b54bb",
+    "comparison_parent": "c6e6a7af8ac6b575dd3657b0f5cf4248d734c2b0",
+    "other_parent": "550b692343e398e0debe18ddb5908b4ccb183b91",
+    "kind": "merge_commit",
+    "files": ["lib/isc/netmgr/http.c", "lib/isc/netmgr/netmgr-int.h", "lib/isc/netmgr/netmgr.c", "lib/isc/netmgr/tcp.c", "lib/isc/netmgr/tlsstream.c"],
+    "evidence_refs": ["bind-fix-commit", "bind-release-changelog"],
+    "caution": "发布版本还含其他改动；补丁第一父提交对照用于后续隔离机制，不能把完整版本性能差全部归因于本补丁。"
+  },
+  "subcases": [
+    {"id": "B-input", "focus": "单次输入处理的工作量及异步让出执行机会", "locators": ["http_readcb", "http_process_input_data", "http_do_bio_async"]},
+    {"id": "B-backpressure", "focus": "待发送工作和活跃请求对继续消费输入的限制", "locators": ["http_process_input_data", "http_writecb", "http_too_many_active_streams"]},
+    {"id": "B-overhead", "focus": "处理输入与形成 DNS 请求的进展差异", "locators": ["http_is_flooding_peer"]},
+    {"id": "B-cleanup", "focus": "暂停读取、计时和关闭后的资源回收", "locators": ["http_do_bio", "finish_http_session", "manual_read_timer changes across TCP/TLS"]}
+  ],
+  "threat_model": {
+    "role": "remote_http2_client",
+    "capabilities": ["预算内提交有效或无效 HTTP/2 输入", "控制自身请求速度", "延缓读取自身响应", "终止自身连接"],
+    "excluded_capabilities": ["破坏 TLS 密码学", "修改 BIND 内部状态", "无限免费输入"],
+    "initial_conditions": ["DoH 已启用", "正常客户端与攻击客户端共享服务资源"],
+    "environment": "以 HTTP/2 服务端输入边界建模，TLS 身份与交付作为明确契约。",
+    "fairness": "事件循环的调度和处理预算必须显式定义。"
+  },
+  "observations": [
+    {"id": "OB-input", "meaning": "收到、已消费和剩余输入量"},
+    {"id": "OB-work", "meaning": "每次调度的处理工作量及累计 CPU 成本"},
+    {"id": "OB-progress", "meaning": "已形成 DNS 请求、活跃请求及已处理响应计数"},
+    {"id": "OB-output", "meaning": "待发送字节、发送中操作及发送完成事件"},
+    {"id": "OB-read", "meaning": "读取暂停、恢复、异步继续处理及计时状态"},
+    {"id": "OB-memory", "meaning": "连接、HTTP 流、输入输出缓冲及任务资源"},
+    {"id": "OB-close", "meaning": "连接关闭阶段及释放延迟"},
+    {"id": "OB-service", "meaning": "合法客户端连接接纳率、查询完成率和延迟"}
+  ],
+  "properties": [
+    {
+      "id": "PB-backpressure",
+      "type": "transition_constraint",
+      "statement": "所选修复契约下，发送未完成等阻塞条件应限制进一步消费输入。",
+      "observations": ["OB-input", "OB-output", "OB-read"],
+      "interpretation": "传输层发送完成与客户端应用已读取不是同一事件，需要单独定义。",
+      "evidence_refs": ["bind-v9.18.33-http"]
+    },
+    {
+      "id": "PB-fair-work",
+      "type": "bounded_step_work",
+      "statement": "检查输入处理批次与异步继续是否允许其他连接获得处理机会。",
+      "observations": ["OB-input", "OB-work", "OB-service"],
+      "interpretation": "小批次不自动证明公平性；CPU 代价尚需契约与测量。",
+      "evidence_refs": ["bind-fix-commit", "bind-v9.18.33-http"]
+    },
+    {
+      "id": "PB-cleanup",
+      "type": "conditional_liveness",
+      "statement": "在指定终止、计时与调度前提下，连接关闭不永久持有相关资源。",
+      "observations": ["OB-read", "OB-close", "OB-memory"],
+      "interpretation": "CLOSE_WAIT 是操作系统状态；抽象连接 closing 不可直接与其等同。",
+      "evidence_refs": ["bind-release-changelog", "bind-fix-commit"]
+    },
+    {
+      "id": "PB-service",
+      "type": "quantitative",
+      "statement": "比较受限输入下的 CPU／内存峰值以及合法客户端接入和查询服务损失。",
+      "observations": ["OB-work", "OB-memory", "OB-service"],
+      "interpretation": "没有给出性能改善数值或普遍安全结论。",
+      "evidence_refs": ["bind-advisory"]
+    }
+  ],
+  "parameters": [
+    {"id": "B-budget", "value": null, "required_before": "execution", "meaning": "连接、输入字节、请求速率及响应读取速度"},
+    {"id": "B-processing", "value": null, "required_before": "transition_generation", "meaning": "输入批次、活跃请求阈值、洪泛判定抽象及事件循环调度"},
+    {"id": "B-time", "value": null, "required_before": "execution", "meaning": "超时、观测窗口与合法请求截止时间"},
+    {"id": "B-cost", "value": null, "required_before": "quantitative_claim", "meaning": "解析、控制消息、请求及缓冲成本"},
+    {"id": "B-load", "value": null, "required_before": "execution", "meaning": "正常连接和查询负载"}
+  ],
+  "external_dependencies": [
+    {"id": "DB-nghttp2", "status": "pending", "need": "nghttp2 的版本、回调、流状态、输入消费及响应流控契约", "evidence_refs": ["bind-v9.18.32-http", "bind-v9.18.33-http"]},
+    {"id": "DB-transport", "status": "patch_reviewed_contract_pending", "need": "TLS/TCP 发送完成、读暂停、定时器及关闭的组合语义", "evidence_refs": ["bind-fix-commit"]},
+    {"id": "DB-runtime", "status": "pending", "need": "libuv、OpenSSL、操作系统及构建配置，固定定量实验环境", "evidence_refs": ["bind-fix-commit"]}
+  ],
+  "unresolved": [
+    {"id": "UB-1", "blocks": ["transition_generation"], "question": "四个子机制应如何组合，同时避免把整个 CVE 归为单一队列问题？"},
+    {"id": "UB-2", "blocks": ["transition_generation"], "question": "哪些 HTTP/2 事件足以保留输入成本与响应背压，哪些细节可隐藏？"},
+    {"id": "UB-3", "blocks": ["quantitative_claim"], "question": "如何固定依赖版本、服务负载和 CPU／内存计量？"},
+    {"id": "UB-4", "blocks": ["version_causal_claim"], "question": "如何从发布版差异中隔离安全补丁，并区分后续性能修正？"},
+    {"id": "UB-5", "blocks": ["transition_generation"], "question": "如何将协议条款和实现契约分别接入 S2／S3 的来源体系？"},
+    {"id": "UB-6", "blocks": ["cleanup_claim"], "question": "计时器、半关闭、发送回调和最终释放的具体适用条件是什么？"}
+  ],
+  "planned_controls": [
+    "正常请求且及时读取响应",
+    "相同受限输入下比较发布版及补丁隔离配置",
+    "分别改变输入工作量、响应读取进度和连接终止，观察不同子机制",
+    "同时记录合法连接接纳与查询完成，避免只检查进程存活"
+  ],
+  "evidence_refs": ["bind-advisory", "bind-release-changelog", "bind-fix-commit", "rfc8484"]
+}

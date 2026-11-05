@@ -38,12 +38,12 @@ _RFC_TEXT_FILENAME_PATTERN = re.compile(
     flags=re.IGNORECASE,
 )
 
-# RFC 的纯文本版本用“编号 + 句点 + 至少两个空格 + 标题”表示正式章节。
+# RFC TXT 的旧版标题可只有一个空格，新版通常为两个；只匹配水平空白。
 # 行首锚定会排除目录中带缩进的条目；附录子章节使用 A.1 形式。
 _RFC_TEXT_SECTION_PATTERN = re.compile(
     r"^(?:(?P<numeric>[1-9]\d*(?:\.\d+)*)|"
     r"Appendix\s+(?P<appendix>[A-Z])|"
-    r"(?P<appendix_subsection>[A-Z](?:\.\d+)+))\.\s{2,}"
+    r"(?P<appendix_subsection>[A-Z](?:\.\d+)+))\.[ \t]+"
     r"(?P<title>\S.*)$"
 )
 
@@ -689,9 +689,8 @@ class _DocumentScanner:
 
         self._next_reference[block_id] += 1
         reference_id = f"{block_id}:R{self._next_reference[block_id]}"
-        display_text = _normalize_text("".join(xref.itertext())) or (
-            xref.attrib.get("derivedContent") or target
-        )
+        # 与正文共用显示规则，外部章节号不能只留在 target_section 中。
+        display_text = _extract_text(xref)
         self.graph.references[reference_id] = Reference(
             id=reference_id,
             source_block_id=block_id,
@@ -824,29 +823,45 @@ def _render_figure(element: ET.Element) -> str:
     return "\n".join(parts)
 
 
+def _render_xref(element: ET.Element, content: str) -> str:
+    """还原 RFCXML xref 的可读文字，目标标识仍由 Reference 原样保存。
+
+    sectionFormat 的四种布局遵循 IETF RFCXML vocabulary 的 xref 说明。
+    显式内容替代内部引用的显示名称；bare 的显式内容置于章节号之后。
+    """
+    label = content
+    if not label and element.get("format", "default") != "none":
+        label = _normalize_text(element.get("derivedContent") or element.get("target") or "")
+    section = _optional_attribute(element, "section")
+    if section is None:
+        return label
+    layout = element.get("sectionFormat", "of")
+    if layout == "bare":
+        return f"{section} ({content})" if content else section
+    heading = f"Section {section}"
+    if layout not in {"of", "comma", "parens"}:
+        raise ValueError(f"unsupported xref sectionFormat: {layout}")
+    if not label:
+        return heading
+    if layout == "of":
+        return f"{heading} of {label}"
+    if layout == "comma":
+        return f"{label}, {heading}"
+    return f"{label} ({heading})"
+
+
 def _extract_text(element: ET.Element) -> str:
-    """提取可读文本；空 xref 使用 derivedContent 或 target 代替。"""
+    """提取可读文本；xref 的显示文本与外部章节定位一并保留。"""
 
     parts = [element.text or ""]
     for child in element:
-        child_text = _extract_text(child)
-        if _tag(child) == "xref" and not child_text:
-            child_text = (
-                child.attrib.get("derivedContent")
-                or child.attrib.get("target")
-                or ""
-            )
-        parts.append(child_text)
+        parts.append(_extract_text(child))
         parts.append(child.tail or "")
     text = _normalize_text("".join(parts))
 
-    # list item 会直接把 xref 交给本函数，因此当前元素自身也必须回填。
-    if _tag(element) == "xref" and not text:
-        return _normalize_text(
-            element.attrib.get("derivedContent")
-            or element.attrib.get("target")
-            or ""
-        )
+    # 列表项可能直接传入 xref，故在节点自身统一渲染，而非仅处理子节点。
+    if _tag(element) == "xref":
+        return _render_xref(element, text)
     return text
 
 

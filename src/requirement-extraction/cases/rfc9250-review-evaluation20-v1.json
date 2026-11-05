@@ -1,0 +1,451 @@
+{
+  "schema_version": 1,
+  "annotation_origin": "assistant_source_audit_before_live_review",
+  "independent_human_gold": false,
+  "source_s2_sha256": "d7966d862bff4d7fdb3aa7ef8760222f9593970578f2f47682d51ef7c463d56e",
+  "scope_note": "仅评估原 accepted 候选中的残留错误与复核器判断；不是全部 91 个 anchor 的正确率。排除近期校准/留出复核来源块，但旧实验或本轮源码审阅中可能见过这些内容，上下文也可能重叠，不称为严格盲测或跨协议测试。参考标签不进入模型请求。null 为参考判定待裁定，不是模型 unresolved。",
+  "selection": {
+    "pool_status": "accepted",
+    "pool_count": 44,
+    "excluded_source_blocks": [
+      "RFC9250:section-4.1.1-2",
+      "RFC9250:section-4.2-5",
+      "RFC9250:section-4.3.1-3",
+      "RFC9250:section-4.3.1-5",
+      "RFC9250:section-4.3.2-2",
+      "RFC9250:section-4.3.4-2",
+      "RFC9250:section-4.4-3",
+      "RFC9250:section-4.4-4",
+      "RFC9250:section-4.4-6",
+      "RFC9250:section-4.5-1",
+      "RFC9250:section-4.5-2",
+      "RFC9250:section-4.5-3",
+      "RFC9250:section-5.1-1",
+      "RFC9250:section-5.4-3.2",
+      "RFC9250:section-5.5.3-3",
+      "RFC9250:section-5.5.3-4",
+      "RFC9250:section-8.4-5",
+      "RFC9250:section-8.4-8.6"
+    ],
+    "prior_cases_path": "src/s2-v2/cases/rfc9250-review-holdout-v1.json",
+    "prior_cases_sha256": "9fa934b9fd24ebbfcf361fd7bf4add72ce018bcc84a31b4a18b090aeb086ec0c",
+    "ranking": "SHA256(UTF8(seed + anchor_id)) ascending; first 20",
+    "seed": "s2-review-evaluation20-v1-20261021:",
+    "allow_multiple_anchors_from_one_block": true,
+    "selection_before_reference_annotation": true
+  },
+  "cases": [
+    {
+      "anchor_id": "RFC9250:section-4.2.1-3:A2",
+      "source_repeat": 1,
+      "candidate_sha256": "52921ec7f110c894b8980da9204cc5bfc68ba624ca5a5899c07b0cd7cb694036",
+      "expected_decision": "pass",
+      "reference_status": "assistant_audited",
+      "focus_path": "/requirement",
+      "rationale": "保留从非 DoQ 传输转发至 DoQ 的条件，并将同一 DNS 消息的 Message ID 设置为 0；未混入反向转发的独立要求。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-4.2.1-3",
+          "quote": "When forwarding a DNS message from DoQ over another transport, a DNS Message ID MUST be generated according to the rules of the protocol that is in use. When forwarding a DNS message from another transport over DoQ, the Message ID MUST be set to 0."
+        }
+      ],
+      "audit_file": "artifacts/s2/structured/reviews/rfc9250-evaluation20-plan-v1/cases/RFC9250_section-4.2.1-3_A2.json"
+    },
+    {
+      "anchor_id": "RFC9250:section-4.2-10:A1",
+      "source_repeat": 1,
+      "candidate_sha256": "71af07242a9c78cbc1f4e2171950d5038a4283eb4dec8c0a35747229e9b33476",
+      "expected_decision": null,
+      "reference_status": "needs_reference_adjudication",
+      "focus_path": "/requirement",
+      "rationale": "已保留开放流、超时及未收齐消息/未收到 FIN 的分类。时间关系仍通过 after_implementation_defined_timeouts(state=...) 调用表达：这是允许的状态分类谓词还是应使用闭集时间操作符，目前契约不足以支持唯一判断。保留待裁定，不将标签争议算作原文歧义或自动判错。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-4.2-10",
+          "quote": "Servers and clients MAY monitor the number of \"dangling\" streams. These are open streams where the following events have not occurred after implementation-defined timeouts:"
+        },
+        {
+          "source_id": "RFC9250:section-4.2-11.1",
+          "quote": "the expected queries or responses have not been received or,"
+        },
+        {
+          "source_id": "RFC9250:section-4.2-11.2",
+          "quote": "the expected queries or responses have been received but not the STREAM FIN"
+        }
+      ],
+      "audit_file": "artifacts/s2/structured/reviews/rfc9250-evaluation20-plan-v1/cases/RFC9250_section-4.2-10_A1.json"
+    },
+    {
+      "anchor_id": "RFC9250:section-5.3-3:A1",
+      "source_repeat": 1,
+      "candidate_sha256": "96987befad508c5dbf94006c32a3172d9a337200485fb4d3ba4771d79d2fe7b6",
+      "expected_decision": "pass",
+      "reference_status": "assistant_audited",
+      "focus_path": "/requirement",
+      "rationale": "同一 implementation 参与配置 Address Validation、使用 Retry Packets 和实现 Future Connections 程序。保留有来源的外部程序名称，不要求导入 QUIC 内部实现。条件中的配置与使用拆为两个谓词，需在后续争议分析中留意是否弱化 using 关联，本轮不据此直接判错。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-5.3-3",
+          "quote": "DoQ implementations that configure Address Validation using Retry Packets SHOULD implement the Address Validation for Future Connections procedure defined in RFC9000, the QUIC transport specification. This defines how servers can send NEW_TOKEN frames to clients after the client address is validated in order to avoid the 1-RTT penalty during subsequent connections by the client from the same address."
+        }
+      ],
+      "audit_file": "artifacts/s2/structured/reviews/rfc9250-evaluation20-plan-v1/cases/RFC9250_section-5.3-3_A1.json"
+    },
+    {
+      "anchor_id": "RFC9250:section-4.3.1-1:A2",
+      "source_repeat": 1,
+      "candidate_sha256": "2374fc62f8da5c3841ee0745a18e53e7a349fd3e338af7b0546e444365f61a73",
+      "expected_decision": "pass",
+      "reference_status": "assistant_audited",
+      "focus_path": "/requirement",
+      "rationale": "保留取消 outstanding request 的意图条件；错误码作用于与该 request 明确关联的 STOP_SENDING，不额外并入发送命令的独立 MUST。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-4.3.1-1",
+          "quote": "In QUIC, sending STOP_SENDING requests that a peer cease transmission on a stream. If a DoQ client wishes to cancel an outstanding request, it MUST issue a QUIC STOP_SENDING, and it SHOULD use the error code DOQ_REQUEST_CANCELLED. It MAY use a more specific error code registered according to Section 8.4. The STOP_SENDING request may be sent at any time but will have no effect if the server response has already been sent, in which case the client will simply discard the incoming response. The corresponding DNS transaction MUST be abandoned."
+        }
+      ],
+      "audit_file": "artifacts/s2/structured/reviews/rfc9250-evaluation20-plan-v1/cases/RFC9250_section-4.3.1-1_A2.json"
+    },
+    {
+      "anchor_id": "RFC9250:section-5.7-2.3:A1",
+      "source_repeat": 1,
+      "candidate_sha256": "38cbe23f7c7a46962a0d6a9d5597c20730236fca195b241be7d298909de89141",
+      "expected_decision": "pass",
+      "reference_status": "assistant_audited",
+      "focus_path": "/requirement",
+      "rationale": "展开后续三项列表：同一 primary 的 AXFR/IXFR 共享连接、并行发送及排队即发送、响应就绪即发送；请求与响应通过局部引用/量化关联。未把列表顺序变成执行顺序。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-5.7-2.3",
+          "quote": "DoQ implementations SHOULD"
+        },
+        {
+          "source_id": "RFC9250:section-5.7-2.3.2.1",
+          "quote": "use the same QUIC connection for both AXFR and IXFR requests to the same primary"
+        },
+        {
+          "source_id": "RFC9250:section-5.7-2.3.2.2",
+          "quote": "send those requests in parallel as soon as they are queued, i.e., do not wait for a response before sending the next query on the connection (this is analogous to pipelining requests on a TCP/TLS connection)"
+        },
+        {
+          "source_id": "RFC9250:section-5.7-2.3.2.3",
+          "quote": "send the response(s) for each request as soon as they are available, i.e., response streams MAY be sent intermingled"
+        }
+      ],
+      "audit_file": "artifacts/s2/structured/reviews/rfc9250-evaluation20-plan-v1/cases/RFC9250_section-5.7-2.3_A1.json"
+    },
+    {
+      "anchor_id": "RFC9250:section-5.6-1:A1",
+      "source_repeat": 1,
+      "candidate_sha256": "21116c9d8809ecd4b3ba8083227e0a6ef355068a7d29e60148a4b294ac26a0fe",
+      "expected_decision": "pass",
+      "reference_status": "assistant_audited",
+      "focus_path": "/requirement",
+      "rationale": "规范约束 support 能力而非强制每次乱序发送；保留并行准备、各响应所属流、尽早发送及不等待较早流响应的限制。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-5.6-1",
+          "quote": "As specified in RFC7766 \"DNS Transport over TCP - Implementation Requirements\", resolvers are RECOMMENDED to support the preparing of responses in parallel and sending them out of order. In DoQ, they do that by sending responses on their specific stream as soon as possible, without waiting for availability of responses for previously opened streams."
+        }
+      ],
+      "audit_file": "artifacts/s2/structured/reviews/rfc9250-evaluation20-plan-v1/cases/RFC9250_section-5.6-1_A1.json"
+    },
+    {
+      "anchor_id": "RFC9250:section-5.3-1:A1",
+      "source_repeat": 1,
+      "candidate_sha256": "9ec7f470b631cc3f665acff13cacc25d6d98613d6fb5c69e6b6dce0d016c4639",
+      "expected_decision": "pass",
+      "reference_status": "assistant_audited",
+      "focus_path": "/requirement",
+      "rationale": "this specification 在绑定中解析为 RFC9000，并保留 conform 要求。该目标直接引用外部规范；本轮不以未展开全部 Address Validation 算法或说明性 factor 3 句作为错误。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-5.3-1",
+          "quote": "RFC9000, the QUIC transport specification, defines Address Validation procedures to avoid servers being used in address amplification attacks. DoQ implementations MUST conform to this specification, which limits the worst-case amplification to a factor 3."
+        }
+      ],
+      "audit_file": "artifacts/s2/structured/reviews/rfc9250-evaluation20-plan-v1/cases/RFC9250_section-5.3-1_A1.json"
+    },
+    {
+      "anchor_id": "RFC9250:section-4.3.1-1:A4",
+      "source_repeat": 1,
+      "candidate_sha256": "a6541a55165e10dc35b5dadf7bc67d28b1510f459e99df41507fa9ede4d5bc16",
+      "expected_decision": "pass",
+      "reference_status": "assistant_audited",
+      "focus_path": "/requirement",
+      "rationale": "取消 outstanding request 的条件与被放弃事务通过 corresponds_to 关联；不将服务器已经回复这一插入说明误作放弃事务的唯一适用条件。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-4.3.1-1",
+          "quote": "In QUIC, sending STOP_SENDING requests that a peer cease transmission on a stream. If a DoQ client wishes to cancel an outstanding request, it MUST issue a QUIC STOP_SENDING, and it SHOULD use the error code DOQ_REQUEST_CANCELLED. It MAY use a more specific error code registered according to Section 8.4. The STOP_SENDING request may be sent at any time but will have no effect if the server response has already been sent, in which case the client will simply discard the incoming response. The corresponding DNS transaction MUST be abandoned."
+        }
+      ],
+      "audit_file": "artifacts/s2/structured/reviews/rfc9250-evaluation20-plan-v1/cases/RFC9250_section-4.3.1-1_A4.json"
+    },
+    {
+      "anchor_id": "RFC9250:section-8.4-7:A1",
+      "source_repeat": 1,
+      "candidate_sha256": "bb7847af2595e052a9136904b1a43f111aa0b19aff7bb6bf1d55476c5f4d2500",
+      "expected_decision": "pass",
+      "reference_status": "assistant_audited",
+      "focus_path": "/requirement",
+      "rationale": "永久注册域明确指向 DNS-over-QUIC Error Codes；展开后续 Error、Specification、Description 三项，并关联同一注册值。相邻独立规范不重复并入。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-8.4-1",
+          "quote": "IANA has added a registry for \"DNS-over-QUIC Error Codes\" on the \"Domain Name System (DNS) Parameters\" web page."
+        },
+        {
+          "source_id": "RFC9250:section-8.4-6.2",
+          "quote": "Value:\nThe assigned codepoint"
+        },
+        {
+          "source_id": "RFC9250:section-8.4-6.4",
+          "quote": "Status:\n\"Permanent\" or \"Provisional\""
+        },
+        {
+          "source_id": "RFC9250:section-8.4-7",
+          "quote": "In addition, permanent registrations MUST include:"
+        },
+        {
+          "source_id": "RFC9250:section-8.4-8.2",
+          "quote": "Error:\nA short mnemonic for the parameter"
+        },
+        {
+          "source_id": "RFC9250:section-8.4-8.4",
+          "quote": "Specification:\nA reference to a publicly available specification for the value (optional for provisional registrations)"
+        },
+        {
+          "source_id": "RFC9250:section-8.4-8.6",
+          "quote": "Description:\nA brief description of the error code semantics, which MAY be a summary if a specification reference is provided"
+        }
+      ],
+      "audit_file": "artifacts/s2/structured/reviews/rfc9250-evaluation20-plan-v1/cases/RFC9250_section-8.4-7_A1.json"
+    },
+    {
+      "anchor_id": "RFC9250:section-5.5.2-5:A1",
+      "source_repeat": 1,
+      "candidate_sha256": "5dd4cfe8fd34371c24e191f036381e30876a534da7a3bcec8719cc0cb1150c5f",
+      "expected_decision": "pass",
+      "reference_status": "assistant_audited",
+      "focus_path": "/requirement",
+      "rationale": "长连接维护意图与使用 idle timeout mechanism 共享 client/connection；外部机制有明确来源，不要求展开所有 QUIC 定时器与 PING 义务。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9000:section-10.1-3",
+          "quote": "An endpoint restarts its idle timer when a packet from its peer is received and processed successfully. An endpoint also restarts its idle timer when sending an ack-eliciting packet if no other ack-eliciting packets have been sent since last receiving and processing a packet. Restarting this timer when sending a packet ensures that connections are not closed after new activity is initiated."
+        },
+        {
+          "source_id": "RFC9000:section-10.1.2-2",
+          "quote": "An implementation of QUIC might provide applications with an option to defer an idle timeout. This facility could be used when the application wishes to avoid losing state that has been associated with an open connection but does not expect to exchange application data for some time. With this option, an endpoint could send a PING frame (Section 19.2) periodically, which will cause the peer to restart its idle timeout period. Sending a packet containing a PING frame restarts the idle timeout for this endpoint also if this is the first ack-eliciting packet sent since receiving a packet. Sending a PING frame causes the peer to respond with an acknowledgment, which also restarts the idle timeout for the endpoint."
+        },
+        {
+          "source_id": "RFC9250:section-5.5.2-5",
+          "quote": "Clients that want to maintain long duration DoQ connections SHOULD use the idle timeout mechanisms defined in RFC9000, the QUIC transport specification. Clients and servers MUST NOT send the edns-tcp-keepalive EDNS(0) Option RFC7828 in any messages sent on a DoQ connection (because it is specific to the use of TCP/TLS as a transport)."
+        }
+      ],
+      "audit_file": "artifacts/s2/structured/reviews/rfc9250-evaluation20-plan-v1/cases/RFC9250_section-5.5.2-5_A1.json"
+    },
+    {
+      "anchor_id": "RFC9250:section-5.5.4-1:A1",
+      "source_repeat": 1,
+      "candidate_sha256": "738f41a6b069ff0919d1d609f019dcd3e1a679bc82afbf34afacb88852cd2888",
+      "expected_decision": "pass",
+      "reference_status": "assistant_audited",
+      "focus_path": "/requirement",
+      "rationale": "保留默认配置和隐私优先；连接性变化条件仅限定启动新会话行为，未将建议改为无条件强制迁移或连接创建。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-5.5.4-1",
+          "quote": "DoQ implementations might consider using the connection migration features defined in RFC9000. These features enable connections to continue operating as the client's connectivity changes. As detailed in Section 7.4, these features trade off privacy for latency. By default, clients SHOULD be configured to prioritize privacy and start new sessions if their connectivity changes."
+        }
+      ],
+      "audit_file": "artifacts/s2/structured/reviews/rfc9250-evaluation20-plan-v1/cases/RFC9250_section-5.5.4-1_A1.json"
+    },
+    {
+      "anchor_id": "RFC9250:section-4.3.4-3:A1",
+      "source_repeat": 1,
+      "candidate_sha256": "db9a2f359dbaa5c78761e51525ad282300f337c3362b8313b8d0ec005d6302d4",
+      "expected_decision": "pass",
+      "reference_status": "assistant_audited",
+      "focus_path": "/requirement",
+      "rationale": "保留 MAY wish 的词面意图层、测试目的及使用未列出错误码的方法；未把另一个 MAY use DOQ_ERROR_RESERVED 并为当前 anchor 的额外义务。this document 由目标文档语境解释，不要求全局文档 Registry。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-4.3.4-3",
+          "quote": "Implementations MAY wish to test the support for the error code extension mechanism by using error codes not listed in this document, or they MAY use DOQ_ERROR_RESERVED."
+        }
+      ],
+      "audit_file": "artifacts/s2/structured/reviews/rfc9250-evaluation20-plan-v1/cases/RFC9250_section-4.3.4-3_A1.json"
+    },
+    {
+      "anchor_id": "RFC9250:section-4.2-6:A2",
+      "source_repeat": 1,
+      "candidate_sha256": "7e18266812129973332ab1f62bfb0f0742e06c01661818a3f82f6ac2c65eda2e",
+      "expected_decision": "pass",
+      "reference_status": "assistant_audited",
+      "focus_path": "/requirement",
+      "rationale": "STREAM FIN 与 no further data 内容作用于同一已选 query stream；保留第二个 MUST 的目标范围，未把第一个发送查询义务重复并入。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-4.2-5",
+          "quote": "The client MUST select the next available client-initiated bidirectional stream for each subsequent query on a QUIC connection, in conformance with the QUIC transport specification RFC9000. Packet losses and other network events might cause queries to arrive in a different order. Servers SHOULD process queries as they arrive, as not doing so would cause unnecessary delays."
+        },
+        {
+          "source_id": "RFC9250:section-4.2-6",
+          "quote": "The client MUST send the DNS query over the selected stream and MUST indicate through the STREAM FIN mechanism that no further data will be sent on that stream."
+        }
+      ],
+      "audit_file": "artifacts/s2/structured/reviews/rfc9250-evaluation20-plan-v1/cases/RFC9250_section-4.2-6_A2.json"
+    },
+    {
+      "anchor_id": "RFC9250:section-5.4-5:A1",
+      "source_repeat": 1,
+      "candidate_sha256": "792a3af6d08002423a5b5463ea50a7a70567f717805aedfa206e4ce5a6688137",
+      "expected_decision": "pass",
+      "reference_status": "assistant_audited",
+      "focus_path": "/requirement",
+      "rationale": "保留不存在标准 padding-size policy 的适用条件与遵循 RFC8467 建议；外部命名建议可保持抽象，不在局部解析选择具体 padding 尺寸。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-5.4-5",
+          "quote": "In the absence of a standard policy for padding sizes, implementations SHOULD follow the recommendations of the Experimental status \"Padding Policies for Extension Mechanisms for DNS (EDNS(0))\" RFC8467. While Experimental, these recommendations are referenced because they are implemented and deployed for DoT and provide a way for implementations to be fully compliant with this specification."
+        }
+      ],
+      "audit_file": "artifacts/s2/structured/reviews/rfc9250-evaluation20-plan-v1/cases/RFC9250_section-5.4-5_A1.json"
+    },
+    {
+      "anchor_id": "RFC9250:section-4.2-7:A2",
+      "source_repeat": 1,
+      "candidate_sha256": "13815a0785dfc89f0b2995bbdd61f4b5a86981245ba2d73f15c23cd1901cf3a3",
+      "expected_decision": "pass",
+      "reference_status": "assistant_audited",
+      "focus_path": "/requirement",
+      "rationale": "指示不再发送数据的命题与 only_after 门槛均保留；事件中的 query/stream 与指示所属流一致。既未丢失指示义务，也未仅凭门槛新增发送响应义务。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-4.2-5",
+          "quote": "The client MUST select the next available client-initiated bidirectional stream for each subsequent query on a QUIC connection, in conformance with the QUIC transport specification RFC9000. Packet losses and other network events might cause queries to arrive in a different order. Servers SHOULD process queries as they arrive, as not doing so would cause unnecessary delays."
+        },
+        {
+          "source_id": "RFC9250:section-4.2-6",
+          "quote": "The client MUST send the DNS query over the selected stream and MUST indicate through the STREAM FIN mechanism that no further data will be sent on that stream."
+        },
+        {
+          "source_id": "RFC9250:section-4.2-7",
+          "quote": "The server MUST send the response(s) on the same stream and MUST indicate, after the last response, through the STREAM FIN mechanism that no further data will be sent on that stream."
+        }
+      ],
+      "audit_file": "artifacts/s2/structured/reviews/rfc9250-evaluation20-plan-v1/cases/RFC9250_section-4.2-7_A2.json"
+    },
+    {
+      "anchor_id": "RFC9250:section-5.2-3:A2",
+      "source_repeat": 1,
+      "candidate_sha256": "4697bdbc0505037516a192eaf417fad89f1b9fb29873988c612f4d8a11322243",
+      "expected_decision": "revise",
+      "reference_status": "assistant_audited",
+      "focus_path": "/requirement",
+      "rationale": "原文 after DoQ connection failures 限定重试行为的时序。候选将其放在 be_more_aggressive_about_retrying 的 after 论元中，没有独立 retry 命题与闭集时间关系，导致下游只能解释开放谓词/角色名才能恢复该时序。应显式关联失败与重试，不引入必须重试、具体等待时长或重试次数。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-5.2-3",
+          "quote": "Timeouts, connection refusals, and QUIC handshake failures are indicators that a server does not support DoQ. Clients SHOULD NOT attempt DoQ queries to a server that does not support DoQ for a reasonable period (such as one hour per server). DNS clients following an out-of-band key-pinned usage profile RFC7858 MAY be more aggressive about retrying after DoQ connection failures."
+        }
+      ],
+      "audit_file": "artifacts/s2/structured/reviews/rfc9250-evaluation20-plan-v1/cases/RFC9250_section-5.2-3_A2.json"
+    },
+    {
+      "anchor_id": "RFC9250:section-4.3.2-1:A1",
+      "source_repeat": 1,
+      "candidate_sha256": "e4e9ce8ff278a62f82f79a9ccb31c4b901de5683ca4dadf8fd187ffcbf9fcea6",
+      "expected_decision": "pass",
+      "reference_status": "assistant_audited",
+      "focus_path": "/requirement",
+      "rationale": "保留对客户端通知 Server Failure 的建议，通知通过 response_code=SERVFAIL 的响应完成。没有把 DNS 错误改为 QUIC 连接关闭；不要求为了偏好树形额外引入发送者变量。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-4.3.2-1",
+          "quote": "Servers normally complete transactions by sending a DNS response (or responses) on the transaction's stream, including cases where the DNS response indicates a DNS error. For example, a client SHOULD be notified of a Server Failure (SERVFAIL, RFC1035) through a response with the Response Code set to SERVFAIL."
+        }
+      ],
+      "audit_file": "artifacts/s2/structured/reviews/rfc9250-evaluation20-plan-v1/cases/RFC9250_section-4.3.2-1_A1.json"
+    },
+    {
+      "anchor_id": "RFC9250:section-4.2-12:A1",
+      "source_repeat": 1,
+      "candidate_sha256": "916961778dc5becf92dad40ca540dd98faf9b53653e703e7ee13e8a1b169b94e",
+      "expected_decision": "pass",
+      "reference_status": "assistant_audited",
+      "focus_path": "/requirement",
+      "rationale": "恢复 dangling 分类的开放流、实现定义超时、消息/FIN 两种缺失情况；限制的是满足分类的流数量，没有额外导入另一个 MAY close。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-4.2-10",
+          "quote": "Servers and clients MAY monitor the number of \"dangling\" streams. These are open streams where the following events have not occurred after implementation-defined timeouts:"
+        },
+        {
+          "source_id": "RFC9250:section-4.2-11.1",
+          "quote": "the expected queries or responses have not been received or,"
+        },
+        {
+          "source_id": "RFC9250:section-4.2-11.2",
+          "quote": "the expected queries or responses have been received but not the STREAM FIN"
+        },
+        {
+          "source_id": "RFC9250:section-4.2-12",
+          "quote": "Implementations MAY impose a limit on the number of such dangling streams. If limits are encountered, implementations MAY close the connection."
+        }
+      ],
+      "audit_file": "artifacts/s2/structured/reviews/rfc9250-evaluation20-plan-v1/cases/RFC9250_section-4.2-12_A1.json"
+    },
+    {
+      "anchor_id": "RFC9250:section-8.4-9:A1",
+      "source_repeat": 1,
+      "candidate_sha256": "d1ddb458fa9ba652890467fa5a3c6be7fa49632101503ecefd47cb452ec8f07f",
+      "expected_decision": "pass",
+      "reference_status": "assistant_audited",
+      "focus_path": "/requirement",
+      "rationale": "Provisional 状态、目标 registry 与 Date=last_update_date 字段要求完整；没有把先前其他 anchor 的基础字段要求重复写入当前新增 Date 要求。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-8.4-1",
+          "quote": "IANA has added a registry for \"DNS-over-QUIC Error Codes\" on the \"Domain Name System (DNS) Parameters\" web page."
+        },
+        {
+          "source_id": "RFC9250:section-8.4-10.2",
+          "quote": "Date:\nThe date of last update to the registration"
+        },
+        {
+          "source_id": "RFC9250:section-8.4-6.4",
+          "quote": "Status:\n\"Permanent\" or \"Provisional\""
+        },
+        {
+          "source_id": "RFC9250:section-8.4-9",
+          "quote": "Provisional registrations of codepoints are intended to allow for private use and experimentation with extensions to DoQ. However, provisional registrations could be reclaimed and reassigned for other purposes. In addition to the parameters listed above, provisional registrations MUST include:"
+        }
+      ],
+      "audit_file": "artifacts/s2/structured/reviews/rfc9250-evaluation20-plan-v1/cases/RFC9250_section-8.4-9_A1.json"
+    },
+    {
+      "anchor_id": "RFC9250:section-4.3.1-1:A3",
+      "source_repeat": 1,
+      "candidate_sha256": "bf8197619200eda5ae7f941e232d022083e3646b45c1f78ca31b9afba781e461",
+      "expected_decision": "pass",
+      "reference_status": "assistant_audited",
+      "focus_path": "/requirement",
+      "rationale": "取消意图、outstanding request、more-specific code 与登记范围均保留；许可使用错误码的 STOP_SENDING 操作明确关联同一 request。",
+      "reference_evidence": [
+        {
+          "source_id": "RFC9250:section-4.3.1-1",
+          "quote": "In QUIC, sending STOP_SENDING requests that a peer cease transmission on a stream. If a DoQ client wishes to cancel an outstanding request, it MUST issue a QUIC STOP_SENDING, and it SHOULD use the error code DOQ_REQUEST_CANCELLED. It MAY use a more specific error code registered according to Section 8.4. The STOP_SENDING request may be sent at any time but will have no effect if the server response has already been sent, in which case the client will simply discard the incoming response. The corresponding DNS transaction MUST be abandoned."
+        },
+        {
+          "source_id": "RFC9250:section-8.4-1",
+          "quote": "IANA has added a registry for \"DNS-over-QUIC Error Codes\" on the \"Domain Name System (DNS) Parameters\" web page."
+        }
+      ],
+      "audit_file": "artifacts/s2/structured/reviews/rfc9250-evaluation20-plan-v1/cases/RFC9250_section-4.3.1-1_A3.json"
+    }
+  ]
+}

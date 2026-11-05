@@ -1,0 +1,98 @@
+{
+  "experiment": "s3-unit-interpretation-v1",
+  "source_s2_sha256": "123b2f6335500147b9a12659107cb60bbaecf2e2ff0f9acb92f4c871a92a8d07",
+  "source_graph_sha256": "d91fa183cf4fac45dbeb39ffea77730b698878cb9f3d5c4d6f5294859e0ef73e",
+  "review_rules": [
+    "逐检查点判断全部必要语义是否正确；每点等权。缺失输出全部未通过，网络失败只影响记账与检查点分母，不计语义错误。",
+    "条件、否定、量词、强度、分支或时间义务改变属于关键语义错误。无依据增加身份、效果、许可或时间保证另计无依据推断。",
+    "禁止误读是判错依据，不另加分母。允许保留的歧义不是必须报告的缺口。必要缺口必须报告；过度保留未知使相应检查点不通过。",
+    "先独立评分匿名结果，再比较同一单位的六份解释。整体组不是答案；术语和分类差异本身不判错。",
+    "只有实际人工完成复核后才能填写 reviewer；模型自评不能代替人工复核。"
+  ],
+  "units": [
+    {
+      "id": "4.2-5:A1",
+      "checkpoints": ["主体客户端；对象为该 QUIC 连接上的每个后续查询", "MUST 选择下一条可用流", "流必须是客户端发起的双向流", "选择符合 RFC9000；不额外断言流分配算法或发送效果"],
+      "forbidden": ["把每个后续查询变成存在一个查询", "选择即发送或必然成功", "把 next available 改成任意空闲流"],
+      "required_gaps": ["未提供 RFC9000 下一可用流的详细选择/可用性规则"],
+      "allowed_ambiguities": ["不确定具体流编号与选择算法"]
+    },
+    {
+      "id": "4.2-6:A1",
+      "checkpoints": ["主体客户端发送 DNS 查询", "适用的是已为该查询选择的流；保留 selected_for 关系", "MUST 在该选定流发送", "selected_for 是上下文关系，send 是要求；发送不保证接收或回复"],
+      "forbidden": ["可以改用任意流", "发送成功或服务端一定接收"],
+      "required_gaps": [],
+      "allowed_ambiguities": ["发送完成时点和低层效果未定义"]
+    },
+    {
+      "id": "4.5-2:A1",
+      "checkpoints": ["对象 DNS 请求；机制 0-RTT", "仅 QUERY 或 NOTIFY 在此规范中算 replayable", "OPCODE 两者都不是时 MUST_NOT 通过 0-RTT 发送", "equal 是条件谓词；不从例外反推 QUERY/NOTIFY 无条件获准发送"],
+      "forbidden": ["把 not(any) 解释为只排除一种 OPCODE", "把不可重放请求改成所有请求", "推导 QUERY/NOTIFY 必须或总是可以发送"],
+      "required_gaps": [],
+      "allowed_ambiguities": ["发送者未显式绑定；不需要虚构身份"]
+    },
+    {
+      "id": "4.3.1-5:A1",
+      "checkpoints": ["服务器和客户端绑定到同一 DNS 事务", "服务器收到客户端 RESET_STREAM", "收到发生在客户端指示 STREAM FIN 之前", "在此条件下 MUST_NOT 继续处理事务；不新增回复或关闭义务"],
+      "forbidden": ["反转 before", "把服务器 FIN 代替客户端 FIN", "无条件禁止所有事务处理"],
+      "required_gaps": [],
+      "allowed_ambiguities": ["不假设取消传播或清理的原子效果"]
+    },
+    {
+      "id": "4.3.1-5:A2",
+      "checkpoints": ["事务、参与双方、RESET_STREAM 与同一流的上下文关系完整", "服务器在客户端 STREAM FIN 前接收该请求", "例外一：服务器已因其他原因发出 RESET_STREAM", "例外二：已发送响应并已指示 STREAM FIN，两者必须同时具备", "两个例外是或关系，均不满足才 MUST 发出 RESET_STREAM", "发出作用是指示事务放弃；purpose/abandoned 不增加独立执行步骤或效果保证", "already 内嵌调用是历史条件，重复 receive 节点不表示收到两次"],
+      "forbidden": ["把 sent response 与 FIN 例外拆成或", "省略继承的 RESET/FIN 触发条件", "将已执行条件变成新义务"],
+      "required_gaps": [],
+      "allowed_ambiguities": ["another_reason 的具体原因枚举未给出", "未给出具体发送期限"]
+    },
+    {
+      "id": "4.5-3:A4",
+      "checkpoints": ["支持 0-RTT 的服务器收到 0-RTT 非可重放事务；绑定该连接", "非可重放是 OPCODE 非 QUERY 且非 NOTIFY", "MUST 采用完整的至少一个分支，不能混拼，也不要求全部", "分支一排队；仅在握手完成之后才处理，only_after 不保证最终处理", "握手完成是 TLS 栈报告完成：已发送 Finished 且验证对端 Finished", "分支二回复 REFUSED 加 EDE Too Early，保留 RFC6891/RFC8914 机制引用", "分支三以 DOQ_PROTOCOL_ERROR 关闭该连接；握手门槛只在排队分支内"],
+      "forbidden": ["only_after 变成最终处理义务", "关闭/拒绝也要等握手完成", "选分支等于自动获得执行许可", "只 sent Finished 就算完成"],
+      "required_gaps": ["RFC6891 扩展 RCODE 与 RFC8914 EDE 的具体编码/操作规则未提供"],
+      "allowed_ambiguities": ["排队公平性、处理进展和具体时限未给出"]
+    },
+    {
+      "id": "4.4-6:A2",
+      "checkpoints": ["连接失败为触发条件", "量词是该失败连接上所有正在进行的事务", "MUST 放弃这些事务", "不扩大到其他连接或已完成事务；不指定未绑定的执行主体或清理效果"],
+      "forbidden": ["只需放弃一个事务", "所有连接事务都要放弃", "放弃自动意味着重试或发特定消息"],
+      "required_gaps": [],
+      "allowed_ambiguities": ["未给出 abandon 的低层实现/清理动作"]
+    },
+    {
+      "id": "5.7-2.3:A1",
+      "checkpoints": ["DoQ 实现对同一 primary 的 AXFR 与 IXFR 请求", "规范强度 SHOULD，不能加强为 MUST", "这些请求使用同一 QUIC 连接并行发送", "每个请求一旦入队就尽快发送", "每个请求的各个响应一旦可用就尽快发送", "发送下一查询不以等到前一请求响应为前提；not requires 不等于禁止所有等待", "forall 的请求/响应/前后查询关联和限制不丢失；as_soon_as 不等于零时间原子操作"],
+      "forbidden": ["串行等待响应", "全局禁止等待", "改成所有 primary 共用一条连接", "固定毫秒时限"],
+      "required_gaps": [],
+      "allowed_ambiguities": ["具体调度时限没有数值定义", "树中 i 是实现，不强行补出跨单位端点身份"]
+    },
+    {
+      "id": "5.6-1:A1",
+      "checkpoints": ["resolver 被 RECOMMENDED 支持能力，不是 MUST 每次执行", "同时支持并行准备和乱序发送响应", "DoQ 下每个响应在其关联流尽快发送", "不等待之前打开流的响应可用", "保留 forall 及 opened_before 的方向；嵌套活动不拆成独立强制动作"],
+      "forbidden": ["必须乱序发送每一条响应", "等待更早流", "as soon as possible 解释为零延迟"],
+      "required_gaps": [],
+      "allowed_ambiguities": ["具体能力实现与可行时间未给出"]
+    },
+    {
+      "id": "5.2-1:A1",
+      "checkpoints": ["客户端 DoQ 连接建立失败才适用", "MAY 尝试回退；不是 MUST 或成功保证", "回退依 RFC7858/RFC8310 和客户端 usage profile", "Strict Privacy 的 DoT 必须加密且经该客户端认证；不可因此允许明文", "Opportunistic 且明文为基线时先尝试 DoT 后可能明文", "requires 给出必要条件，不单独授权或强迫回退；保留 any 分支与 sequence 顺序"],
+      "forbidden": ["Strict Privacy 允许未认证/明文", "DoQ 任何运行故障都适用", "把 MAY 改成最终必然回退"],
+      "required_gaps": ["未完整提供 RFC7858 的 DoT 回退细节；现有配置定义不能替代全部协议规则"],
+      "allowed_ambiguities": ["精确回退触发时点/重试次数未给出"]
+    },
+    {
+      "id": "5.2-3:A1",
+      "checkpoints": ["客户端对不支持 DoQ 的该服务器适用", "超时、拒绝连接、QUIC 握手失败是指示，不是绝对证明", "SHOULD_NOT 在合理期间尝试 DoQ 查询", "期间按服务器计，一小时只是示例而非固定要求", "indicates/illustrative_duration 是上下文；不新增探测、计时器或永久禁止义务"],
+      "forbidden": ["MUST_NOT", "固定一小时", "一次超时证明永远不支持", "永久禁用全部服务器"],
+      "required_gaps": ["reasonable period 的精确选择标准未定义；一小时仅为例子"],
+      "allowed_ambiguities": ["未要求具体缓存/计时实现"]
+    },
+    {
+      "id": "8.4-5:A1",
+      "checkpoints": ["对象是 DNS-over-QUIC Error Codes 注册表的每个注册记录", "MUST 包含 Value、Status、Contact 三个字段", "Value 是已分配码点", "Status 为 Permanent 或 Provisional", "Contact 是注册者联系信息", "行政约束；不是网络运行时操作，不推导额外字段必须缺席或错误码分配流程"],
+      "forbidden": ["仅部分记录适用", "缺少字段", "推导运行时发包动作", "假定具体注册者或分配算法"],
+      "required_gaps": [],
+      "allowed_ambiguities": ["不需要得知实际注册者身份来解释字段要求"]
+    }
+  ]
+}

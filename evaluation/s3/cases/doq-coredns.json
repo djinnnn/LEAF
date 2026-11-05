@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "kind": "s3_security_case_definition",
+  "case_id": "doq-coredns-resource-lifecycle",
+  "title": "CoreDNS DoQ 流接纳与任务资源积压",
+  "created_on": "2026-10-20",
+  "status": "case_defined_source_evidence_reviewed",
+  "transition_ready": false,
+  "runtime_validated": false,
+  "evidence_catalog": "evidence.json",
+  "cve_ids": ["CVE-2025-47950", "CVE-2026-32934"],
+  "scope": {
+    "primary_comparison": ["core-1.14.2", "core-1.14.3"],
+    "historical_comparison": ["core-1.12.1", "core-1.12.2"],
+    "claim": "检查任务创建与 worker 获取的相对顺序如何影响等待资源及正常服务。",
+    "not_claimed": ["所有 CoreDNS 版本存在同一机制", "修复后服务器总资源有界", "协议本身规定 goroutine 或 worker 池"],
+    "in_scope": ["连接与双向流", "应用接纳", "不完整消息读取", "worker 槽位", "等待任务", "缓冲与释放", "连接取消", "合法请求完成"],
+    "out_of_scope": ["TLS 密码运算", "拥塞控制完整状态机", "DNS 递归攻击", "Go 调度器全部内部状态"],
+    "s2_input": "existing-rfc9250-s2",
+    "required_protocol_sections": ["RFC9250 4.2", "RFC9250 4.3", "RFC9250 4.4", "RFC9250 5.5.2", "RFC9250 5.8"],
+    "s2_mapping_status": "required_sections_not_yet_mapped_to_accepted_units"
+  },
+  "versions": [
+    {
+      "id": "core-1.12.1",
+      "release": "v1.12.1",
+      "revision": "707c7c10acd52cb94e959e76ae233d9b76af0854",
+      "policy": "spawn_handler_after_accept_without_worker_gate",
+      "source_defaults": {"max_incoming_streams_per_connection": 65535, "worker_capacity": null},
+      "dependencies": {"quic_go": "v0.50.1", "go_directive": "1.23.0"},
+      "evidence_refs": ["core-v1.12.1-server", "core-v1.12.1-deps", "core-advisory-2025"]
+    },
+    {
+      "id": "core-1.12.2",
+      "release": "v1.12.2",
+      "revision": "0eb55420350647a788e96282d03978e8a782d478",
+      "policy": "accept_then_wait_for_worker_in_connection_loop_then_spawn",
+      "source_defaults": {"max_incoming_streams_per_connection": 256, "worker_capacity": 1024},
+      "dependencies": {"quic_go": "v0.52.0", "go_directive": "1.23.0"},
+      "evidence_refs": ["core-v1.12.2-server", "core-v1.12.2-deps", "core-advisory-2025"]
+    },
+    {
+      "id": "core-1.14.2",
+      "release": "v1.14.2",
+      "revision": "dd1df4f5db93767a44e37638df44969503b320d2",
+      "policy": "spawn_waiter_when_worker_pool_full",
+      "source_defaults": {"max_incoming_streams_per_connection": 256, "worker_capacity": 1024},
+      "dependencies": {"quic_go": "v0.59.0", "go_directive": "1.25.0"},
+      "evidence_refs": ["core-v1.14.2-server", "core-v1.14.2-deps", "core-advisory-2026"]
+    },
+    {
+      "id": "core-1.14.3",
+      "release": "v1.14.3",
+      "revision": "17fceec6d93fd1dde5ba6888c363f131ff6d647f",
+      "policy": "accept_then_cancellable_worker_wait_in_connection_loop_then_spawn",
+      "source_defaults": {"max_incoming_streams_per_connection": 256, "worker_capacity": 1024},
+      "dependencies": {"quic_go": "v0.59.0", "go_directive": "1.25.0"},
+      "evidence_refs": ["core-v1.14.3-server", "core-v1.14.3-deps", "core-advisory-2026"]
+    }
+  ],
+  "threat_model": {
+    "role": "remote_client",
+    "capabilities": ["在预算内建立连接和流", "控制自身流上的数据到达与停顿", "关闭或取消自身连接"],
+    "excluded_capabilities": ["篡改服务端状态", "修改服务器配置", "破解 TLS", "无限免费连接或字节"],
+    "initial_conditions": ["DoQ 已启用", "合法客户端与攻击客户端共享服务资源"],
+    "environment": "成功建立的连接作为主要起点；握手成本暂为外部契约。",
+    "fairness": "待显式确定，不能默认所有等待任务最终被调度。"
+  },
+  "observations": [
+    {"id": "OQ-conn", "meaning": "活跃连接数和连接归属"},
+    {"id": "OQ-stream", "meaning": "传输层已有、应用已接纳及已关闭流的数量和身份"},
+    {"id": "OQ-read", "meaning": "长度前缀未完成、消息体未完成、消息完整"},
+    {"id": "OQ-worker", "meaning": "已占用 worker 槽位数"},
+    {"id": "OQ-waiter", "meaning": "已分配且等待 worker 的独立任务数"},
+    {"id": "OQ-memory", "meaning": "分开计量连接、流、任务及缓冲的内存"},
+    {"id": "OQ-release", "meaning": "取消、错误或完成后的任务、槽位和缓冲释放"},
+    {"id": "OQ-service", "meaning": "合法请求完成数、延迟、拒绝和超时"}
+  ],
+  "properties": [
+    {
+      "id": "PQ-worker-cap",
+      "type": "safety",
+      "statement": "具有 worker 池的变体中，占用槽位不超过配置容量。",
+      "observations": ["OQ-worker"],
+      "applies_to": ["core-1.12.2", "core-1.14.2", "core-1.14.3"],
+      "interpretation": "必要的局部不变量，不代表服务器资源安全。",
+      "evidence_refs": ["core-v1.12.2-server", "core-v1.14.2-server", "core-v1.14.3-server"]
+    },
+    {
+      "id": "PQ-waiter-growth",
+      "type": "reachability_and_parameter_sweep",
+      "statement": "保持 worker 容量固定，扩大受限流输入时，检查等待任务是否继续增长。",
+      "observations": ["OQ-stream", "OQ-read", "OQ-worker", "OQ-waiter"],
+      "hypothesis": "v1.14.2 可出现独立等待任务积压；v1.14.3 改变了这一任务创建路径。",
+      "interpretation": "不是任意规模无界增长的证明；应用接纳阻塞也不等于底层资源为零。",
+      "evidence_refs": ["core-v1.14.2-server", "core-v1.14.3-server"]
+    },
+    {
+      "id": "PQ-release",
+      "type": "conditional_liveness",
+      "statement": "相关终止事件后，在显式调度与传输契约下，已分配资源最终释放。",
+      "observations": ["OQ-release", "OQ-memory"],
+      "interpretation": "需要明确读取解除阻塞、连接取消和回收的不同阶段。",
+      "evidence_refs": ["core-v1.14.2-server", "core-v1.14.3-server"]
+    },
+    {
+      "id": "PQ-service",
+      "type": "quantitative",
+      "statement": "在固定预算、正常负载和时间窗口下比较峰值资源及合法请求服务损失。",
+      "observations": ["OQ-memory", "OQ-service"],
+      "interpretation": "尚未定义数值阈值或概率分布，也未进行测量。",
+      "evidence_refs": ["core-advisory-2025", "core-advisory-2026"]
+    }
+  ],
+  "parameters": [
+    {"id": "Q-budget", "value": null, "required_before": "execution", "meaning": "连接、流、输入字节、输入速率及持续时间预算"},
+    {"id": "Q-limits", "value": null, "required_before": "execution", "meaning": "实验采用的每连接流数与 worker 容量；源码默认值不是自动采用的实验规模"},
+    {"id": "Q-time", "value": null, "required_before": "execution", "meaning": "观测窗口、连接空闲超时及正常服务截止时间"},
+    {"id": "Q-cost", "value": null, "required_before": "quantitative_claim", "meaning": "各类资源成本与处理时间，需校准且避免重复计量"},
+    {"id": "Q-load", "value": null, "required_before": "execution", "meaning": "正常请求负载与调度策略"}
+  ],
+  "external_dependencies": [
+    {"id": "DQ-quic", "status": "version_pinned_contract_pending", "need": "quic-go 的流接纳队列、信用、缓冲、关闭与读取错误语义", "evidence_refs": ["core-v1.14.2-deps", "core-v1.14.3-deps"]},
+    {"id": "DQ-runtime", "status": "pending", "need": "Go 任务分配、内存及调度的抽象成本，不完整模拟运行时", "evidence_refs": ["core-v1.14.2-deps"]},
+    {"id": "DQ-dns", "status": "pending", "need": "合法请求服务时间与终止条件", "evidence_refs": ["core-v1.14.3-server"]}
+  ],
+  "unresolved": [
+    {"id": "UQ-1", "blocks": ["transition_generation"], "question": "QUIC 未交付给应用的流和缓冲如何计量、释放？"},
+    {"id": "UQ-2", "blocks": ["transition_generation"], "question": "读取阻塞、连接取消与任务退出的契约如何衔接？"},
+    {"id": "UQ-3", "blocks": ["quantitative_claim"], "question": "如何固定负载、资源成本、超时、操作系统和完整构建环境？"},
+    {"id": "UQ-4", "blocks": ["version_causal_claim"], "question": "历史版本 quic-go 不同；如何隔离 worker 策略与依赖变化的影响？"},
+    {"id": "UQ-5", "blocks": ["transition_generation"], "question": "所需 RFC 条款如何映射到经接受的 S2 要求？"},
+    {"id": "UQ-6", "blocks": ["historical_regression_claim"], "question": "2026 问题首次引入的提交尚未定位；当前只比较已核对版本。"}
+  ],
+  "planned_controls": [
+    "完整请求且正常读写的基线",
+    "相同资源预算下比较 v1.14.2 与 v1.14.3 的接纳策略",
+    "改变 worker 容量时同时观察 worker 与等待任务，避免只验证前者",
+    "终止连接后检查资源释放；总资源中保留每连接及底层队列成本"
+  ],
+  "evidence_refs": ["core-advisory-2025", "core-advisory-2026", "rfc9250"]
+}

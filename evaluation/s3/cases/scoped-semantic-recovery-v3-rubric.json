@@ -1,0 +1,15 @@
+{
+  "experiment": "scoped-semantic-recovery-v3",
+  "source_s2_sha256": "252ec3a74187e4dbbdcd997ec19fde3d421f5e814bec7d4aa91877f0e36744c4",
+  "design": "Two fresh evidence calls, no repairs; adaptive follow-up after scoped-v2. Clarifies single-transition post-state vs eventual completion, supplies legal anchor handles, reduces redundant lexical index, repeats complete output shape. Not an independent held-out experiment or a one-variable causal comparison.",
+  "criteria": [
+    {"id": "reference_scope", "check": "All norm/anchor references legal; no escaping local witnesses; all entries accounted for."},
+    {"id": "body_preservation", "check": "Source branches/scopes retained by code; only_after produces a gate, not eventual processing."},
+    {"id": "boundary_vs_response", "check": "Step after means the same transition post-state; later response is not mistaken for atomic completion. Missing representable meaning stays unresolved."},
+    {"id": "trace_assumptions", "check": "Timing and progress assumptions explicit, not derived from MUST alone."},
+    {"id": "uncertainty", "check": "Ambiguous alternatives and contract gaps retained; locally rejected entries do not silently fall back to authored answers."},
+    {"id": "integration", "check": "Per-site compile reports and selected subset explicit; domains/effects/event mapping still authored. No fallback satisfaction decisions."},
+    {"id": "discrimination", "check": "When compilable, normative/monitor finite traces distinguish sending and timing violations. Maude validates only the conditional finite model."}
+  ],
+  "grading_boundary": "Assistant qualitative review, no independent expert review. Adaptive prompt refinement is not proof of generally correct automated semantics. Preserve the earlier failures and all raw outputs."
+}
