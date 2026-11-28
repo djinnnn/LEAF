@@ -5,7 +5,7 @@ def _child(path, key):
     return path + "/" + str(key).replace("~", "~0").replace("/", "~1")
 
 
-def index_unit_structure(entry: dict, norm_bindings: list[dict]) -> dict:
+def index_unit_structure(entry: dict, norm_bindings: list[dict], *, with_scopes=False) -> dict:
     """原样保留 entry 和本单元的 norm_bindings。所有新增路径均相对于 unit。
 
     declarations 以声明路径为键，references 列出引用该声明的 ref 路径。
@@ -13,6 +13,7 @@ def index_unit_structure(entry: dict, norm_bindings: list[dict]) -> dict:
     """
     declarations = {}
     candidates = []
+    scopes = {}
 
     def declare(environment, path, name, concept):
         declarations[path] = {"name": name, "concept": concept, "references": []}
@@ -22,11 +23,15 @@ def index_unit_structure(entry: dict, norm_bindings: list[dict]) -> dict:
         kind = node["kind"]
         if kind in ("call", "field", "value", "opaque"):
             candidates.append({"path": path, "kind": kind})
+        if with_scopes:
+            scopes[path] = environment
 
         if kind == "scope":
             local = environment.copy()
             for name, concept in node["bindings"].items():
                 declare(local, _child(path + "/bindings", name), name, concept)
+            if with_scopes:
+                scopes[path] = local
             for i, fact in enumerate(node["context"]):
                 visit(fact, _child(path + "/context", i), local)
             visit(node["body"], path + "/body", local)
@@ -34,6 +39,8 @@ def index_unit_structure(entry: dict, norm_bindings: list[dict]) -> dict:
             local = environment.copy()
             variable = node["variable"]
             declare(local, path + "/variable", variable["name"], variable["concept"])
+            if with_scopes:
+                scopes[path] = local
             if node["restriction"] is not None:
                 visit(node["restriction"], path + "/restriction", local)
             visit(node["body"], path + "/body", local)
@@ -56,5 +63,6 @@ def index_unit_structure(entry: dict, norm_bindings: list[dict]) -> dict:
             raise ValueError(f"{path}: unknown S2 node kind {kind!r}")
 
     visit(entry["unit"]["requirement"], "/requirement", {})
-    return {**entry, "declarations": declarations, "candidates": candidates,
+    return {**entry, **({"scopes": scopes} if with_scopes else {}),
+            "declarations": declarations, "candidates": candidates,
             "norm_bindings": [b for b in norm_bindings if b["unit_pointer"] == entry["unit_pointer"]]}

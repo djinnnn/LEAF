@@ -1,0 +1,183 @@
+{
+  "source": {
+    "section_id": "RFC9250:section-4.4",
+    "unit": {
+      "requirement": {
+        "kind": "scope",
+        "bindings": {
+          "connection": "QUIC connection"
+        },
+        "context": [],
+        "body": {
+          "kind": "op",
+          "name": "when",
+          "args": {
+            "condition": {
+              "kind": "call",
+              "name": "fails",
+              "args": {
+                "connection": {
+                  "kind": "ref",
+                  "name": "connection"
+                }
+              }
+            },
+            "body": {
+              "kind": "op",
+              "name": "norm",
+              "anchor_id": "RFC9250:section-4.4-6:A2",
+              "args": {
+                "body": {
+                  "kind": "quantify",
+                  "quantifier": "forall",
+                  "variable": {
+                    "name": "transaction",
+                    "concept": "transaction"
+                  },
+                  "restriction": {
+                    "kind": "call",
+                    "name": "in_progress_on",
+                    "args": {
+                      "transaction": {
+                        "kind": "ref",
+                        "name": "transaction"
+                      },
+                      "connection": {
+                        "kind": "ref",
+                        "name": "connection"
+                      }
+                    }
+                  },
+                  "body": {
+                    "kind": "call",
+                    "name": "abandon",
+                    "args": {
+                      "transaction": {
+                        "kind": "ref",
+                        "name": "transaction"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "path": "/requirement",
+          "source_id": "RFC9250:section-4.4-6",
+          "quote": "If a connection fails, all the in-progress transactions on that connection MUST be abandoned."
+        }
+      ],
+      "issues": []
+    },
+    "unit_pointer": "/runs/0/candidate/semantic_units/4",
+    "norm_bindings": [
+      {
+        "unit_pointer": "/runs/0/candidate/semantic_units/4",
+        "norm_pointer": "/requirement/body/args/body",
+        "anchor": {
+          "id": "RFC9250:section-4.4-6:A2",
+          "block_id": "RFC9250:section-4.4-6",
+          "keyword": "MUST",
+          "start_offset": 316,
+          "end_offset": 320
+        }
+      }
+    ]
+  },
+  "requirement": {
+    "T": "u4.n0",
+    "unit": "u4",
+    "over": "complete_paths",
+    "beta": [
+      {
+        "id": "failure",
+        "node": "u4.n2",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "ConnectionFails",
+            "$connection"
+          ]
+        ]
+      },
+      {
+        "id": "in_progress",
+        "node": "u4.n6",
+        "at": "pre",
+        "term": [
+          "has",
+          [
+            "InProgressOn",
+            "$transaction",
+            "$connection"
+          ]
+        ]
+      },
+      {
+        "id": "abandonment",
+        "node": "u4.n9",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "AbandonTransaction",
+            "$transaction"
+          ]
+        ]
+      }
+    ],
+    "phi": [
+      {
+        "node": "u4.n1",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "always",
+          [
+            "body"
+          ]
+        ]
+      },
+      {
+        "node": "u4.n2",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "failure"
+        ]
+      },
+      {
+        "node": "u4.n6",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "in_progress"
+        ]
+      },
+      {
+        "node": "u4.n9",
+        "kinds": [
+          "Path",
+          "Transition"
+        ],
+        "test": [
+          "eventually",
+          [
+            "obs",
+            "abandonment"
+          ]
+        ]
+      }
+    ]
+  }
+}

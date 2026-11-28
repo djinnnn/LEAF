@@ -1,10 +1,26 @@
 """Validate a satisfaction plan interpreted over the original S2 logical tree."""
 
 from .model_terms import application, require, unique
+from .s2_input import OPERATOR_ARGUMENTS
 
 
 STRUCTURAL = {"scope", "quantify", "op"}
 UNARY = {"eventually", "always", "exists_path", "all_paths"}
+
+
+def background_mode(criterion, observations):
+    """Old deliveries may express membership directly. Other unexplained
+    contexts need an explicit discriminant before they may filter executions."""
+    if not criterion:
+        return "unresolved"
+    if "context" in criterion:
+        return criterion["context"]
+    term = criterion.get("test")
+    if isinstance(term,list) and len(term) == 2 and term[0] == "obs":
+        value = observations.get(term[1],{}).get("term")
+        if isinstance(value,list) and value[0] == "has":
+            return "applicability"
+    return "unresolved"
 
 
 def check_requirement(q, sources, vocab, sorts):
@@ -23,6 +39,8 @@ def check_requirement(q, sources, vocab, sorts):
         info = sources.nodes[obs["node"]]
         env = {var: sorts[decl] for var, decl in info["env"].items() if decl in sorts}
         types[key] = vocab.infer(obs["term"], env, f"{uid}/beta/{key}", used, event=obs["at"] == "event")
+        if not sources.agrees(obs["node"], obs["term"]):
+            gaps.append(f"{obs['node']}: observation {key} has no equivalent C1 binding")
 
     def test(term, owner, children):
         if type(term) in (bool, int, str):
@@ -49,6 +67,11 @@ def check_requirement(q, sources, vocab, sorts):
             require(test(args[1], owner, children) == "Int", owner, "clock must be an integer observation")
             require(test(args[2], owner, children) == "Bool", owner, "window needs a predicate")
             return "Bool"
+        if op == "all_paths":
+            require(owner == sources.roots[uid], owner, "local all_paths changes the inherited quantifier scope")
+        if op == "exists_path":
+            require("Capability" in criteria[owner]["kinds"] or owner == sources.roots[uid],
+                    owner, "local existential path quantification needs a capability criterion")
         types_ = [test(x, owner, children) for x in args]
         if op in UNARY | {"not"} and types_ == ["Bool"]:
             return "Bool"
@@ -74,18 +97,54 @@ def check_requirement(q, sources, vocab, sorts):
         visited.add(key)
         info, criterion = sources.nodes[key], criteria.get(key)
         structural = info["kind"] in STRUCTURAL
+        path = sources.units[uid]["locations"][key]
+        parent = info["parent"]
+        background = bool(parent and sources.nodes[parent]["kind"] == "scope" and
+                          path.startswith(sources.units[uid]["locations"][parent] + "/context/"))
+        if background and background_mode(criterion, observations) == "unresolved":
+            gaps.append(f"{key}: background applicability or defining fact is unresolved")
+        if criterion and "context" in criterion:
+            require(background,key,"context mode belongs to an immediate scope.context expression")
+        if info["kind"] == "op" and info["data"]["name"] not in OPERATOR_ARGUMENTS:
+            gaps.append(f"{key}: unknown inherited operator")
         children = set()
         if criterion is not None and criterion["test"] is not None:
             formula = criterion["test"]
             kinds = criterion["kinds"]
             require(kinds and len(kinds) == len(set(kinds)), key, "expected distinct criterion kinds")
+            if "all_paths" in operators(formula):
+                require(key == sources.roots[uid] and isinstance(formula,list) and formula[0] == "all_paths"
+                        and all("all_paths" not in operators(arg) for arg in formula[1:]), key,
+                        "local all_paths changes the inherited quantifier scope")
             if structural:
                 require(inherited_body(formula), key, "a wrapper must preserve the original S2 body")
             require(test(formula, key, children) == "Bool", key, "criterion must return Bool")
             if not structural:
                 require(operators(formula) & {"obs", "child"}, key, "criterion needs an observation or source child")
+                # Interpretations using only child observations must implement the
+                # meaning chosen by C1 for the enclosing atomic expression too.
+                observed = observation_ids(formula)
+                if observed and not children:
+                    def substitute(term):
+                        if not isinstance(term, list):
+                            return term
+                        if term[0] == "obs":
+                            return observations[term[1]]["term"]
+                        return [term[0], *(substitute(x) for x in term[1:])]
+                    local = formula
+                    while isinstance(local, list) and local[0] in UNARY:
+                        local = local[1]
+                    if not (isinstance(local,list) and local[0] in {"within","until"}) and not sources.agrees(key, substitute(local)):
+                        gaps.append(f"{key}: compound observation lacks a C1-equivalent interpretation")
             if "Capability" in kinds and "exists_path" not in operators(formula):
                 gaps.append(f"{key}: capability witness has no existential path criterion")
+            elif "Capability" in kinds and "exists_path" in operators(formula):
+                witnesses = [observations[i] for i in observation_ids(formula)]
+                if witnesses and all(o["at"] in {"state","config","pre","post"} and
+                                     isinstance(o["term"],list) and
+                                     vocab.symbols.get(o["term"][0],{}).get("kind") == "external" for o in witnesses
+                                     ) and "child" not in operators(formula):
+                    gaps.append(f"{key}: external capability assertion needs a behavioral witness or its evidence")
         elif criterion is not None or not structural:
             gaps.append(f"{key}: missing satisfaction criterion")
         if structural:
@@ -110,6 +169,47 @@ def check_requirement(q, sources, vocab, sorts):
             elif sorts[decl] in vocab.symbols:
                 used.add(sorts[decl])
     return used, gaps
+
+
+def observation_ids(term):
+    if not isinstance(term, list):
+        return set()
+    if term[0] == "obs":
+        return {term[1]}
+    return set().union(*(observation_ids(x) for x in term[1:]))
+
+
+def anchor_context(sources, uid, norm):
+    """Handles needed to interpret this norm in place. Sibling alternatives and
+    sequencing remain coupled; independent conjuncts have separate readiness."""
+    relevant = set()
+
+    def include(key):
+        if key in relevant:
+            return
+        relevant.add(key)
+        for child in sources.nodes[key].get("children", ()):
+            include(child)
+
+    def descend(key):
+        if key == norm:
+            include(key)
+            return
+        relevant.add(key)
+        info = sources.nodes[key]
+        child = next(c for c in info["children"] if sources.below(norm, c))
+        for other in info["children"]:
+            if other == child:
+                continue
+            op = info["data"].get("name")
+            if info["kind"] in {"scope", "quantify"} or op != "all":
+                include(other)
+        descend(child)
+
+    descend(sources.roots[uid])
+    for key in tuple(relevant):
+        relevant.update(sources.nodes[key].get("env", {}).values())
+    return relevant
 
 
 def variables(term):

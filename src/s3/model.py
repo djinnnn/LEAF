@@ -4,7 +4,7 @@ from collections import defaultdict
 
 from .model_format import VERSION
 from .model_terms import Vocabulary, check_rule, closure, require, unique
-from .requirements import check_requirement, operators
+from .requirements import anchor_context, check_requirement, observation_ids, operators
 
 
 # These describe the supplied plan's quantification, not the verification backend.
@@ -14,27 +14,44 @@ METHODS = {"invariant": {"State"}, "transition_check": {"Transition"},
 
 
 def assemble_model(document_id, sources, definitions, bindings, rules, requirements, base_notes,
-                   requirement_notes=()):
-    vocab = Vocabulary(definitions)
-    sorts = sources.check_bindings(bindings, vocab)
+                   requirement_notes=(), *, checked_rules=None):
+    if checked_rules is None:
+        vocab = Vocabulary(definitions)
+        sorts = sources.check_bindings(bindings, vocab)
+    else:
+        vocab = sources.vocab
+        sorts = {b["node"]: b["symbol"] for b in bindings if "symbol" in b and
+                 sources.nodes[b["node"]]["kind"] == "declaration"}
     rule_map = unique(rules, "id", "rules")
     req_map = unique(requirements, "unit", "requirements")
     require(req_map.keys() == sources.units.keys(), "requirements",
             f"expected exactly the accepted units; difference {sorted(req_map.keys() ^ sources.units.keys())}")
-    groups = [set(vocab.symbols), set(rule_map), set(req_map)]
+    groups = [set(vocab.symbols), set(rule_map), set(req_map), set(sources.nodes)]
     targets = set.union(*groups)
     require(len(targets) == sum(map(len, groups)), "model", "definition, rule and unit identifiers overlap")
 
     dependencies = {k: set(v) for k, v in vocab.dependencies.items()}
     gaps = defaultdict(list, {k: list(v) for k, v in vocab.missing.items()})
+    for node, reason in sources.binding_gaps.items():
+        gaps[node].append(reason)
+    for node in sources.nodes:
+        dependencies[node] = set()
+    for key, terms in sources.terms.items():
+        if key not in sources.binding_gaps:
+            env = {v: sorts[d] for v,d in sources.nodes[key]["env"].items() if d in sorts}
+            for term in terms:
+                vocab.infer(term, env, key, dependencies[key], event=True)
     assumptions, needs, closed = defaultdict(list), defaultdict(list), defaultdict(set)
     writers = defaultdict(set)
     unknown_updates, unknown_events = set(), set()
     for rid, rule in rule_map.items():
-        used, writes, missing = check_rule(rule, vocab)
+        if checked_rules is None:
+            used, writes, missing = check_rule(rule, vocab)
+            missing += sources.check_rule_uses(rule)
+        else:
+            used, writes, missing = checked_rules[rid]
         dependencies[rid] = used
         gaps[rid].extend(missing)
-        require(all(k in sources.nodes for k in rule["basis"]), rid, "unknown source in basis")
         for parameter in rule["P"]:
             source = parameter["source"]
             if source in {"input", "fresh"}:
@@ -45,17 +62,38 @@ def assemble_model(document_id, sources, definitions, bindings, rules, requireme
             unknown_updates.add(rid)
         if rule["L"] is None:
             unknown_events.add(rid)
+    anchors = {}
     for uid, q in req_map.items():
         used, missing = check_requirement(q, sources, vocab, sorts)
-        dependencies[uid] = used
-        gaps[uid].extend(missing)
+        locations = sources.units[uid]["locations"]
+        dependencies[uid] = set()
+        for obs in q["beta"]:
+            key = obs["node"]
+            env = {v: sorts[d] for v, d in sources.nodes[key]["env"].items() if d in sorts}
+            vocab.infer(obs["term"], env, key, dependencies[key], event=obs["at"] == "event")
+        by_id = {o["id"]: o["node"] for o in q["beta"]}
+        for criterion in q["phi"]:
+            key = criterion["node"]
+            dependencies[key].update(by_id[i] for i in observation_ids(criterion["test"]) if by_id[i] != key)
+        for key in locations:
+            if key in sorts and sorts[key] in vocab.symbols:
+                dependencies[key].add(sorts[key])
+        for problem in missing:
+            owner = problem.split(":", 1)[0]
+            gaps[owner if owner in locations else uid].append(problem)
+        by_path = {path: key for key, path in locations.items()}
+        anchors[uid] = []
+        for b in sources.units[uid]["norm_bindings"]:
+            key = by_path[b["norm_pointer"]]
+            anchors[uid].append({"anchor": b["anchor"]["id"], "strength": b["anchor"]["keyword"],
+                                 "norm": key, "context": sorted(anchor_context(sources, uid, key))})
 
     def add_note(note):
         target, kind, value = note["target"], note["kind"], note["value"]
         require(target in targets, "notes", f"unknown target {target}")
         if kind == "depends_on":
             require(value in targets and value != target, target, f"invalid dependency {value}")
-            require(target in req_map or value not in req_map, target,
+            require(target in req_map or target in sources.nodes or value not in req_map.keys() | sources.nodes.keys(), target,
                     "a base-model element cannot depend on a normative requirement")
             dependencies[target].add(value)
         elif kind == "closed_event":
@@ -80,14 +118,18 @@ def assemble_model(document_id, sources, definitions, bindings, rules, requireme
         base_rules.append({**r, "executable": not blockers, "execution_gaps": blockers})
 
     for note in requirement_notes:
+        require(note["kind"] not in {"depends_on", "closed_event"} or
+                note["target"] in req_map.keys() | sources.nodes.keys(), "C3 notes",
+                "normative dependencies cannot change a base rule")
         add_note(note)
     for uid in closed:
         require(assumptions[uid], uid, "closed-event claim needs an explicit scoped assumption")
     for uid in req_map:
-        observed = closure(dependencies[uid], dependencies) & vocab.symbols.keys()
-        for k in observed:
-            if vocab.symbols[k]["kind"] == "event" and not writers[k] and k not in closed[uid]:
-                gaps[uid].append(f"{k}: event boundary has no established producer")
+        for obs in req_map[uid]["beta"]:
+            key = obs["node"]
+            for k in closure(dependencies[key], dependencies) & vocab.symbols.keys():
+                if vocab.symbols[k]["kind"] == "event" and not writers[k] and k not in closed[uid]:
+                    gaps[key].append(f"{k}: event boundary has no established producer")
 
     influences = {k: set(v) for k, v in dependencies.items()}
     for symbol, d in vocab.symbols.items():
@@ -98,18 +140,20 @@ def assemble_model(document_id, sources, definitions, bindings, rules, requireme
     # An independent scheduled step can postpone fulfillment forever. Without
     # a justified restriction on scheduling, path checks see the whole rule set.
     for uid, q in req_map.items():
-        kinds = {kind for c in q["phi"] for kind in c["kinds"]}
-        if "Path" in kinds or q["over"] == "complete_paths":
+        if q["over"] == "complete_paths":
             influences[uid].update(rule_map)
-        if "Capability" in kinds:
-            influences[uid].update(unknown_updates | unknown_events)
+        for criterion in q["phi"]:
+            if "Path" in criterion["kinds"]:
+                influences[criterion["node"]].update(rule_map)
+            if "Capability" in criterion["kinds"]:
+                influences[criterion["node"]].update(unknown_updates | unknown_events)
 
     def nonempty(mapping):
         return {k: sorted(set(values)) for k, values in mapping.items() if values}
 
     return {"schema_version": VERSION, "document_id": document_id, "sources": sources.units,
             "B": {"definitions": definitions, "rules": base_rules}, "bindings": bindings,
-            "C": [{"T": sources.roots[uid], **req_map[uid]} for uid in sources.units],
+            "C": [{"T": sources.roots[uid], **req_map[uid], "anchors": anchors[uid]} for uid in sources.units],
             "assumptions": nonempty(assumptions), "gaps": nonempty(gaps),
             "dependencies": nonempty(influences), "verification_inputs": nonempty(needs),
             "closed_events": nonempty(closed)}
@@ -123,7 +167,7 @@ def assess_readiness(model, intake, verification=None):
     targets = []
     for q in model["C"]:
         uid = q["unit"]
-        relevant = closure([uid], model["dependencies"])
+        relevant = closure([uid, *model["sources"][uid]["locations"]], model["dependencies"])
         kinds = sorted({kind for c in q["phi"] for kind in c["kinds"]})
         gaps = {k: model["gaps"][k] for k in sorted(relevant) if k in model["gaps"]}
         assumptions = {k: model["assumptions"][k] for k in sorted(relevant) if k in model["assumptions"]}
@@ -149,7 +193,21 @@ def assess_readiness(model, intake, verification=None):
             missing.append("existential execution witness method")
         elif "all_paths" in ops and not {"ltl", "branching_time"}.intersection(methods):
             missing.append("universal path method")
-        targets.append({"unit": uid, "modeling_ready": not gaps, "verification_ready": not gaps and not missing,
+        anchor_rows = []
+        for anchor in q["anchors"]:
+            related = closure([uid, *anchor["context"]], model["dependencies"])
+            blockers = {k: gaps[k] for k in sorted(related & gaps.keys())}
+            criteria = []
+            for c in q["phi"]:
+                if c["node"] in anchor["context"]:
+                    local = closure([uid, c["node"]], model["dependencies"])
+                    local_gaps = sorted(local & gaps.keys())
+                    criteria.append({"node": c["node"], "locally_ready": not local_gaps, "local_gaps": local_gaps})
+            anchor_rows.append({"anchor": anchor["anchor"], "norm": anchor["norm"], "strength": anchor["strength"],
+                                "modeling_ready": not blockers, "gaps": blockers, "criteria": criteria})
+        targets.append({"unit": uid, "modeling_ready": not gaps, "verification_ready": False,
+                        "verification_status": "awaiting_s4" if not gaps and not missing else "incomplete",
+                        "verification_conditions_declared": not missing, "anchors": anchor_rows,
                         "dependencies": sorted(relevant - {uid}), "assumptions": assumptions, "gaps": gaps,
                         "missing_verification_inputs": missing, "plan": plan})
     return {"section_status": intake["section_status"], "targets": targets}

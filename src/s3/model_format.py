@@ -29,17 +29,21 @@ NOTE = record(target=TEXT, kind=enum("assumption", "gap", "depends_on", "verific
 DEFINITION = record(id=TEXT, kind=enum("sort", "constructor", "fact", "message", "event",
                                        "function", "external"), params=array(PARAM), result=TEXT,
                     key=nullable(array(TEXT)), equation=nullable(TERM), meaning=TEXT)
-BINDING = record(node=TEXT, symbol=TEXT, roles=array(record(role=TEXT, node=TEXT)))
+BINDING = {"anyOf": [record(node=TEXT, symbol=TEXT, roles=array(record(role=TEXT, node=TEXT))),
+                     record(node=TEXT, inline=TERM), record(node=TEXT, gap=TEXT)]}
+SOURCE_USE = record(node=TEXT, location=TEXT, variables=array(record(declaration=TEXT, parameter=TEXT)))
 RULE = record(id=TEXT, P=array(record(**PARAM["properties"], source=enum("match", "input", "fresh"))),
               M=nullable(array(TERM)), G=nullable(TERM), L=nullable(array(TERM)),
-              E=nullable(record(consume=array(TERM), produce=array(TERM))), basis=array(TEXT))
+              E=nullable(record(consume=array(TERM), produce=array(TERM))),
+              basis=array({"anyOf": [TEXT, SOURCE_USE]}))
 OBSERVATION = record(id=TEXT, node=TEXT, at=enum("state", "pre", "event", "post", "config"),
                      term=TERM)
 CRITERION = record(node=TEXT, kinds=array(enum("State", "Transition", "Path", "Capability", "Policy")),
                    test=nullable(TERM))
+CONTEXT_CRITERION = record(**CRITERION["properties"], context=enum("applicability", "definition", "unresolved"))
 REQUIREMENT = record(unit=TEXT, over=enum("reachable_states", "steps", "complete_paths",
                                           "contexts", "configurations", "unresolved"),
-                     beta=array(OBSERVATION), phi=array(CRITERION))
+                     beta=array(OBSERVATION), phi=array({"anyOf":[CRITERION, CONTEXT_CRITERION]}))
 
 
 def response_schema(**fields):
@@ -79,7 +83,13 @@ kind sort has params=[], result=its own id; fact/message/event return Fact/Messa
 key is null except for keyed facts. A function has a typed equation over its parameters,
 or null plus a gap. Constructors are free data. Other kinds have equation=null.
 An external symbol needs a verification_input or a model gap. Make every new symbol
-traceable through a binding, its use by a bound definition, or an explicit assumption.""",
+traceable through a binding, its use by a bound definition, or an explicit assumption.
+Cover every declaration and every indexed candidate. Distinct grounded uses of a
+source may have separate bindings; document their modeling basis. Alternatives to a
+symbol binding are {node,inline:typedTerm} and {node,gap:reason}. Primitive literal
+values have their own inline meaning unless explicitly rebound. Prefer inline eq,
+get, has and other typed terms for field reads or derived predicates. Map every role
+of a bound signature. Do not invent dummy roles for unmapped arguments.""",
     "C2": """Construct local protocol rules from evidence and shared definitions. P variables
 come from positive local M patterns, declared environment input, or fresh allocation.
 M lists positive Fact/Message patterns made of constructors and variables. G is a Bool
@@ -91,7 +101,11 @@ After consumption each keyed fact has at most one value for its key; insertion n
 that key free. Repeated messages represent multiplicity. Each alternative is a rule.
 Use explicit true or empty lists for known no-ops, null and a targeted gap for unknown
 components. basis lists actual S2 node/evidence handles. State extra modeling choices
-as assumptions. A unit can supply only a constraint; no artificial action is required.""",
+as assumptions. For a rule implementing an indexed expression, cite it in basis as
+{node,location,variables}, with a rule-relative JSON pointer (e.g. /L/0 or /G)
+and an explicit S2 declaration handle to rule parameter map for the variables used.
+Use evidence handles for additional mechanism choices. Respect C1 terms and arguments.
+A unit can supply only a constraint; no artificial action is required.""",
     "C3": """One requirements entry per unit. Set over to the domain on which the complete
 requirement is judged: each applicable reachable state, step, complete path, bound
 scenario context, or configuration. For a step-boundary constraint use steps. For a
@@ -118,5 +132,14 @@ choice. Keep universal path quantification at its justified scope. A null test w
 gap is a known outstanding interpretation. Mark missing mechanisms as gaps; cite rule
 dependencies (including indirect ones) with depends_on. Mark a known absence with an
 explicit scoped assumption plus a closed_event note on the unit naming the event whose
-producer set is known to be empty in this model scope. Do not output T.""",
+producer set is known to be empty in this model scope. Do not output T.
+Use the actual C1 interpretation at each beta node. Definitionally equivalent terms
+may be expanded, including pure equations; unjustified replacement is a gap.
+All-path quantification belongs to the whole requirement; an existential witness
+belongs to the capability where it is required. Place eventual fulfillment inside
+the sampled quantifier body, retaining each trigger occurrence and its bound objects.
+For each scope.context proposition specify context=applicability for an identifying
+restriction, definition for a required background interpretation, or unresolved.
+An inconsistent definition makes the interpretation undefined in that context.
+Give a null test for an unresolved meaning. MAY describes a permitted alternative.""",
 }
