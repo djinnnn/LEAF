@@ -1,0 +1,2303 @@
+[
+  {
+    "anchor": "RFC9250:section-4.4-3:A1",
+    "source_unit": "/runs/0/candidate/semantic_units/0",
+    "strength": "SHOULD",
+    "hand_model": {
+      "section": "RFC9250:section-4.4",
+      "anchor": "RFC9250:section-4.4-3:A1",
+      "normative_strength": "SHOULD",
+      "handling": "partial",
+      "observation": "Policy/Path",
+      "unit_pointer": "/runs/7/candidate/semantic_units/0",
+      "norm_pointer": "/requirement/body",
+      "interpretation": "建议双方在同一连接协商使用空闲超时，背景定义取两端通告最小值。",
+      "maude_check_ids": "idle-negotiated",
+      "limit": "已试正通告值的交换与采用；具体 QUIC 参数协商、特殊取值和拒绝情况待绑定。"
+    },
+    "observations": [
+      {
+        "id": "peers",
+        "node": "u0.n1",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "ConnectionPeers",
+            "$connection",
+            "$client",
+            "$server"
+          ]
+        ]
+      },
+      {
+        "id": "timeout_definition",
+        "node": "u0.n5",
+        "at": "state",
+        "term": [
+          "eq",
+          [
+            "min",
+            [
+              "get",
+              "IdleTimeoutAdvertisement",
+              "duration",
+              [
+                "get",
+                "ConnectionPeers",
+                "client",
+                "$connection"
+              ],
+              "$connection"
+            ],
+            [
+              "get",
+              "IdleTimeoutAdvertisement",
+              "duration",
+              [
+                "get",
+                "ConnectionPeers",
+                "server",
+                "$connection"
+              ],
+              "$connection"
+            ]
+          ],
+          [
+            "min",
+            [
+              "get",
+              "IdleTimeoutAdvertisement",
+              "duration",
+              "$client",
+              "$connection"
+            ],
+            [
+              "get",
+              "IdleTimeoutAdvertisement",
+              "duration",
+              "$server",
+              "$connection"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "negotiation",
+        "node": "u0.n16",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "IdleTimeoutNegotiation",
+            "$client",
+            "$server",
+            "$connection"
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u0.n1",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "peers"
+        ]
+      },
+      {
+        "node": "u0.n5",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "timeout_definition"
+        ]
+      },
+      {
+        "node": "u0.n16",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "eventually",
+          [
+            "obs",
+            "negotiation"
+          ]
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "AbandonClientTransaction": [
+        "E is unknown",
+        "G is unknown",
+        "The matched membership identifies the local record that must cease to be in progress when this transaction is abandoned. The cleanup trigger, work selection after failure, and effects on other transaction or query bookkeeping are not supplied. The universal MUST does not itself enable this rule or prescribe atomic bulk cleanup."
+      ],
+      "CloseClientConnectionNoError": [
+        "E is unknown",
+        "G is unknown",
+        "The cited text supplies the close mechanism and error-code label, but not the local close trigger, close-message production, or lifecycle effects. A positive outstanding count is a condition of the recommendation, not a guard for sending this close."
+      ],
+      "CloseConnectionForOtherReason": [
+        "E is unknown",
+        "G is unknown",
+        "Require the acting endpoint to be the matched client or server when completing the guard. The supplied reason is abstract; the close request/readiness mechanism, indication payload and transmission, and local lifecycle effects are not supplied. This observation does not assert peer receipt or connection failure."
+      ],
+      "DiscardClientConnection": [
+        "A mechanism is needed to carry the decision to actual discard, determine whether a close indication is sent on that path, and update the connection and affected client records. The evidence does not decide whether discard and explicit close share a commit.",
+        "E is unknown",
+        "G is unknown"
+      ],
+      "EstablishDoQConnection": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "The successful handshake trigger and the effects that initialize ConnectionPeers and usable transport state are not supplied. The fallback recommendation is not an establishment guard."
+      ],
+      "NegotiateIdleTimeout": [
+        "E is unknown",
+        "G is unknown",
+        "The transport-parameter exchange, its completion condition, and its state updates are not supplied. The derived minimum is a read of existing advertisements, not a negotiation step or evidence that negotiation occurred."
+      ],
+      "ReportConnectionFailure": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "The transport outcomes that generate a failure report, the state that admits a report, and the update marking the connection failed are not supplied."
+      ],
+      "SendDoQQuery": [
+        "E is unknown",
+        "G is unknown",
+        "The two normative branches use the same send operation with different connection bindings. The pending submission, selected usable connection, stream and payload transfer, and outstanding-query bookkeeping are not supplied. A peer association alone is not send readiness, and no receipt or delivery is implied by the send observation."
+      ],
+      "u0": [
+        "NegotiateIdleTimeout declares the observation but does not define the exchange boundary, completion, or advertisement updates. Supply a connection scenario whose observation window includes the negotiation opportunity and does not admit only already-negotiated executions. The derived minimum covers only two present, positive advertisements; omitted or zero advertisements and transport adjustments are not modeled.",
+        "The indexed text does not specify how the QUIC parameter exchange produces the negotiation observation. The modeled minimum also does not cover omitted or zero advertisements or transport timer adjustments."
+      ],
+      "u0.n5": [
+        "u0.n5: background applicability or defining fact is unresolved"
+      ]
+    }
+  },
+  {
+    "anchor": "RFC9250:section-4.4-4:A1",
+    "source_unit": "/runs/0/candidate/semantic_units/1",
+    "strength": "SHOULD",
+    "hand_model": {
+      "section": "RFC9250:section-4.4",
+      "anchor": "RFC9250:section-4.4-4:A1",
+      "normative_strength": "SHOULD",
+      "handling": "partial",
+      "observation": "State/Path",
+      "unit_pointer": "/runs/7/candidate/semantic_units/1",
+      "norm_pointer": "/requirement/body/args/items/0",
+      "interpretation": "客户可观测该连接距上一次从服务器收包的时间。",
+      "maude_check_ids": "idle-sample",
+      "limit": "从给定收包刻展示取值；持续监测及每次实际收包对时钟的更新未展开。"
+    },
+    "observations": [
+      {
+        "id": "peers",
+        "node": "u1.n1",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "ConnectionPeers",
+            "$connection",
+            "$client",
+            "$server"
+          ]
+        ]
+      },
+      {
+        "id": "idle_age_definition",
+        "node": "u1.n5",
+        "at": "state",
+        "term": [
+          "eq",
+          [
+            "sub",
+            [
+              "get",
+              "ObservationClock",
+              "time"
+            ],
+            [
+              "get",
+              "LastPacketReceipt",
+              "time",
+              [
+                "get",
+                "ConnectionPeers",
+                "client",
+                "$connection"
+              ],
+              [
+                "get",
+                "ConnectionPeers",
+                "server",
+                "$connection"
+              ],
+              "$connection"
+            ]
+          ],
+          [
+            "sub",
+            [
+              "get",
+              "ObservationClock",
+              "time"
+            ],
+            [
+              "get",
+              "LastPacketReceipt",
+              "time",
+              "$client",
+              "$server",
+              "$connection"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "timeout_definition",
+        "node": "u1.n13",
+        "at": "state",
+        "term": [
+          "eq",
+          [
+            "min",
+            [
+              "get",
+              "IdleTimeoutAdvertisement",
+              "duration",
+              [
+                "get",
+                "ConnectionPeers",
+                "client",
+                "$connection"
+              ],
+              "$connection"
+            ],
+            [
+              "get",
+              "IdleTimeoutAdvertisement",
+              "duration",
+              [
+                "get",
+                "ConnectionPeers",
+                "server",
+                "$connection"
+              ],
+              "$connection"
+            ]
+          ],
+          [
+            "min",
+            [
+              "get",
+              "IdleTimeoutAdvertisement",
+              "duration",
+              "$client",
+              "$connection"
+            ],
+            [
+              "get",
+              "IdleTimeoutAdvertisement",
+              "duration",
+              "$server",
+              "$connection"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "idle_age_sample",
+        "node": "u1.n27",
+        "at": "pre",
+        "term": [
+          "sub",
+          [
+            "get",
+            "ObservationClock",
+            "time"
+          ],
+          [
+            "get",
+            "LastPacketReceipt",
+            "time",
+            [
+              "get",
+              "ConnectionPeers",
+              "client",
+              "$connection"
+            ],
+            [
+              "get",
+              "ConnectionPeers",
+              "server",
+              "$connection"
+            ],
+            "$connection"
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u1.n1",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "peers"
+        ]
+      },
+      {
+        "node": "u1.n5",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "idle_age_definition"
+        ]
+      },
+      {
+        "node": "u1.n13",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "timeout_definition"
+        ]
+      },
+      {
+        "node": "u1.n25",
+        "kinds": [
+          "Path"
+        ],
+        "test": null
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "AbandonClientTransaction": [
+        "E is unknown",
+        "G is unknown",
+        "The matched membership identifies the local record that must cease to be in progress when this transaction is abandoned. The cleanup trigger, work selection after failure, and effects on other transaction or query bookkeeping are not supplied. The universal MUST does not itself enable this rule or prescribe atomic bulk cleanup."
+      ],
+      "CloseClientConnectionNoError": [
+        "E is unknown",
+        "G is unknown",
+        "The cited text supplies the close mechanism and error-code label, but not the local close trigger, close-message production, or lifecycle effects. A positive outstanding count is a condition of the recommendation, not a guard for sending this close."
+      ],
+      "CloseConnectionForOtherReason": [
+        "E is unknown",
+        "G is unknown",
+        "Require the acting endpoint to be the matched client or server when completing the guard. The supplied reason is abstract; the close request/readiness mechanism, indication payload and transmission, and local lifecycle effects are not supplied. This observation does not assert peer receipt or connection failure."
+      ],
+      "DiscardClientConnection": [
+        "A mechanism is needed to carry the decision to actual discard, determine whether a close indication is sent on that path, and update the connection and affected client records. The evidence does not decide whether discard and explicit close share a commit.",
+        "E is unknown",
+        "G is unknown"
+      ],
+      "EstablishDoQConnection": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "The successful handshake trigger and the effects that initialize ConnectionPeers and usable transport state are not supplied. The fallback recommendation is not an establishment guard."
+      ],
+      "NegotiateIdleTimeout": [
+        "E is unknown",
+        "G is unknown",
+        "The transport-parameter exchange, its completion condition, and its state updates are not supplied. The derived minimum is a read of existing advertisements, not a negotiation step or evidence that negotiation occurred."
+      ],
+      "ReportConnectionFailure": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "The transport outcomes that generate a failure report, the state that admits a report, and the update marking the connection failed are not supplied."
+      ],
+      "SendDoQQuery": [
+        "E is unknown",
+        "G is unknown",
+        "The two normative branches use the same send operation with different connection bindings. The pending submission, selected usable connection, stream and payload transfer, and outstanding-query bookkeeping are not supplied. A peer association alone is not send readiness, and no receipt or delivery is implied by the send observation."
+      ],
+      "u1": [
+        "No rules supply clock advancement, packet receipt updates, or a client workflow that correlates preparation and the sampled check result with a later connection selection and send. The observation rules alone do not establish that workflow or adequate monitoring.",
+        "The indexed text does not give a monitoring cadence or an idle-age initialization before the first server packet receipt. The behavior model must identify receipt updates, monitoring and check observations, and how the check result is carried to the subsequent branch.",
+        "The supplied rules do not correlate preparation, the selected candidate connection, the check occurrence, and the branch actions. If decisions can repeat for the same submission, event argument equality alone cannot identify which occurrence was fulfilled. Establishment effects, send readiness, and pending-query bookkeeping also remain incomplete.",
+        "u1.n25 has no adequacy test yet. SampleClientIdleTime supplies a candidate ObserveIdleTime event whose payload must match idle_age_sample at its boundary, but neither one sample nor the mere availability of sampling establishes monitoring. The observation rules also do not initialize idle age before the first receipt or maintain the clock and latest receipt."
+      ],
+      "u1.n13": [
+        "u1.n13: background applicability or defining fact is unresolved"
+      ],
+      "u1.n25": [
+        "u1.n25: missing satisfaction criterion"
+      ],
+      "u1.n5": [
+        "u1.n5: background applicability or defining fact is unresolved"
+      ]
+    }
+  },
+  {
+    "anchor": "RFC9250:section-4.4-4:A2",
+    "source_unit": "/runs/0/candidate/semantic_units/1",
+    "strength": "SHOULD",
+    "hand_model": {
+      "section": "RFC9250:section-4.4",
+      "anchor": "RFC9250:section-4.4-4:A2",
+      "normative_strength": "SHOULD",
+      "handling": "partial",
+      "observation": "Transition",
+      "unit_pointer": "/runs/7/candidate/semantic_units/1",
+      "norm_pointer": "/requirement/body/args/items/1/body/args/body/args/items/0",
+      "interpretation": "在准备发送新查询的边界观察客户是否比较空闲时间与有效超时。",
+      "maude_check_ids": "idle-sample idle-check-hot",
+      "limit": "sufficiently lower 的数值解释依实现；本次仅演示参数化裕度。"
+    },
+    "observations": [
+      {
+        "id": "peers",
+        "node": "u1.n1",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "ConnectionPeers",
+            "$connection",
+            "$client",
+            "$server"
+          ]
+        ]
+      },
+      {
+        "id": "idle_age_definition",
+        "node": "u1.n5",
+        "at": "state",
+        "term": [
+          "eq",
+          [
+            "sub",
+            [
+              "get",
+              "ObservationClock",
+              "time"
+            ],
+            [
+              "get",
+              "LastPacketReceipt",
+              "time",
+              [
+                "get",
+                "ConnectionPeers",
+                "client",
+                "$connection"
+              ],
+              [
+                "get",
+                "ConnectionPeers",
+                "server",
+                "$connection"
+              ],
+              "$connection"
+            ]
+          ],
+          [
+            "sub",
+            [
+              "get",
+              "ObservationClock",
+              "time"
+            ],
+            [
+              "get",
+              "LastPacketReceipt",
+              "time",
+              "$client",
+              "$server",
+              "$connection"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "timeout_definition",
+        "node": "u1.n13",
+        "at": "state",
+        "term": [
+          "eq",
+          [
+            "min",
+            [
+              "get",
+              "IdleTimeoutAdvertisement",
+              "duration",
+              [
+                "get",
+                "ConnectionPeers",
+                "client",
+                "$connection"
+              ],
+              "$connection"
+            ],
+            [
+              "get",
+              "IdleTimeoutAdvertisement",
+              "duration",
+              [
+                "get",
+                "ConnectionPeers",
+                "server",
+                "$connection"
+              ],
+              "$connection"
+            ]
+          ],
+          [
+            "min",
+            [
+              "get",
+              "IdleTimeoutAdvertisement",
+              "duration",
+              "$client",
+              "$connection"
+            ],
+            [
+              "get",
+              "IdleTimeoutAdvertisement",
+              "duration",
+              "$server",
+              "$connection"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "prepare",
+        "node": "u1.n31",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "PrepareQuery",
+            "$client",
+            "$query",
+            "$server"
+          ]
+        ]
+      },
+      {
+        "id": "check_true",
+        "node": "u1.n37",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "CheckIdleTime",
+            "$client",
+            "$connection",
+            "$query",
+            true
+          ]
+        ]
+      },
+      {
+        "id": "check_false",
+        "node": "u1.n37",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "CheckIdleTime",
+            "$client",
+            "$connection",
+            "$query",
+            false
+          ]
+        ]
+      },
+      {
+        "id": "checked_proposition",
+        "node": "u1.n39",
+        "at": "pre",
+        "term": [
+          "SufficientlyLower",
+          [
+            "sub",
+            [
+              "get",
+              "ObservationClock",
+              "time"
+            ],
+            [
+              "get",
+              "LastPacketReceipt",
+              "time",
+              [
+                "get",
+                "ConnectionPeers",
+                "client",
+                "$connection"
+              ],
+              [
+                "get",
+                "ConnectionPeers",
+                "server",
+                "$connection"
+              ],
+              "$connection"
+            ]
+          ],
+          [
+            "min",
+            [
+              "get",
+              "IdleTimeoutAdvertisement",
+              "duration",
+              [
+                "get",
+                "ConnectionPeers",
+                "client",
+                "$connection"
+              ],
+              "$connection"
+            ],
+            [
+              "get",
+              "IdleTimeoutAdvertisement",
+              "duration",
+              [
+                "get",
+                "ConnectionPeers",
+                "server",
+                "$connection"
+              ],
+              "$connection"
+            ]
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u1.n1",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "peers"
+        ]
+      },
+      {
+        "node": "u1.n5",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "idle_age_definition"
+        ]
+      },
+      {
+        "node": "u1.n13",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "timeout_definition"
+        ]
+      },
+      {
+        "node": "u1.n30",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "always",
+          [
+            "body"
+          ]
+        ]
+      },
+      {
+        "node": "u1.n31",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "prepare"
+        ]
+      },
+      {
+        "node": "u1.n35",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "eventually",
+          [
+            "body"
+          ]
+        ]
+      },
+      {
+        "node": "u1.n37",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "or",
+          [
+            "and",
+            [
+              "child",
+              "u1.n39"
+            ],
+            [
+              "obs",
+              "check_true"
+            ]
+          ],
+          [
+            "and",
+            [
+              "not",
+              [
+                "child",
+                "u1.n39"
+              ]
+            ],
+            [
+              "obs",
+              "check_false"
+            ]
+          ]
+        ]
+      },
+      {
+        "node": "u1.n39",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "checked_proposition"
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "AbandonClientTransaction": [
+        "E is unknown",
+        "G is unknown",
+        "The matched membership identifies the local record that must cease to be in progress when this transaction is abandoned. The cleanup trigger, work selection after failure, and effects on other transaction or query bookkeeping are not supplied. The universal MUST does not itself enable this rule or prescribe atomic bulk cleanup."
+      ],
+      "CloseClientConnectionNoError": [
+        "E is unknown",
+        "G is unknown",
+        "The cited text supplies the close mechanism and error-code label, but not the local close trigger, close-message production, or lifecycle effects. A positive outstanding count is a condition of the recommendation, not a guard for sending this close."
+      ],
+      "CloseConnectionForOtherReason": [
+        "E is unknown",
+        "G is unknown",
+        "Require the acting endpoint to be the matched client or server when completing the guard. The supplied reason is abstract; the close request/readiness mechanism, indication payload and transmission, and local lifecycle effects are not supplied. This observation does not assert peer receipt or connection failure."
+      ],
+      "DiscardClientConnection": [
+        "A mechanism is needed to carry the decision to actual discard, determine whether a close indication is sent on that path, and update the connection and affected client records. The evidence does not decide whether discard and explicit close share a commit.",
+        "E is unknown",
+        "G is unknown"
+      ],
+      "EstablishDoQConnection": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "The successful handshake trigger and the effects that initialize ConnectionPeers and usable transport state are not supplied. The fallback recommendation is not an establishment guard."
+      ],
+      "NegotiateIdleTimeout": [
+        "E is unknown",
+        "G is unknown",
+        "The transport-parameter exchange, its completion condition, and its state updates are not supplied. The derived minimum is a read of existing advertisements, not a negotiation step or evidence that negotiation occurred."
+      ],
+      "ReportConnectionFailure": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "The transport outcomes that generate a failure report, the state that admits a report, and the update marking the connection failed are not supplied."
+      ],
+      "SendDoQQuery": [
+        "E is unknown",
+        "G is unknown",
+        "The two normative branches use the same send operation with different connection bindings. The pending submission, selected usable connection, stream and payload transfer, and outstanding-query bookkeeping are not supplied. A peer association alone is not send readiness, and no receipt or delivery is implied by the send observation."
+      ],
+      "u1": [
+        "No rules supply clock advancement, packet receipt updates, or a client workflow that correlates preparation and the sampled check result with a later connection selection and send. The observation rules alone do not establish that workflow or adequate monitoring.",
+        "The indexed text does not give a monitoring cadence or an idle-age initialization before the first server packet receipt. The behavior model must identify receipt updates, monitoring and check observations, and how the check result is carried to the subsequent branch.",
+        "The supplied rules do not correlate preparation, the selected candidate connection, the check occurrence, and the branch actions. If decisions can repeat for the same submission, event argument equality alone cannot identify which occurrence was fulfilled. Establishment effects, send readiness, and pending-query bookkeeping also remain incomplete.",
+        "u1.n25 has no adequacy test yet. SampleClientIdleTime supplies a candidate ObserveIdleTime event whose payload must match idle_age_sample at its boundary, but neither one sample nor the mere availability of sampling establishes monitoring. The observation rules also do not initialize idle age before the first receipt or maintain the clock and latest receipt."
+      ],
+      "u1.n13": [
+        "u1.n13: background applicability or defining fact is unresolved"
+      ],
+      "u1.n37": [
+        "u1.n37: observation check_false has no equivalent C1 binding",
+        "u1.n37: observation check_true has no equivalent C1 binding"
+      ],
+      "u1.n5": [
+        "u1.n5: background applicability or defining fact is unresolved"
+      ]
+    }
+  },
+  {
+    "anchor": "RFC9250:section-4.4-4:A3",
+    "source_unit": "/runs/0/candidate/semantic_units/1",
+    "strength": "SHOULD",
+    "hand_model": {
+      "section": "RFC9250:section-4.4",
+      "anchor": "RFC9250:section-4.4-4:A3",
+      "normative_strength": "SHOULD",
+      "handling": "partial",
+      "observation": "Path",
+      "unit_pointer": "/runs/7/candidate/semantic_units/1",
+      "norm_pointer": "/requirement/body/args/items/1/body/args/body/args/items/1/args/body",
+      "interpretation": "当准备发送且比较足够低时，建议在原来的同一连接发送该查询。",
+      "maude_check_ids": "idle-reuse",
+      "limit": "使用显式场景裕度与发送观察投影；未把非规范阈值固定到 RFC。"
+    },
+    "observations": [
+      {
+        "id": "peers",
+        "node": "u1.n1",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "ConnectionPeers",
+            "$connection",
+            "$client",
+            "$server"
+          ]
+        ]
+      },
+      {
+        "id": "idle_age_definition",
+        "node": "u1.n5",
+        "at": "state",
+        "term": [
+          "eq",
+          [
+            "sub",
+            [
+              "get",
+              "ObservationClock",
+              "time"
+            ],
+            [
+              "get",
+              "LastPacketReceipt",
+              "time",
+              [
+                "get",
+                "ConnectionPeers",
+                "client",
+                "$connection"
+              ],
+              [
+                "get",
+                "ConnectionPeers",
+                "server",
+                "$connection"
+              ],
+              "$connection"
+            ]
+          ],
+          [
+            "sub",
+            [
+              "get",
+              "ObservationClock",
+              "time"
+            ],
+            [
+              "get",
+              "LastPacketReceipt",
+              "time",
+              "$client",
+              "$server",
+              "$connection"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "timeout_definition",
+        "node": "u1.n13",
+        "at": "state",
+        "term": [
+          "eq",
+          [
+            "min",
+            [
+              "get",
+              "IdleTimeoutAdvertisement",
+              "duration",
+              [
+                "get",
+                "ConnectionPeers",
+                "client",
+                "$connection"
+              ],
+              "$connection"
+            ],
+            [
+              "get",
+              "IdleTimeoutAdvertisement",
+              "duration",
+              [
+                "get",
+                "ConnectionPeers",
+                "server",
+                "$connection"
+              ],
+              "$connection"
+            ]
+          ],
+          [
+            "min",
+            [
+              "get",
+              "IdleTimeoutAdvertisement",
+              "duration",
+              "$client",
+              "$connection"
+            ],
+            [
+              "get",
+              "IdleTimeoutAdvertisement",
+              "duration",
+              "$server",
+              "$connection"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "prepare",
+        "node": "u1.n31",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "PrepareQuery",
+            "$client",
+            "$query",
+            "$server"
+          ]
+        ]
+      },
+      {
+        "id": "reuse_condition",
+        "node": "u1.n45",
+        "at": "pre",
+        "term": [
+          "SufficientlyLower",
+          [
+            "sub",
+            [
+              "get",
+              "ObservationClock",
+              "time"
+            ],
+            [
+              "get",
+              "LastPacketReceipt",
+              "time",
+              [
+                "get",
+                "ConnectionPeers",
+                "client",
+                "$connection"
+              ],
+              [
+                "get",
+                "ConnectionPeers",
+                "server",
+                "$connection"
+              ],
+              "$connection"
+            ]
+          ],
+          [
+            "min",
+            [
+              "get",
+              "IdleTimeoutAdvertisement",
+              "duration",
+              [
+                "get",
+                "ConnectionPeers",
+                "client",
+                "$connection"
+              ],
+              "$connection"
+            ],
+            [
+              "get",
+              "IdleTimeoutAdvertisement",
+              "duration",
+              [
+                "get",
+                "ConnectionPeers",
+                "server",
+                "$connection"
+              ],
+              "$connection"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "send_existing",
+        "node": "u1.n51",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "SendQuery",
+            "$client",
+            "$query",
+            "$server",
+            "$connection"
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u1.n1",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "peers"
+        ]
+      },
+      {
+        "node": "u1.n5",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "idle_age_definition"
+        ]
+      },
+      {
+        "node": "u1.n13",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "timeout_definition"
+        ]
+      },
+      {
+        "node": "u1.n30",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "always",
+          [
+            "body"
+          ]
+        ]
+      },
+      {
+        "node": "u1.n31",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "prepare"
+        ]
+      },
+      {
+        "node": "u1.n35",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "eventually",
+          [
+            "body"
+          ]
+        ]
+      },
+      {
+        "node": "u1.n45",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "reuse_condition"
+        ]
+      },
+      {
+        "node": "u1.n51",
+        "kinds": [
+          "Path",
+          "Transition"
+        ],
+        "test": [
+          "eventually",
+          [
+            "obs",
+            "send_existing"
+          ]
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "AbandonClientTransaction": [
+        "E is unknown",
+        "G is unknown",
+        "The matched membership identifies the local record that must cease to be in progress when this transaction is abandoned. The cleanup trigger, work selection after failure, and effects on other transaction or query bookkeeping are not supplied. The universal MUST does not itself enable this rule or prescribe atomic bulk cleanup."
+      ],
+      "CloseClientConnectionNoError": [
+        "E is unknown",
+        "G is unknown",
+        "The cited text supplies the close mechanism and error-code label, but not the local close trigger, close-message production, or lifecycle effects. A positive outstanding count is a condition of the recommendation, not a guard for sending this close."
+      ],
+      "CloseConnectionForOtherReason": [
+        "E is unknown",
+        "G is unknown",
+        "Require the acting endpoint to be the matched client or server when completing the guard. The supplied reason is abstract; the close request/readiness mechanism, indication payload and transmission, and local lifecycle effects are not supplied. This observation does not assert peer receipt or connection failure."
+      ],
+      "DiscardClientConnection": [
+        "A mechanism is needed to carry the decision to actual discard, determine whether a close indication is sent on that path, and update the connection and affected client records. The evidence does not decide whether discard and explicit close share a commit.",
+        "E is unknown",
+        "G is unknown"
+      ],
+      "EstablishDoQConnection": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "The successful handshake trigger and the effects that initialize ConnectionPeers and usable transport state are not supplied. The fallback recommendation is not an establishment guard."
+      ],
+      "NegotiateIdleTimeout": [
+        "E is unknown",
+        "G is unknown",
+        "The transport-parameter exchange, its completion condition, and its state updates are not supplied. The derived minimum is a read of existing advertisements, not a negotiation step or evidence that negotiation occurred."
+      ],
+      "ReportConnectionFailure": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "The transport outcomes that generate a failure report, the state that admits a report, and the update marking the connection failed are not supplied."
+      ],
+      "SendDoQQuery": [
+        "E is unknown",
+        "G is unknown",
+        "The two normative branches use the same send operation with different connection bindings. The pending submission, selected usable connection, stream and payload transfer, and outstanding-query bookkeeping are not supplied. A peer association alone is not send readiness, and no receipt or delivery is implied by the send observation."
+      ],
+      "u1": [
+        "No rules supply clock advancement, packet receipt updates, or a client workflow that correlates preparation and the sampled check result with a later connection selection and send. The observation rules alone do not establish that workflow or adequate monitoring.",
+        "The indexed text does not give a monitoring cadence or an idle-age initialization before the first server packet receipt. The behavior model must identify receipt updates, monitoring and check observations, and how the check result is carried to the subsequent branch.",
+        "The supplied rules do not correlate preparation, the selected candidate connection, the check occurrence, and the branch actions. If decisions can repeat for the same submission, event argument equality alone cannot identify which occurrence was fulfilled. Establishment effects, send readiness, and pending-query bookkeeping also remain incomplete.",
+        "u1.n25 has no adequacy test yet. SampleClientIdleTime supplies a candidate ObserveIdleTime event whose payload must match idle_age_sample at its boundary, but neither one sample nor the mere availability of sampling establishes monitoring. The observation rules also do not initialize idle age before the first receipt or maintain the clock and latest receipt."
+      ],
+      "u1.n13": [
+        "u1.n13: background applicability or defining fact is unresolved"
+      ],
+      "u1.n5": [
+        "u1.n5: background applicability or defining fact is unresolved"
+      ]
+    }
+  },
+  {
+    "anchor": "RFC9250:section-4.4-4:A4",
+    "source_unit": "/runs/0/candidate/semantic_units/1",
+    "strength": "SHOULD",
+    "hand_model": {
+      "section": "RFC9250:section-4.4",
+      "anchor": "RFC9250:section-4.4-4:A4",
+      "normative_strength": "SHOULD",
+      "handling": "partial",
+      "observation": "Path",
+      "unit_pointer": "/runs/7/candidate/semantic_units/1",
+      "norm_pointer": "/requirement/body/args/items/1/body/args/body/args/items/2/args/body",
+      "interpretation": "准备发送而比较不够低时，建议依次建立新连接，随后在那个新连接发送该查询。",
+      "maude_check_ids": "idle-check-hot idle-fresh",
+      "limit": "抽象发送边界与定量裕度仍需绑定；已实测先建立、后发送。"
+    },
+    "observations": [
+      {
+        "id": "peers",
+        "node": "u1.n1",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "ConnectionPeers",
+            "$connection",
+            "$client",
+            "$server"
+          ]
+        ]
+      },
+      {
+        "id": "idle_age_definition",
+        "node": "u1.n5",
+        "at": "state",
+        "term": [
+          "eq",
+          [
+            "sub",
+            [
+              "get",
+              "ObservationClock",
+              "time"
+            ],
+            [
+              "get",
+              "LastPacketReceipt",
+              "time",
+              [
+                "get",
+                "ConnectionPeers",
+                "client",
+                "$connection"
+              ],
+              [
+                "get",
+                "ConnectionPeers",
+                "server",
+                "$connection"
+              ],
+              "$connection"
+            ]
+          ],
+          [
+            "sub",
+            [
+              "get",
+              "ObservationClock",
+              "time"
+            ],
+            [
+              "get",
+              "LastPacketReceipt",
+              "time",
+              "$client",
+              "$server",
+              "$connection"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "timeout_definition",
+        "node": "u1.n13",
+        "at": "state",
+        "term": [
+          "eq",
+          [
+            "min",
+            [
+              "get",
+              "IdleTimeoutAdvertisement",
+              "duration",
+              [
+                "get",
+                "ConnectionPeers",
+                "client",
+                "$connection"
+              ],
+              "$connection"
+            ],
+            [
+              "get",
+              "IdleTimeoutAdvertisement",
+              "duration",
+              [
+                "get",
+                "ConnectionPeers",
+                "server",
+                "$connection"
+              ],
+              "$connection"
+            ]
+          ],
+          [
+            "min",
+            [
+              "get",
+              "IdleTimeoutAdvertisement",
+              "duration",
+              "$client",
+              "$connection"
+            ],
+            [
+              "get",
+              "IdleTimeoutAdvertisement",
+              "duration",
+              "$server",
+              "$connection"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "prepare",
+        "node": "u1.n31",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "PrepareQuery",
+            "$client",
+            "$query",
+            "$server"
+          ]
+        ]
+      },
+      {
+        "id": "fallback_operand",
+        "node": "u1.n58",
+        "at": "pre",
+        "term": [
+          "SufficientlyLower",
+          [
+            "sub",
+            [
+              "get",
+              "ObservationClock",
+              "time"
+            ],
+            [
+              "get",
+              "LastPacketReceipt",
+              "time",
+              [
+                "get",
+                "ConnectionPeers",
+                "client",
+                "$connection"
+              ],
+              [
+                "get",
+                "ConnectionPeers",
+                "server",
+                "$connection"
+              ],
+              "$connection"
+            ]
+          ],
+          [
+            "min",
+            [
+              "get",
+              "IdleTimeoutAdvertisement",
+              "duration",
+              [
+                "get",
+                "ConnectionPeers",
+                "client",
+                "$connection"
+              ],
+              "$connection"
+            ],
+            [
+              "get",
+              "IdleTimeoutAdvertisement",
+              "duration",
+              [
+                "get",
+                "ConnectionPeers",
+                "server",
+                "$connection"
+              ],
+              "$connection"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "establish_new",
+        "node": "u1.n66",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "EstablishConnection",
+            "$client",
+            "$server",
+            "$new_connection"
+          ]
+        ]
+      },
+      {
+        "id": "send_new",
+        "node": "u1.n70",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "SendQuery",
+            "$client",
+            "$query",
+            "$server",
+            "$new_connection"
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u1.n1",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "peers"
+        ]
+      },
+      {
+        "node": "u1.n5",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "idle_age_definition"
+        ]
+      },
+      {
+        "node": "u1.n13",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "timeout_definition"
+        ]
+      },
+      {
+        "node": "u1.n30",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "always",
+          [
+            "body"
+          ]
+        ]
+      },
+      {
+        "node": "u1.n31",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "prepare"
+        ]
+      },
+      {
+        "node": "u1.n35",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "eventually",
+          [
+            "body"
+          ]
+        ]
+      },
+      {
+        "node": "u1.n58",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "fallback_operand"
+        ]
+      },
+      {
+        "node": "u1.n65",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "eventually",
+          [
+            "body"
+          ]
+        ]
+      },
+      {
+        "node": "u1.n66",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "establish_new"
+        ]
+      },
+      {
+        "node": "u1.n70",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "send_new"
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "AbandonClientTransaction": [
+        "E is unknown",
+        "G is unknown",
+        "The matched membership identifies the local record that must cease to be in progress when this transaction is abandoned. The cleanup trigger, work selection after failure, and effects on other transaction or query bookkeeping are not supplied. The universal MUST does not itself enable this rule or prescribe atomic bulk cleanup."
+      ],
+      "CloseClientConnectionNoError": [
+        "E is unknown",
+        "G is unknown",
+        "The cited text supplies the close mechanism and error-code label, but not the local close trigger, close-message production, or lifecycle effects. A positive outstanding count is a condition of the recommendation, not a guard for sending this close."
+      ],
+      "CloseConnectionForOtherReason": [
+        "E is unknown",
+        "G is unknown",
+        "Require the acting endpoint to be the matched client or server when completing the guard. The supplied reason is abstract; the close request/readiness mechanism, indication payload and transmission, and local lifecycle effects are not supplied. This observation does not assert peer receipt or connection failure."
+      ],
+      "DiscardClientConnection": [
+        "A mechanism is needed to carry the decision to actual discard, determine whether a close indication is sent on that path, and update the connection and affected client records. The evidence does not decide whether discard and explicit close share a commit.",
+        "E is unknown",
+        "G is unknown"
+      ],
+      "EstablishDoQConnection": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "The successful handshake trigger and the effects that initialize ConnectionPeers and usable transport state are not supplied. The fallback recommendation is not an establishment guard."
+      ],
+      "NegotiateIdleTimeout": [
+        "E is unknown",
+        "G is unknown",
+        "The transport-parameter exchange, its completion condition, and its state updates are not supplied. The derived minimum is a read of existing advertisements, not a negotiation step or evidence that negotiation occurred."
+      ],
+      "ReportConnectionFailure": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "The transport outcomes that generate a failure report, the state that admits a report, and the update marking the connection failed are not supplied."
+      ],
+      "SendDoQQuery": [
+        "E is unknown",
+        "G is unknown",
+        "The two normative branches use the same send operation with different connection bindings. The pending submission, selected usable connection, stream and payload transfer, and outstanding-query bookkeeping are not supplied. A peer association alone is not send readiness, and no receipt or delivery is implied by the send observation."
+      ],
+      "u1": [
+        "No rules supply clock advancement, packet receipt updates, or a client workflow that correlates preparation and the sampled check result with a later connection selection and send. The observation rules alone do not establish that workflow or adequate monitoring.",
+        "The indexed text does not give a monitoring cadence or an idle-age initialization before the first server packet receipt. The behavior model must identify receipt updates, monitoring and check observations, and how the check result is carried to the subsequent branch.",
+        "The supplied rules do not correlate preparation, the selected candidate connection, the check occurrence, and the branch actions. If decisions can repeat for the same submission, event argument equality alone cannot identify which occurrence was fulfilled. Establishment effects, send readiness, and pending-query bookkeeping also remain incomplete.",
+        "u1.n25 has no adequacy test yet. SampleClientIdleTime supplies a candidate ObserveIdleTime event whose payload must match idle_age_sample at its boundary, but neither one sample nor the mere availability of sampling establishes monitoring. The observation rules also do not initialize idle age before the first receipt or maintain the clock and latest receipt."
+      ],
+      "u1.n13": [
+        "u1.n13: background applicability or defining fact is unresolved"
+      ],
+      "u1.n5": [
+        "u1.n5: background applicability or defining fact is unresolved"
+      ]
+    }
+  },
+  {
+    "anchor": "RFC9250:section-4.4-5:A1",
+    "source_unit": "/runs/0/candidate/semantic_units/2",
+    "strength": "MAY",
+    "hand_model": {
+      "section": "RFC9250:section-4.4",
+      "anchor": "RFC9250:section-4.4-5:A1",
+      "normative_strength": "MAY",
+      "handling": "permission",
+      "observation": "Transition",
+      "unit_pointer": "/runs/7/candidate/semantic_units/2",
+      "norm_pointer": "/requirement/body/args/body/args/items/0",
+      "interpretation": "未达空闲超时时，客户端可提前弃用连接。",
+      "maude_check_ids": "discard-option",
+      "limit": ""
+    },
+    "observations": [
+      {
+        "id": "peers",
+        "node": "u2.n1",
+        "at": "pre",
+        "term": [
+          "has",
+          [
+            "ConnectionPeers",
+            "$connection",
+            "$client",
+            "$server"
+          ]
+        ]
+      },
+      {
+        "id": "expired",
+        "node": "u2.n7",
+        "at": "pre",
+        "term": [
+          "TransportIdleExpired",
+          "$connection"
+        ]
+      },
+      {
+        "id": "discard",
+        "node": "u2.n11",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "DiscardConnection",
+            "$client",
+            "$connection"
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u2.n1",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "peers"
+        ]
+      },
+      {
+        "node": "u2.n5",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "always",
+          [
+            "body"
+          ]
+        ]
+      },
+      {
+        "node": "u2.n7",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "expired"
+        ]
+      },
+      {
+        "node": "u2.n11",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "discard"
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "AbandonClientTransaction": [
+        "E is unknown",
+        "G is unknown",
+        "The matched membership identifies the local record that must cease to be in progress when this transaction is abandoned. The cleanup trigger, work selection after failure, and effects on other transaction or query bookkeeping are not supplied. The universal MUST does not itself enable this rule or prescribe atomic bulk cleanup."
+      ],
+      "CloseClientConnectionNoError": [
+        "E is unknown",
+        "G is unknown",
+        "The cited text supplies the close mechanism and error-code label, but not the local close trigger, close-message production, or lifecycle effects. A positive outstanding count is a condition of the recommendation, not a guard for sending this close."
+      ],
+      "CloseConnectionForOtherReason": [
+        "E is unknown",
+        "G is unknown",
+        "Require the acting endpoint to be the matched client or server when completing the guard. The supplied reason is abstract; the close request/readiness mechanism, indication payload and transmission, and local lifecycle effects are not supplied. This observation does not assert peer receipt or connection failure."
+      ],
+      "DiscardClientConnection": [
+        "A mechanism is needed to carry the decision to actual discard, determine whether a close indication is sent on that path, and update the connection and affected client records. The evidence does not decide whether discard and explicit close share a commit.",
+        "E is unknown",
+        "G is unknown"
+      ],
+      "EstablishDoQConnection": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "The successful handshake trigger and the effects that initialize ConnectionPeers and usable transport state are not supplied. The fallback recommendation is not an establishment guard."
+      ],
+      "NegotiateIdleTimeout": [
+        "E is unknown",
+        "G is unknown",
+        "The transport-parameter exchange, its completion condition, and its state updates are not supplied. The derived minimum is a read of existing advertisements, not a negotiation step or evidence that negotiation occurred."
+      ],
+      "ReportConnectionFailure": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "The transport outcomes that generate a failure report, the state that admits a report, and the update marking the connection failed are not supplied."
+      ],
+      "SendDoQQuery": [
+        "E is unknown",
+        "G is unknown",
+        "The two normative branches use the same send operation with different connection bindings. The pending submission, selected usable connection, stream and payload transfer, and outstanding-query bookkeeping are not supplied. A peer association alone is not send readiness, and no receipt or delivery is implied by the send observation."
+      ],
+      "u2": [
+        "No behavior maintains OutstandingQueryCount as queries become or cease to be outstanding. Decision observations used for verification require an externally supplied count and transport expiration state at the decision boundary until those mechanisms are modeled.",
+        "No rule maintains OutstandingQueryCount or binds a discard decision to its actual discard and explicit-close effects. The supplied rules do not determine whether the close and discard share a commit or the latest point at which a close still counts as part of that discard. A close for an unrelated decision must not discharge the recommendation.",
+        "The behavior model must maintain the client query count as queries become or cease to be outstanding and relate the discard decision and explicit close to the effects of discarding the connection."
+      ]
+    }
+  },
+  {
+    "anchor": "RFC9250:section-4.4-5:A2",
+    "source_unit": "/runs/0/candidate/semantic_units/2",
+    "strength": "SHOULD",
+    "hand_model": {
+      "section": "RFC9250:section-4.4",
+      "anchor": "RFC9250:section-4.4-5:A2",
+      "normative_strength": "SHOULD",
+      "handling": "finite",
+      "observation": "Path/Transition",
+      "unit_pointer": "/runs/7/candidate/semantic_units/2",
+      "norm_pointer": "/requirement/body/args/body/args/items/1/args/body",
+      "interpretation": "尚未超时、已选择弃用且有在办查询的场景，观察是否用 QUIC CONNECTION_CLOSE 且错误码为 DOQ_NO_ERROR 显式关闭。",
+      "maude_check_ids": "discard-option discard-code",
+      "limit": "条件在该初态中全部成立；此候选实现也可以在其他情况下发显式关闭。"
+    },
+    "observations": [
+      {
+        "id": "peers",
+        "node": "u2.n1",
+        "at": "pre",
+        "term": [
+          "has",
+          [
+            "ConnectionPeers",
+            "$connection",
+            "$client",
+            "$server"
+          ]
+        ]
+      },
+      {
+        "id": "expired",
+        "node": "u2.n7",
+        "at": "pre",
+        "term": [
+          "TransportIdleExpired",
+          "$connection"
+        ]
+      },
+      {
+        "id": "decision",
+        "node": "u2.n16",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "ChooseDiscard",
+            "$client",
+            "$connection"
+          ]
+        ]
+      },
+      {
+        "id": "outstanding",
+        "node": "u2.n19",
+        "at": "pre",
+        "term": [
+          "gt",
+          [
+            "get",
+            "OutstandingQueryCount",
+            "total",
+            "$client",
+            "$connection"
+          ],
+          0
+        ]
+      },
+      {
+        "id": "explicit_close",
+        "node": "u2.n23",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "ExplicitClose",
+            "$client",
+            "$connection",
+            "QUIC CONNECTION_CLOSE",
+            "DOQ_NO_ERROR"
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u2.n1",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "peers"
+        ]
+      },
+      {
+        "node": "u2.n5",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "always",
+          [
+            "body"
+          ]
+        ]
+      },
+      {
+        "node": "u2.n7",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "expired"
+        ]
+      },
+      {
+        "node": "u2.n16",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "decision"
+        ]
+      },
+      {
+        "node": "u2.n19",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "outstanding"
+        ]
+      },
+      {
+        "node": "u2.n23",
+        "kinds": [
+          "Path",
+          "Transition"
+        ],
+        "test": [
+          "eventually",
+          [
+            "obs",
+            "explicit_close"
+          ]
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "AbandonClientTransaction": [
+        "E is unknown",
+        "G is unknown",
+        "The matched membership identifies the local record that must cease to be in progress when this transaction is abandoned. The cleanup trigger, work selection after failure, and effects on other transaction or query bookkeeping are not supplied. The universal MUST does not itself enable this rule or prescribe atomic bulk cleanup."
+      ],
+      "CloseClientConnectionNoError": [
+        "E is unknown",
+        "G is unknown",
+        "The cited text supplies the close mechanism and error-code label, but not the local close trigger, close-message production, or lifecycle effects. A positive outstanding count is a condition of the recommendation, not a guard for sending this close."
+      ],
+      "CloseConnectionForOtherReason": [
+        "E is unknown",
+        "G is unknown",
+        "Require the acting endpoint to be the matched client or server when completing the guard. The supplied reason is abstract; the close request/readiness mechanism, indication payload and transmission, and local lifecycle effects are not supplied. This observation does not assert peer receipt or connection failure."
+      ],
+      "DiscardClientConnection": [
+        "A mechanism is needed to carry the decision to actual discard, determine whether a close indication is sent on that path, and update the connection and affected client records. The evidence does not decide whether discard and explicit close share a commit.",
+        "E is unknown",
+        "G is unknown"
+      ],
+      "EstablishDoQConnection": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "The successful handshake trigger and the effects that initialize ConnectionPeers and usable transport state are not supplied. The fallback recommendation is not an establishment guard."
+      ],
+      "NegotiateIdleTimeout": [
+        "E is unknown",
+        "G is unknown",
+        "The transport-parameter exchange, its completion condition, and its state updates are not supplied. The derived minimum is a read of existing advertisements, not a negotiation step or evidence that negotiation occurred."
+      ],
+      "ReportConnectionFailure": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "The transport outcomes that generate a failure report, the state that admits a report, and the update marking the connection failed are not supplied."
+      ],
+      "SendDoQQuery": [
+        "E is unknown",
+        "G is unknown",
+        "The two normative branches use the same send operation with different connection bindings. The pending submission, selected usable connection, stream and payload transfer, and outstanding-query bookkeeping are not supplied. A peer association alone is not send readiness, and no receipt or delivery is implied by the send observation."
+      ],
+      "u2": [
+        "No behavior maintains OutstandingQueryCount as queries become or cease to be outstanding. Decision observations used for verification require an externally supplied count and transport expiration state at the decision boundary until those mechanisms are modeled.",
+        "No rule maintains OutstandingQueryCount or binds a discard decision to its actual discard and explicit-close effects. The supplied rules do not determine whether the close and discard share a commit or the latest point at which a close still counts as part of that discard. A close for an unrelated decision must not discharge the recommendation.",
+        "The behavior model must maintain the client query count as queries become or cease to be outstanding and relate the discard decision and explicit close to the effects of discarding the connection."
+      ]
+    }
+  },
+  {
+    "anchor": "RFC9250:section-4.4-6:A1",
+    "source_unit": "/runs/0/candidate/semantic_units/3",
+    "strength": "MAY",
+    "hand_model": {
+      "section": "RFC9250:section-4.4",
+      "anchor": "RFC9250:section-4.4-6:A1",
+      "normative_strength": "MAY",
+      "handling": "permission",
+      "observation": "Transition",
+      "unit_pointer": "/runs/7/candidate/semantic_units/3",
+      "norm_pointer": "/requirement/body",
+      "interpretation": "端点可以因为其他原因使用 QUIC CONNECTION_CLOSE 关闭并指示原因。",
+      "maude_check_ids": "close-other",
+      "limit": "抽象样例只提供一种关闭原因。"
+    },
+    "observations": [
+      {
+        "id": "participant",
+        "node": "u3.n1",
+        "at": "pre",
+        "term": [
+          "and",
+          [
+            "has",
+            [
+              "ConnectionPeers",
+              "$connection",
+              [
+                "get",
+                "ConnectionPeers",
+                "client",
+                "$connection"
+              ],
+              [
+                "get",
+                "ConnectionPeers",
+                "server",
+                "$connection"
+              ]
+            ]
+          ],
+          [
+            "or",
+            [
+              "eq",
+              "$endpoint",
+              [
+                "get",
+                "ConnectionPeers",
+                "client",
+                "$connection"
+              ]
+            ],
+            [
+              "eq",
+              "$endpoint",
+              [
+                "get",
+                "ConnectionPeers",
+                "server",
+                "$connection"
+              ]
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "reasoned_close",
+        "node": "u3.n5",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "CloseForReason",
+            "$endpoint",
+            "$connection",
+            "$reason",
+            "QUIC CONNECTION_CLOSE"
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u3.n1",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "participant"
+        ]
+      },
+      {
+        "node": "u3.n5",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "reasoned_close"
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "AbandonClientTransaction": [
+        "E is unknown",
+        "G is unknown",
+        "The matched membership identifies the local record that must cease to be in progress when this transaction is abandoned. The cleanup trigger, work selection after failure, and effects on other transaction or query bookkeeping are not supplied. The universal MUST does not itself enable this rule or prescribe atomic bulk cleanup."
+      ],
+      "CloseClientConnectionNoError": [
+        "E is unknown",
+        "G is unknown",
+        "The cited text supplies the close mechanism and error-code label, but not the local close trigger, close-message production, or lifecycle effects. A positive outstanding count is a condition of the recommendation, not a guard for sending this close."
+      ],
+      "CloseConnectionForOtherReason": [
+        "E is unknown",
+        "G is unknown",
+        "Require the acting endpoint to be the matched client or server when completing the guard. The supplied reason is abstract; the close request/readiness mechanism, indication payload and transmission, and local lifecycle effects are not supplied. This observation does not assert peer receipt or connection failure."
+      ],
+      "DiscardClientConnection": [
+        "A mechanism is needed to carry the decision to actual discard, determine whether a close indication is sent on that path, and update the connection and affected client records. The evidence does not decide whether discard and explicit close share a commit.",
+        "E is unknown",
+        "G is unknown"
+      ],
+      "EstablishDoQConnection": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "The successful handshake trigger and the effects that initialize ConnectionPeers and usable transport state are not supplied. The fallback recommendation is not an establishment guard."
+      ],
+      "NegotiateIdleTimeout": [
+        "E is unknown",
+        "G is unknown",
+        "The transport-parameter exchange, its completion condition, and its state updates are not supplied. The derived minimum is a read of existing advertisements, not a negotiation step or evidence that negotiation occurred."
+      ],
+      "ReportConnectionFailure": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "The transport outcomes that generate a failure report, the state that admits a report, and the update marking the connection failed are not supplied."
+      ],
+      "SendDoQQuery": [
+        "E is unknown",
+        "G is unknown",
+        "The two normative branches use the same send operation with different connection bindings. The pending submission, selected usable connection, stream and payload transfer, and outstanding-query bookkeeping are not supplied. A peer association alone is not send readiness, and no receipt or delivery is implied by the send observation."
+      ],
+      "u3": [
+        "CloseConnectionForOtherReason has a label but no completed endpoint guard, request or readiness semantics, indication transmission, or lifecycle effect. The permission does not itself supply those mechanisms."
+      ],
+      "u3.n1": [
+        "u3.n1: background applicability or defining fact is unresolved"
+      ]
+    }
+  },
+  {
+    "anchor": "RFC9250:section-4.4-6:A2",
+    "source_unit": "/runs/0/candidate/semantic_units/4",
+    "strength": "MUST",
+    "hand_model": {
+      "section": "RFC9250:section-4.4",
+      "anchor": "RFC9250:section-4.4-6:A2",
+      "normative_strength": "MUST",
+      "handling": "finite",
+      "observation": "Path",
+      "unit_pointer": "/runs/7/candidate/semantic_units/4",
+      "norm_pointer": "/requirement/body/args/body",
+      "interpretation": "每次连接失败时冻结该连接上的在办事务集合；分别观察每个事务是否最终被放弃。",
+      "maude_check_ids": "fail-snapshot fail-unrelated fail-clean fail-scheduler",
+      "limit": "有限场景用客户端在办视图定义 in-progress，每条连接至多一次失败，无规范期限；公平性影响结果。"
+    },
+    "observations": [
+      {
+        "id": "failure",
+        "node": "u4.n2",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "ConnectionFails",
+            "$connection"
+          ]
+        ]
+      },
+      {
+        "id": "in_progress",
+        "node": "u4.n6",
+        "at": "pre",
+        "term": [
+          "has",
+          [
+            "InProgressOn",
+            "$transaction",
+            "$connection"
+          ]
+        ]
+      },
+      {
+        "id": "abandonment",
+        "node": "u4.n9",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "AbandonTransaction",
+            "$transaction"
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u4.n1",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "always",
+          [
+            "body"
+          ]
+        ]
+      },
+      {
+        "node": "u4.n2",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "failure"
+        ]
+      },
+      {
+        "node": "u4.n6",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "in_progress"
+        ]
+      },
+      {
+        "node": "u4.n9",
+        "kinds": [
+          "Path",
+          "Transition"
+        ],
+        "test": [
+          "eventually",
+          [
+            "obs",
+            "abandonment"
+          ]
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "AbandonClientTransaction": [
+        "E is unknown",
+        "G is unknown",
+        "The matched membership identifies the local record that must cease to be in progress when this transaction is abandoned. The cleanup trigger, work selection after failure, and effects on other transaction or query bookkeeping are not supplied. The universal MUST does not itself enable this rule or prescribe atomic bulk cleanup."
+      ],
+      "CloseClientConnectionNoError": [
+        "E is unknown",
+        "G is unknown",
+        "The cited text supplies the close mechanism and error-code label, but not the local close trigger, close-message production, or lifecycle effects. A positive outstanding count is a condition of the recommendation, not a guard for sending this close."
+      ],
+      "CloseConnectionForOtherReason": [
+        "E is unknown",
+        "G is unknown",
+        "Require the acting endpoint to be the matched client or server when completing the guard. The supplied reason is abstract; the close request/readiness mechanism, indication payload and transmission, and local lifecycle effects are not supplied. This observation does not assert peer receipt or connection failure."
+      ],
+      "DiscardClientConnection": [
+        "A mechanism is needed to carry the decision to actual discard, determine whether a close indication is sent on that path, and update the connection and affected client records. The evidence does not decide whether discard and explicit close share a commit.",
+        "E is unknown",
+        "G is unknown"
+      ],
+      "EstablishDoQConnection": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "The successful handshake trigger and the effects that initialize ConnectionPeers and usable transport state are not supplied. The fallback recommendation is not an establishment guard."
+      ],
+      "NegotiateIdleTimeout": [
+        "E is unknown",
+        "G is unknown",
+        "The transport-parameter exchange, its completion condition, and its state updates are not supplied. The derived minimum is a read of existing advertisements, not a negotiation step or evidence that negotiation occurred."
+      ],
+      "ReportConnectionFailure": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "The transport outcomes that generate a failure report, the state that admits a report, and the update marking the connection failed are not supplied."
+      ],
+      "SendDoQQuery": [
+        "E is unknown",
+        "G is unknown",
+        "The two normative branches use the same send operation with different connection bindings. The pending submission, selected usable connection, stream and payload transfer, and outstanding-query bookkeeping are not supplied. A peer association alone is not send readiness, and no receipt or delivery is implied by the send observation."
+      ],
+      "u4": [
+        "The behavior model must determine which transport outcomes produce a failure observation, maintain in-progress membership, and realize abandonment for every transaction in the pre-failure snapshot. The indexed units do not establish that either form of explicit closure always produces a failure observation.",
+        "The failure outcome boundary, failed-state update, maintenance of InProgressOn, and abandonment cleanup effects are incomplete. Neither explicit-close event is a failure observation by definition. If the completed model admits multiple lifecycle episodes for the same transaction identity, it must disambiguate them before transaction-only abandonment observations can be used to match fulfillment."
+      ]
+    }
+  }
+]

@@ -1,0 +1,664 @@
+[
+  {
+    "anchor": "RFC9250:section-5.7-2.1:A1",
+    "source_unit": "/runs/0/candidate/semantic_units/0",
+    "strength": "MUST",
+    "hand_model": {
+      "section": "RFC9250:section-5.7",
+      "anchor": "RFC9250:section-5.7-2.1:A1",
+      "normative_strength": "MUST",
+      "handling": "finite",
+      "observation": "Capability",
+      "unit_pointer": "/runs/18/candidate/semantic_units/0",
+      "norm_pointer": "/requirement/body",
+      "interpretation": "相同服务端、相同连接上的多个不同 IXFR 请求能同时处于处理阶段。",
+      "maude_check_ids": "ixfr-overlap ixfr-serial",
+      "limit": "两笔是可达性见证的有限下界。"
+    },
+    "observations": [
+      {
+        "id": "ixfrCapability",
+        "node": "u0.n2",
+        "at": "state",
+        "term": [
+          "CanPerform",
+          "$server",
+          [
+            "HandleConcurrently",
+            "$server",
+            "IXFR",
+            "multiple",
+            "$connection"
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u0.n2",
+        "kinds": [
+          "Capability"
+        ],
+        "test": [
+          "exists_path",
+          [
+            "obs",
+            "ixfrCapability"
+          ]
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "enqueue_transfer_request": [
+        "E is unknown",
+        "G is unknown",
+        "L is unknown",
+        "M is unknown",
+        "Supply the local queue representation, admission conditions, enqueue update, and an observation of successful enqueue. The scenario membership and successor facts do not describe current queue contents or prescribe a tie-breaker."
+      ],
+      "make_transfer_response_available": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "Supply how producer readiness is accepted and recorded locally, including how the response identity is associated with the originating request, stream, and payload. No readiness-state update or guard is specified by the recommendation."
+      ],
+      "receive_transfer_response": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "Supply the transport-to-DoQ receive mechanism and a match that correlates the actual sent response and payload to the initiating endpoint, connection, and stream. Specify consumption or buffering and any separate delivery step; the receive event is neither the outbound send nor evidence of transfer completion."
+      ],
+      "send_transfer_request": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "Supply the queued-entry and connection/stream matches, actual route selection, transport eligibility, and any implementation scheduling prerequisites. Specify the queue update and production of an in-flight request correlated by connection and stream and carrying the actual sent payload. Do not infer a same-connection guard or the presence or absence of a response-dependent gate from the SHOULD."
+      ],
+      "send_transfer_response": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "Supply the ready-response, connection, and stream matches, transport eligibility and scheduling conditions, and effects that update pending output and produce the actual in-flight response. The SHOULD does not force first-opportunity scheduling in the base model, and the MAY does not force interleaving."
+      ],
+      "u0": [
+        "The IXFR MUST is a capability constraint, not a protocol action or a guard. The server model needs per-request active-service start and end boundaries on the same connection, distinct from time spent queued.",
+        "The base model lacks IXFR active-service start and end boundaries keyed by server, connection, and request occurrence. The external capability test is bound, but its witness cannot yet be derived from B. Queue residence does not count as active handling.",
+        "The server behavior model still needs start and end boundaries for IXFR handling and a way to distinguish active service from merely queueing a second request."
+      ],
+      "u0.n2": [
+        "u0.n2: external capability assertion needs a behavioral witness or its evidence"
+      ]
+    }
+  },
+  {
+    "anchor": "RFC9250:section-5.7-2.2:A1",
+    "source_unit": "/runs/0/candidate/semantic_units/1",
+    "strength": "MUST",
+    "hand_model": {
+      "section": "RFC9250:section-5.7",
+      "anchor": "RFC9250:section-5.7-2.2:A1",
+      "normative_strength": "MUST",
+      "handling": "finite",
+      "observation": "Capability",
+      "unit_pointer": "/runs/18/candidate/semantic_units/1",
+      "norm_pointer": "/requirement/body",
+      "interpretation": "相同服务端、相同连接上的多个不同 AXFR 请求能同时处于处理阶段。",
+      "maude_check_ids": "axfr-overlap axfr-serial",
+      "limit": "两笔是可达性见证的有限下界。"
+    },
+    "observations": [
+      {
+        "id": "axfrCapability",
+        "node": "u1.n2",
+        "at": "state",
+        "term": [
+          "CanPerform",
+          "$server",
+          [
+            "HandleConcurrently",
+            "$server",
+            "AXFR",
+            "multiple",
+            "$connection"
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u1.n2",
+        "kinds": [
+          "Capability"
+        ],
+        "test": [
+          "exists_path",
+          [
+            "obs",
+            "axfrCapability"
+          ]
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "enqueue_transfer_request": [
+        "E is unknown",
+        "G is unknown",
+        "L is unknown",
+        "M is unknown",
+        "Supply the local queue representation, admission conditions, enqueue update, and an observation of successful enqueue. The scenario membership and successor facts do not describe current queue contents or prescribe a tie-breaker."
+      ],
+      "make_transfer_response_available": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "Supply how producer readiness is accepted and recorded locally, including how the response identity is associated with the originating request, stream, and payload. No readiness-state update or guard is specified by the recommendation."
+      ],
+      "receive_transfer_response": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "Supply the transport-to-DoQ receive mechanism and a match that correlates the actual sent response and payload to the initiating endpoint, connection, and stream. Specify consumption or buffering and any separate delivery step; the receive event is neither the outbound send nor evidence of transfer completion."
+      ],
+      "send_transfer_request": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "Supply the queued-entry and connection/stream matches, actual route selection, transport eligibility, and any implementation scheduling prerequisites. Specify the queue update and production of an in-flight request correlated by connection and stream and carrying the actual sent payload. Do not infer a same-connection guard or the presence or absence of a response-dependent gate from the SHOULD."
+      ],
+      "send_transfer_response": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "Supply the ready-response, connection, and stream matches, transport eligibility and scheduling conditions, and effects that update pending output and produce the actual in-flight response. The SHOULD does not force first-opportunity scheduling in the base model, and the MAY does not force interleaving."
+      ],
+      "u1": [
+        "The AXFR MUST is a capability constraint, not a protocol action or a guard. The server model needs per-request active-service start and end boundaries on the same connection, distinct from time spent queued.",
+        "The base model lacks AXFR active-service start and end boundaries keyed by server, connection, and request occurrence. The external capability test is bound, but its witness cannot yet be derived from B. Queue residence does not count as active handling.",
+        "The server behavior model still needs start and end boundaries for AXFR handling and a way to distinguish active service from merely queueing a second request."
+      ],
+      "u1.n2": [
+        "u1.n2: external capability assertion needs a behavioral witness or its evidence"
+      ]
+    }
+  },
+  {
+    "anchor": "RFC9250:section-5.7-2.3:A1",
+    "source_unit": "/runs/0/candidate/semantic_units/2",
+    "strength": "SHOULD",
+    "hand_model": {
+      "section": "RFC9250:section-5.7",
+      "anchor": "RFC9250:section-5.7-2.3:A1",
+      "normative_strength": "SHOULD",
+      "handling": "partial",
+      "observation": "Path/Transition",
+      "unit_pointer": "/runs/18/candidate/semantic_units/2",
+      "norm_pointer": "/requirement/body/args/items/0",
+      "interpretation": "同一 primary 的两类请求使用同一连接、入队即并发发送、不等待前一回复、每个回复一旦可用即发送；保留合取与量词。",
+      "maude_check_ids": "both-sent both-active-mixed reorder reuse-exchange",
+      "limit": "已展示同连接并发和独立回复；没有量化所有回复的及时性，也没有定义调度期限。"
+    },
+    "observations": [
+      {
+        "id": "requestsToPrimary",
+        "node": "u2.n1",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "RequestsTo",
+            "$requests",
+            "$primary"
+          ]
+        ]
+      },
+      {
+        "id": "streamsForRequests",
+        "node": "u2.n4",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "ResponseStreamsFor",
+            "$response_streams",
+            "$requests"
+          ]
+        ]
+      },
+      {
+        "id": "sameConnection",
+        "node": "u2.n10",
+        "at": "state",
+        "term": [
+          "UseSameConnection",
+          "$implementation",
+          "$connection",
+          "$requests",
+          "$primary"
+        ]
+      },
+      {
+        "id": "parallelSends",
+        "node": "u2.n16",
+        "at": "state",
+        "term": [
+          "SendInParallel",
+          "$implementation",
+          "$requests",
+          "$connection",
+          [
+            "AsSoonAsQueued",
+            "$requests"
+          ]
+        ]
+      },
+      {
+        "id": "precedingMember",
+        "node": "u2.n23",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "RequestMember",
+            "$preceding_request",
+            "$requests"
+          ]
+        ]
+      },
+      {
+        "id": "successorMember",
+        "node": "u2.n26",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "RequestMember",
+            "$next_query",
+            "$requests"
+          ]
+        ]
+      },
+      {
+        "id": "precedingResponse",
+        "node": "u2.n29",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "ResponseTo",
+            "$awaited_response",
+            "$preceding_request"
+          ]
+        ]
+      },
+      {
+        "id": "selectedSuccessor",
+        "node": "u2.n32",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "NextQueryOnConnection",
+            "$next_query",
+            "$preceding_request",
+            "$connection"
+          ]
+        ]
+      },
+      {
+        "id": "receiptGate",
+        "node": "u2.n37",
+        "at": "state",
+        "term": [
+          "WaitForBefore",
+          "$implementation",
+          [
+            "ReceiveTransferResponse",
+            "$implementation",
+            "$awaited_response",
+            "$connection"
+          ],
+          [
+            "SendTransferRequest",
+            "$implementation",
+            "$next_query",
+            "$connection",
+            "$primary"
+          ]
+        ]
+      },
+      {
+        "id": "requestMember",
+        "node": "u2.n49",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "RequestMember",
+            "$request",
+            "$requests"
+          ]
+        ]
+      },
+      {
+        "id": "responseAssociation",
+        "node": "u2.n53",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "ResponseTo",
+            "$response",
+            "$request"
+          ]
+        ]
+      },
+      {
+        "id": "promptResponse",
+        "node": "u2.n56",
+        "at": "state",
+        "term": [
+          "SendResponseAsSoonAs",
+          "$implementation",
+          "$response",
+          "$connection",
+          [
+            "TransferResponseAvailable",
+            "$response"
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u2.n1",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "requestsToPrimary"
+        ]
+      },
+      {
+        "node": "u2.n4",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "streamsForRequests"
+        ]
+      },
+      {
+        "node": "u2.n10",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "obs",
+          "sameConnection"
+        ]
+      },
+      {
+        "node": "u2.n16",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "obs",
+          "parallelSends"
+        ]
+      },
+      {
+        "node": "u2.n23",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "precedingMember"
+        ]
+      },
+      {
+        "node": "u2.n26",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "successorMember"
+        ]
+      },
+      {
+        "node": "u2.n29",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "precedingResponse"
+        ]
+      },
+      {
+        "node": "u2.n32",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "selectedSuccessor"
+        ]
+      },
+      {
+        "node": "u2.n37",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "obs",
+          "receiptGate"
+        ]
+      },
+      {
+        "node": "u2.n49",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "requestMember"
+        ]
+      },
+      {
+        "node": "u2.n53",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "responseAssociation"
+        ]
+      },
+      {
+        "node": "u2.n56",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "obs",
+          "promptResponse"
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "enqueue_transfer_request": [
+        "E is unknown",
+        "G is unknown",
+        "L is unknown",
+        "M is unknown",
+        "Supply the local queue representation, admission conditions, enqueue update, and an observation of successful enqueue. The scenario membership and successor facts do not describe current queue contents or prescribe a tie-breaker."
+      ],
+      "make_transfer_response_available": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "Supply how producer readiness is accepted and recorded locally, including how the response identity is associated with the originating request, stream, and payload. No readiness-state update or guard is specified by the recommendation."
+      ],
+      "receive_transfer_response": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "Supply the transport-to-DoQ receive mechanism and a match that correlates the actual sent response and payload to the initiating endpoint, connection, and stream. Specify consumption or buffering and any separate delivery step; the receive event is neither the outbound send nor evidence of transfer completion."
+      ],
+      "send_transfer_request": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "Supply the queued-entry and connection/stream matches, actual route selection, transport eligibility, and any implementation scheduling prerequisites. Specify the queue update and production of an in-flight request correlated by connection and stream and carrying the actual sent payload. Do not infer a same-connection guard or the presence or absence of a response-dependent gate from the SHOULD."
+      ],
+      "send_transfer_response": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "Supply the ready-response, connection, and stream matches, transport eligibility and scheduling conditions, and effects that update pending output and produce the actual in-flight response. The SHOULD does not force first-opportunity scheduling in the base model, and the MAY does not force interleaving."
+      ],
+      "u2": [
+        "C2 still needs to supply the queue, readiness, receive, and send steps, including the transport conditions that determine eligible send opportunities and the stream-level observations used to classify interleaving.",
+        "Request-side tests still need a successful enqueue boundary, actual outbound route selection, and otherwise-eligible send opportunities with any response-dependent guard exposed. The send and receive labels alone cannot distinguish receipt gating from receipt that happens to occur first.",
+        "Response-side tests still need executable producer-readiness and outbound-send rules, correlation by response occurrence, and transport eligibility. Compare each response with its own availability at the producing endpoint and its first eligible outbound opportunity. Classifying interleaving additionally requires ordered outbound observations carrying connection and stream identity.",
+        "The send event for an individual response does not by itself expose the stream identity or the order of outbound traffic within and across streams. To assess interleaving, supply ordered stream-level observations correlated to the scoped requests. The MAY permits interleaving without requiring a witness."
+      ]
+    }
+  },
+  {
+    "anchor": "RFC9250:section-5.7-2.3.2.3:A1",
+    "source_unit": "/runs/0/candidate/semantic_units/2",
+    "strength": "MAY",
+    "hand_model": {
+      "section": "RFC9250:section-5.7",
+      "anchor": "RFC9250:section-5.7-2.3.2.3:A1",
+      "normative_strength": "MAY",
+      "handling": "permission",
+      "observation": "Path",
+      "unit_pointer": "/runs/18/candidate/semantic_units/2",
+      "norm_pointer": "/requirement/body/args/items/1",
+      "interpretation": "允许在同一连接交错发送相关响应流。",
+      "maude_check_ids": "may-intermix",
+      "limit": "两个流各两个响应片段，只见证允许的交错。"
+    },
+    "observations": [
+      {
+        "id": "requestsToPrimary",
+        "node": "u2.n1",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "RequestsTo",
+            "$requests",
+            "$primary"
+          ]
+        ]
+      },
+      {
+        "id": "streamsForRequests",
+        "node": "u2.n4",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "ResponseStreamsFor",
+            "$response_streams",
+            "$requests"
+          ]
+        ]
+      },
+      {
+        "id": "intermingledStreams",
+        "node": "u2.n63",
+        "at": "state",
+        "term": [
+          "SendIntermingled",
+          "$implementation",
+          "$response_streams",
+          "$connection"
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u2.n1",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "requestsToPrimary"
+        ]
+      },
+      {
+        "node": "u2.n4",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "streamsForRequests"
+        ]
+      },
+      {
+        "node": "u2.n63",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "obs",
+          "intermingledStreams"
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "enqueue_transfer_request": [
+        "E is unknown",
+        "G is unknown",
+        "L is unknown",
+        "M is unknown",
+        "Supply the local queue representation, admission conditions, enqueue update, and an observation of successful enqueue. The scenario membership and successor facts do not describe current queue contents or prescribe a tie-breaker."
+      ],
+      "make_transfer_response_available": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "Supply how producer readiness is accepted and recorded locally, including how the response identity is associated with the originating request, stream, and payload. No readiness-state update or guard is specified by the recommendation."
+      ],
+      "receive_transfer_response": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "Supply the transport-to-DoQ receive mechanism and a match that correlates the actual sent response and payload to the initiating endpoint, connection, and stream. Specify consumption or buffering and any separate delivery step; the receive event is neither the outbound send nor evidence of transfer completion."
+      ],
+      "send_transfer_request": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "Supply the queued-entry and connection/stream matches, actual route selection, transport eligibility, and any implementation scheduling prerequisites. Specify the queue update and production of an in-flight request correlated by connection and stream and carrying the actual sent payload. Do not infer a same-connection guard or the presence or absence of a response-dependent gate from the SHOULD."
+      ],
+      "send_transfer_response": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "Supply the ready-response, connection, and stream matches, transport eligibility and scheduling conditions, and effects that update pending output and produce the actual in-flight response. The SHOULD does not force first-opportunity scheduling in the base model, and the MAY does not force interleaving."
+      ],
+      "u2": [
+        "C2 still needs to supply the queue, readiness, receive, and send steps, including the transport conditions that determine eligible send opportunities and the stream-level observations used to classify interleaving.",
+        "Request-side tests still need a successful enqueue boundary, actual outbound route selection, and otherwise-eligible send opportunities with any response-dependent guard exposed. The send and receive labels alone cannot distinguish receipt gating from receipt that happens to occur first.",
+        "Response-side tests still need executable producer-readiness and outbound-send rules, correlation by response occurrence, and transport eligibility. Compare each response with its own availability at the producing endpoint and its first eligible outbound opportunity. Classifying interleaving additionally requires ordered outbound observations carrying connection and stream identity.",
+        "The send event for an individual response does not by itself expose the stream identity or the order of outbound traffic within and across streams. To assess interleaving, supply ordered stream-level observations correlated to the scoped requests. The MAY permits interleaving without requiring a witness."
+      ]
+    }
+  }
+]

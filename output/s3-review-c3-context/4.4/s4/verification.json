@@ -1,0 +1,379 @@
+{
+  "schema_version": "s4-verification/v1",
+  "status": "unsupported",
+  "rule_gaps": {
+    "NegotiateIdleTimeout": "{'NegotiateIdleTimeout': ['E is unknown', 'G is unknown', 'producer marks rule incomplete']}",
+    "EvaluateClientReuseCriterion": "SufficientlyLower: external or unresolved operation requires an implementation",
+    "EstablishDoQConnection": "{'EstablishDoQConnection': ['E is unknown', 'G is unknown', 'M is unknown', 'producer marks rule incomplete']}",
+    "SendDoQQuery": "{'SendDoQQuery': ['E is unknown', 'G is unknown', 'producer marks rule incomplete']}",
+    "DiscardClientConnection": "{'DiscardClientConnection': ['E is unknown', 'G is unknown', 'producer marks rule incomplete']}",
+    "CloseClientConnectionNoError": "{'CloseClientConnectionNoError': ['E is unknown', 'G is unknown', 'producer marks rule incomplete']}",
+    "CloseConnectionForOtherReason": "{'CloseConnectionForOtherReason': ['E is unknown', 'G is unknown', 'producer marks rule incomplete']}",
+    "ReportConnectionFailure": "{'ReportConnectionFailure': ['E is unknown', 'G is unknown', 'M is unknown', 'producer marks rule incomplete']}",
+    "AbandonClientTransaction": "{'AbandonClientTransaction': ['E is unknown', 'G is unknown', 'producer marks rule incomplete']}"
+  },
+  "targets": {
+    "u0": {
+      "model_gaps": {
+        "AbandonClientTransaction": [
+          "E is unknown",
+          "G is unknown",
+          "The matched membership identifies the local record that must cease to be in progress when this transaction is abandoned. The cleanup trigger, work selection after failure, and effects on other transaction or query bookkeeping are not supplied. The universal MUST does not itself enable this rule or prescribe atomic bulk cleanup.",
+          "producer marks rule incomplete"
+        ],
+        "CloseClientConnectionNoError": [
+          "E is unknown",
+          "G is unknown",
+          "The cited text supplies the close mechanism and error-code label, but not the local close trigger, close-message production, or lifecycle effects. A positive outstanding count is a condition of the recommendation, not a guard for sending this close.",
+          "producer marks rule incomplete"
+        ],
+        "CloseConnectionForOtherReason": [
+          "E is unknown",
+          "G is unknown",
+          "Require the acting endpoint to be the matched client or server when completing the guard. The supplied reason is abstract; the close request/readiness mechanism, indication payload and transmission, and local lifecycle effects are not supplied. This observation does not assert peer receipt or connection failure.",
+          "producer marks rule incomplete"
+        ],
+        "DiscardClientConnection": [
+          "A mechanism is needed to carry the decision to actual discard, determine whether a close indication is sent on that path, and update the connection and affected client records. The evidence does not decide whether discard and explicit close share a commit.",
+          "E is unknown",
+          "G is unknown",
+          "producer marks rule incomplete"
+        ],
+        "EstablishDoQConnection": [
+          "E is unknown",
+          "G is unknown",
+          "M is unknown",
+          "The successful handshake trigger and the effects that initialize ConnectionPeers and usable transport state are not supplied. The fallback recommendation is not an establishment guard.",
+          "producer marks rule incomplete"
+        ],
+        "NegotiateIdleTimeout": [
+          "E is unknown",
+          "G is unknown",
+          "The transport-parameter exchange, its completion condition, and its state updates are not supplied. The derived minimum is a read of existing advertisements, not a negotiation step or evidence that negotiation occurred.",
+          "producer marks rule incomplete"
+        ],
+        "ReportConnectionFailure": [
+          "E is unknown",
+          "G is unknown",
+          "M is unknown",
+          "The transport outcomes that generate a failure report, the state that admits a report, and the update marking the connection failed are not supplied.",
+          "producer marks rule incomplete"
+        ],
+        "SendDoQQuery": [
+          "E is unknown",
+          "G is unknown",
+          "The two normative branches use the same send operation with different connection bindings. The pending submission, selected usable connection, stream and payload transfer, and outstanding-query bookkeeping are not supplied. A peer association alone is not send readiness, and no receipt or delivery is implied by the send observation.",
+          "producer marks rule incomplete"
+        ],
+        "u0": [
+          "The exchange lifecycle, the point at which the negotiation observation is valid, and the rule's guard and effects are incomplete. A computed minimum does not witness negotiation. Missing or nonpositive advertisements leave the supplied definition outside its modeled domain; they are not a reason to deem the recommendation satisfied.",
+          "The indexed text does not specify how the QUIC parameter exchange produces the negotiation observation. The modeled minimum also does not cover omitted or zero advertisements or transport timer adjustments."
+        ]
+      },
+      "external_inputs_unconfirmed": [
+        "A concrete client reuse policy or scenario parameter defining the safety margin and boundary comparison, held fixed across the check and the two branch tests for that decision.",
+        "RFC 9000 CONNECTION_CLOSE semantics and RFC 9250 DOQ_NO_ERROR encoding, with transport evidence if the labeled close event must be verified on the wire.",
+        "RFC 9000 CONNECTION_CLOSE semantics and, for a concrete scenario, evidence that its selected reason was indicated using that mechanism.",
+        "RFC 9000 idle-timeout transport-parameter exchange semantics and transport or test evidence that identifies the negotiation observation for the two peers on the same connection.",
+        "Supply a concrete reuse criterion for the modeled client and keep it fixed for the decision being checked.",
+        "Supply connection-episode boundaries and RFC 9000 parameter-exchange evidence for IdleTimeoutNegotiation for the bound peers and connection.",
+        "Supply scenario termination and scheduling semantics for complete executions; an open search prefix without negotiation is not by itself a deviation."
+      ],
+      "verification_confirmed": false,
+      "status": "unsupported",
+      "reason": "u0: missing executable rules or scenario inputs: AbandonClientTransaction, CloseClientConnectionNoError, CloseConnectionForOtherReason, DiscardClientConnection, EstablishDoQConnection, EvaluateClientReuseCriterion, NegotiateIdleTimeout, ReportConnectionFailure, SendDoQQuery"
+    },
+    "u1": {
+      "model_gaps": {
+        "AbandonClientTransaction": [
+          "E is unknown",
+          "G is unknown",
+          "The matched membership identifies the local record that must cease to be in progress when this transaction is abandoned. The cleanup trigger, work selection after failure, and effects on other transaction or query bookkeeping are not supplied. The universal MUST does not itself enable this rule or prescribe atomic bulk cleanup.",
+          "producer marks rule incomplete"
+        ],
+        "CloseClientConnectionNoError": [
+          "E is unknown",
+          "G is unknown",
+          "The cited text supplies the close mechanism and error-code label, but not the local close trigger, close-message production, or lifecycle effects. A positive outstanding count is a condition of the recommendation, not a guard for sending this close.",
+          "producer marks rule incomplete"
+        ],
+        "CloseConnectionForOtherReason": [
+          "E is unknown",
+          "G is unknown",
+          "Require the acting endpoint to be the matched client or server when completing the guard. The supplied reason is abstract; the close request/readiness mechanism, indication payload and transmission, and local lifecycle effects are not supplied. This observation does not assert peer receipt or connection failure.",
+          "producer marks rule incomplete"
+        ],
+        "DiscardClientConnection": [
+          "A mechanism is needed to carry the decision to actual discard, determine whether a close indication is sent on that path, and update the connection and affected client records. The evidence does not decide whether discard and explicit close share a commit.",
+          "E is unknown",
+          "G is unknown",
+          "producer marks rule incomplete"
+        ],
+        "EstablishDoQConnection": [
+          "E is unknown",
+          "G is unknown",
+          "M is unknown",
+          "The successful handshake trigger and the effects that initialize ConnectionPeers and usable transport state are not supplied. The fallback recommendation is not an establishment guard.",
+          "producer marks rule incomplete"
+        ],
+        "NegotiateIdleTimeout": [
+          "E is unknown",
+          "G is unknown",
+          "The transport-parameter exchange, its completion condition, and its state updates are not supplied. The derived minimum is a read of existing advertisements, not a negotiation step or evidence that negotiation occurred.",
+          "producer marks rule incomplete"
+        ],
+        "ReportConnectionFailure": [
+          "E is unknown",
+          "G is unknown",
+          "M is unknown",
+          "The transport outcomes that generate a failure report, the state that admits a report, and the update marking the connection failed are not supplied.",
+          "producer marks rule incomplete"
+        ],
+        "SendDoQQuery": [
+          "E is unknown",
+          "G is unknown",
+          "The two normative branches use the same send operation with different connection bindings. The pending submission, selected usable connection, stream and payload transfer, and outstanding-query bookkeeping are not supplied. A peer association alone is not send readiness, and no receipt or delivery is implied by the send observation.",
+          "producer marks rule incomplete"
+        ],
+        "u1": [
+          "No rules supply clock advancement, packet receipt updates, or a client workflow that correlates preparation and the sampled check result with a later connection selection and send. The observation rules alone do not establish that workflow or adequate monitoring.",
+          "The indexed text does not give a monitoring cadence or an idle-age initialization before the first server packet receipt. The behavior model must identify receipt updates, monitoring and check observations, and how the check result is carried to the subsequent branch.",
+          "The temporal tests are not fully bound by the supplied rules. Preparation does not identify the applicable existing connection, checking is independently requested, and no workflow associates the specific preparation, check, connection choice, and send. In particular n35 must not select an arbitrary later state or unrelated check; without that boundary, the branch verdict is unresolved. Establishment effects and actual send readiness are also incomplete.",
+          "n25 has a known sample observation but no adequacy criterion: neither a single matching sample nor an enabled sampling rule establishes monitoring. Clock progression, receipt updates, and initialization before the first receipt are not modeled."
+        ],
+        "u1.n25": [
+          "u1.n25: missing satisfaction criterion"
+        ],
+        "u1.n37": [
+          "u1.n37: observation check_false has no equivalent C1 binding",
+          "u1.n37: observation check_true has no equivalent C1 binding"
+        ],
+        "u1.n66": [
+          "u1.n66: compound observation lacks a C1-equivalent interpretation",
+          "u1.n66: observation distinct_connection has no equivalent C1 binding"
+        ]
+      },
+      "external_inputs_unconfirmed": [
+        "A concrete client reuse policy or scenario parameter defining the safety margin and boundary comparison, held fixed across the check and the two branch tests for that decision.",
+        "RFC 9000 CONNECTION_CLOSE semantics and RFC 9250 DOQ_NO_ERROR encoding, with transport evidence if the labeled close event must be verified on the wire.",
+        "RFC 9000 CONNECTION_CLOSE semantics and, for a concrete scenario, evidence that its selected reason was indicated using that mechanism.",
+        "RFC 9000 idle-timeout transport-parameter exchange semantics and transport or test evidence that identifies the negotiation observation for the two peers on the same connection.",
+        "Supply a concrete reuse criterion for the modeled client and keep it fixed for the decision being checked.",
+        "Supply a monitoring adequacy criterion, a concrete SufficientlyLower policy held fixed for the decision, and scenario evidence that identifies the existing connection and correlates each preparation with its check and subsequent send, including the fallback establishment if selected.",
+        "Supply scenario termination and scheduling semantics for complete executions; an open prefix without a matching check or send can still be pending."
+      ],
+      "verification_confirmed": false,
+      "status": "unsupported",
+      "reason": "u1: missing executable rules or scenario inputs: AbandonClientTransaction, CloseClientConnectionNoError, CloseConnectionForOtherReason, DiscardClientConnection, EstablishDoQConnection, EvaluateClientReuseCriterion, NegotiateIdleTimeout, ReportConnectionFailure, SendDoQQuery"
+    },
+    "u2": {
+      "model_gaps": {
+        "AbandonClientTransaction": [
+          "E is unknown",
+          "G is unknown",
+          "The matched membership identifies the local record that must cease to be in progress when this transaction is abandoned. The cleanup trigger, work selection after failure, and effects on other transaction or query bookkeeping are not supplied. The universal MUST does not itself enable this rule or prescribe atomic bulk cleanup.",
+          "producer marks rule incomplete"
+        ],
+        "CloseClientConnectionNoError": [
+          "E is unknown",
+          "G is unknown",
+          "The cited text supplies the close mechanism and error-code label, but not the local close trigger, close-message production, or lifecycle effects. A positive outstanding count is a condition of the recommendation, not a guard for sending this close.",
+          "producer marks rule incomplete"
+        ],
+        "CloseConnectionForOtherReason": [
+          "E is unknown",
+          "G is unknown",
+          "Require the acting endpoint to be the matched client or server when completing the guard. The supplied reason is abstract; the close request/readiness mechanism, indication payload and transmission, and local lifecycle effects are not supplied. This observation does not assert peer receipt or connection failure.",
+          "producer marks rule incomplete"
+        ],
+        "DiscardClientConnection": [
+          "A mechanism is needed to carry the decision to actual discard, determine whether a close indication is sent on that path, and update the connection and affected client records. The evidence does not decide whether discard and explicit close share a commit.",
+          "E is unknown",
+          "G is unknown",
+          "producer marks rule incomplete"
+        ],
+        "EstablishDoQConnection": [
+          "E is unknown",
+          "G is unknown",
+          "M is unknown",
+          "The successful handshake trigger and the effects that initialize ConnectionPeers and usable transport state are not supplied. The fallback recommendation is not an establishment guard.",
+          "producer marks rule incomplete"
+        ],
+        "NegotiateIdleTimeout": [
+          "E is unknown",
+          "G is unknown",
+          "The transport-parameter exchange, its completion condition, and its state updates are not supplied. The derived minimum is a read of existing advertisements, not a negotiation step or evidence that negotiation occurred.",
+          "producer marks rule incomplete"
+        ],
+        "ReportConnectionFailure": [
+          "E is unknown",
+          "G is unknown",
+          "M is unknown",
+          "The transport outcomes that generate a failure report, the state that admits a report, and the update marking the connection failed are not supplied.",
+          "producer marks rule incomplete"
+        ],
+        "SendDoQQuery": [
+          "E is unknown",
+          "G is unknown",
+          "The two normative branches use the same send operation with different connection bindings. The pending submission, selected usable connection, stream and payload transfer, and outstanding-query bookkeeping are not supplied. A peer association alone is not send readiness, and no receipt or delivery is implied by the send observation.",
+          "producer marks rule incomplete"
+        ],
+        "u2": [
+          "No behavior maintains OutstandingQueryCount as queries become or cease to be outstanding. Decision observations used for verification require an externally supplied count and transport expiration state at the decision boundary until those mechanisms are modeled.",
+          "The behavior model must maintain the client query count as queries become or cease to be outstanding and relate the discard decision and explicit close to the effects of discarding the connection.",
+          "The eventual-close test is a candidate for the decision's own discard workflow. The model does not correlate that decision with a close and actual discard, or specify their commit boundaries. An unrelated later close for the same connection is not sufficient evidence. Query-count updates and local close and discard effects are also missing."
+        ]
+      },
+      "external_inputs_unconfirmed": [
+        "A concrete client reuse policy or scenario parameter defining the safety margin and boundary comparison, held fixed across the check and the two branch tests for that decision.",
+        "Provide the client's RFC 9000 transport expiration observation and OutstandingQueryCount at each decision, and evidence linking the labeled no-error close to that discard decision.",
+        "RFC 9000 CONNECTION_CLOSE semantics and RFC 9250 DOQ_NO_ERROR encoding, with transport evidence if the labeled close event must be verified on the wire.",
+        "RFC 9000 CONNECTION_CLOSE semantics and, for a concrete scenario, evidence that its selected reason was indicated using that mechanism.",
+        "RFC 9000 idle-timeout semantics and the client's transport timer state or an equivalent expiration observation at the discard decision.",
+        "RFC 9000 idle-timeout transport-parameter exchange semantics and transport or test evidence that identifies the negotiation observation for the two peers on the same connection.",
+        "Supply a concrete reuse criterion for the modeled client and keep it fixed for the decision being checked.",
+        "Supply scenario termination and scheduling semantics for complete executions and the boundary of the decision's discard workflow."
+      ],
+      "verification_confirmed": false,
+      "status": "unsupported",
+      "reason": "u2: missing executable rules or scenario inputs: AbandonClientTransaction, CloseClientConnectionNoError, CloseConnectionForOtherReason, DiscardClientConnection, EstablishDoQConnection, EvaluateClientReuseCriterion, NegotiateIdleTimeout, ReportConnectionFailure, SendDoQQuery"
+    },
+    "u3": {
+      "model_gaps": {
+        "AbandonClientTransaction": [
+          "E is unknown",
+          "G is unknown",
+          "The matched membership identifies the local record that must cease to be in progress when this transaction is abandoned. The cleanup trigger, work selection after failure, and effects on other transaction or query bookkeeping are not supplied. The universal MUST does not itself enable this rule or prescribe atomic bulk cleanup.",
+          "producer marks rule incomplete"
+        ],
+        "CloseClientConnectionNoError": [
+          "E is unknown",
+          "G is unknown",
+          "The cited text supplies the close mechanism and error-code label, but not the local close trigger, close-message production, or lifecycle effects. A positive outstanding count is a condition of the recommendation, not a guard for sending this close.",
+          "producer marks rule incomplete"
+        ],
+        "CloseConnectionForOtherReason": [
+          "E is unknown",
+          "G is unknown",
+          "Require the acting endpoint to be the matched client or server when completing the guard. The supplied reason is abstract; the close request/readiness mechanism, indication payload and transmission, and local lifecycle effects are not supplied. This observation does not assert peer receipt or connection failure.",
+          "producer marks rule incomplete"
+        ],
+        "DiscardClientConnection": [
+          "A mechanism is needed to carry the decision to actual discard, determine whether a close indication is sent on that path, and update the connection and affected client records. The evidence does not decide whether discard and explicit close share a commit.",
+          "E is unknown",
+          "G is unknown",
+          "producer marks rule incomplete"
+        ],
+        "EstablishDoQConnection": [
+          "E is unknown",
+          "G is unknown",
+          "M is unknown",
+          "The successful handshake trigger and the effects that initialize ConnectionPeers and usable transport state are not supplied. The fallback recommendation is not an establishment guard.",
+          "producer marks rule incomplete"
+        ],
+        "NegotiateIdleTimeout": [
+          "E is unknown",
+          "G is unknown",
+          "The transport-parameter exchange, its completion condition, and its state updates are not supplied. The derived minimum is a read of existing advertisements, not a negotiation step or evidence that negotiation occurred.",
+          "producer marks rule incomplete"
+        ],
+        "ReportConnectionFailure": [
+          "E is unknown",
+          "G is unknown",
+          "M is unknown",
+          "The transport outcomes that generate a failure report, the state that admits a report, and the update marking the connection failed are not supplied.",
+          "producer marks rule incomplete"
+        ],
+        "SendDoQQuery": [
+          "E is unknown",
+          "G is unknown",
+          "The two normative branches use the same send operation with different connection bindings. The pending submission, selected usable connection, stream and payload transfer, and outstanding-query bookkeeping are not supplied. A peer association alone is not send readiness, and no receipt or delivery is implied by the send observation.",
+          "producer marks rule incomplete"
+        ],
+        "u3": [
+          "The rule's peer and readiness guard, reason-indication transmission, and lifecycle effects are incomplete. The candidate label identifies the modeled mechanism but alone does not verify the transport indication."
+        ]
+      },
+      "external_inputs_unconfirmed": [
+        "For a concrete close, supply the bound reason and transport evidence that it was indicated using QUIC CONNECTION_CLOSE.",
+        "RFC 9000 CONNECTION_CLOSE semantics and RFC 9250 DOQ_NO_ERROR encoding, with transport evidence if the labeled close event must be verified on the wire.",
+        "RFC 9000 CONNECTION_CLOSE semantics and, for a concrete scenario, evidence that its selected reason was indicated using that mechanism.",
+        "RFC 9000 idle-timeout transport-parameter exchange semantics and transport or test evidence that identifies the negotiation observation for the two peers on the same connection."
+      ],
+      "verification_confirmed": false,
+      "status": "unsupported",
+      "reason": "u3: missing executable rules or scenario inputs: AbandonClientTransaction, CloseClientConnectionNoError, CloseConnectionForOtherReason, DiscardClientConnection, EstablishDoQConnection, NegotiateIdleTimeout, ReportConnectionFailure, SendDoQQuery"
+    },
+    "u4": {
+      "model_gaps": {
+        "AbandonClientTransaction": [
+          "E is unknown",
+          "G is unknown",
+          "The matched membership identifies the local record that must cease to be in progress when this transaction is abandoned. The cleanup trigger, work selection after failure, and effects on other transaction or query bookkeeping are not supplied. The universal MUST does not itself enable this rule or prescribe atomic bulk cleanup.",
+          "producer marks rule incomplete"
+        ],
+        "CloseClientConnectionNoError": [
+          "E is unknown",
+          "G is unknown",
+          "The cited text supplies the close mechanism and error-code label, but not the local close trigger, close-message production, or lifecycle effects. A positive outstanding count is a condition of the recommendation, not a guard for sending this close.",
+          "producer marks rule incomplete"
+        ],
+        "CloseConnectionForOtherReason": [
+          "E is unknown",
+          "G is unknown",
+          "Require the acting endpoint to be the matched client or server when completing the guard. The supplied reason is abstract; the close request/readiness mechanism, indication payload and transmission, and local lifecycle effects are not supplied. This observation does not assert peer receipt or connection failure.",
+          "producer marks rule incomplete"
+        ],
+        "DiscardClientConnection": [
+          "A mechanism is needed to carry the decision to actual discard, determine whether a close indication is sent on that path, and update the connection and affected client records. The evidence does not decide whether discard and explicit close share a commit.",
+          "E is unknown",
+          "G is unknown",
+          "producer marks rule incomplete"
+        ],
+        "EstablishDoQConnection": [
+          "E is unknown",
+          "G is unknown",
+          "M is unknown",
+          "The successful handshake trigger and the effects that initialize ConnectionPeers and usable transport state are not supplied. The fallback recommendation is not an establishment guard.",
+          "producer marks rule incomplete"
+        ],
+        "NegotiateIdleTimeout": [
+          "E is unknown",
+          "G is unknown",
+          "The transport-parameter exchange, its completion condition, and its state updates are not supplied. The derived minimum is a read of existing advertisements, not a negotiation step or evidence that negotiation occurred.",
+          "producer marks rule incomplete"
+        ],
+        "ReportConnectionFailure": [
+          "E is unknown",
+          "G is unknown",
+          "M is unknown",
+          "The transport outcomes that generate a failure report, the state that admits a report, and the update marking the connection failed are not supplied.",
+          "producer marks rule incomplete"
+        ],
+        "SendDoQQuery": [
+          "E is unknown",
+          "G is unknown",
+          "The two normative branches use the same send operation with different connection bindings. The pending submission, selected usable connection, stream and payload transfer, and outstanding-query bookkeeping are not supplied. A peer association alone is not send readiness, and no receipt or delivery is implied by the send observation.",
+          "producer marks rule incomplete"
+        ],
+        "u4": [
+          "Failure-producing transport outcomes, the failed-state update, maintenance of in-progress membership, and the abandonment trigger and effects remain incomplete. Neither explicit closure form is presumed to produce a failure report.",
+          "The behavior model must determine which transport outcomes produce a failure observation, maintain in-progress membership, and realize abandonment for every transaction in the pre-failure snapshot. The indexed units do not establish that either form of explicit closure always produces a failure observation."
+        ]
+      },
+      "external_inputs_unconfirmed": [
+        "A concrete client reuse policy or scenario parameter defining the safety margin and boundary comparison, held fixed across the check and the two branch tests for that decision.",
+        "RFC 9000 CONNECTION_CLOSE semantics and RFC 9250 DOQ_NO_ERROR encoding, with transport evidence if the labeled close event must be verified on the wire.",
+        "RFC 9000 CONNECTION_CLOSE semantics and, for a concrete scenario, evidence that its selected reason was indicated using that mechanism.",
+        "RFC 9000 idle-timeout transport-parameter exchange semantics and transport or test evidence that identifies the negotiation observation for the two peers on the same connection.",
+        "Supply a concrete reuse criterion for the modeled client and keep it fixed for the decision being checked.",
+        "Supply scenario termination and scheduling semantics. A complete execution with a sampled transaction and no matching abandonment violates the MUST; a still-extendable prefix is pending. Any history used to check these obligations must preserve the protocol execution projection, including omitted-abandonment executions."
+      ],
+      "verification_confirmed": false,
+      "status": "unsupported",
+      "reason": "u4: missing executable rules or scenario inputs: AbandonClientTransaction, CloseClientConnectionNoError, CloseConnectionForOtherReason, DiscardClientConnection, EstablishDoQConnection, EvaluateClientReuseCriterion, NegotiateIdleTimeout, ReportConnectionFailure, SendDoQQuery"
+    }
+  },
+  "model_sha256": "2fcff7b253ce1c932280b9e5c3389d6241d423cfb4733afee2280fff0c0b067c",
+  "scenario_sha256": "24a8cb372fddc2d16f89f116352ed6c564ec33d83fc71aa264e8cba6a604f276"
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": "s4-scenario/v1",
+  "domains": {
+    "DnsMessage": [
+      {
+        "atom": "query1"
+      }
+    ],
+    "QuicConnection": [
+      {
+        "atom": "connection1"
+      }
+    ],
+    "Transport": [
+      [
+        "DoQ"
+      ],
+      {
+        "atom": "other"
+      }
+    ]
+  },
+  "initial": [
+    [
+      "DnsHeader",
+      {
+        "atom": "query1"
+      },
+      9
+    ]
+  ]
+}

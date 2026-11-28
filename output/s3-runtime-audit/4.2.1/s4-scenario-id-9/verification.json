@@ -1,0 +1,71 @@
+{
+  "schema_version": "s4-verification/v1",
+  "status": "executed",
+  "rule_gaps": {},
+  "targets": {
+    "u0": {
+      "model_gaps": {
+        "u0": [
+          "Outbound header preparation is not modeled. The boundary observation accepts the prepared header regardless of its ID, so the zero-ID condition can be checked independently.",
+          "The evidence does not specify the outbound header preparation mechanism. The observation rule takes the prepared header as given; the zero-ID obligation is checked independently."
+        ]
+      },
+      "external_inputs_unconfirmed": [],
+      "verification_confirmed": false,
+      "strength_class": "mandatory",
+      "searches": {
+        "undefined": "exhausted",
+        "applicable": "witness",
+        "violation": "witness"
+      },
+      "witnesses": {
+        "applicable": {
+          "state": 1,
+          "world": "world(true, f6(a0, 9), f7(a0, a1), f6(a0, 9), nilB)"
+        },
+        "violation": {
+          "state": 1,
+          "world": "world(true, f6(a0, 9), f7(a0, a1), f6(a0, 9), nilB)"
+        }
+      },
+      "status": "counterexample"
+    },
+    "u1": {
+      "model_gaps": {
+        "u1": [
+          "No destination-protocol ID generation procedure or evidence-to-record mechanism is specified. Verification needs the actual destination protocol mapping, applicable rules, and independent evidence that the procedure produced the outgoing ID for this occurrence. The forwarding observation does not create MessageIdGenerated, and the outgoing numeric ID alone does not establish generation.",
+          "No destination-protocol generation procedure or evidence-to-record mechanism is modeled. The forwarding rule neither requires nor produces a generation record. An unavailable protocol mapping, rule set, or generation evidence cannot be replaced by a check of the outgoing numeric ID.",
+          "The indexed unit does not specify the destination protocol's generation procedure or how its execution is observed. The forwarding model must establish the generation record from evidence of the procedure and its result before the outbound observation. If the destination mapping, applicable rules, or generation evidence is unavailable, compliance cannot be established from the numeric ID alone."
+        ],
+        "u1.n1": [
+          "u1.n1: background applicability or defining fact is unresolved"
+        ]
+      },
+      "external_inputs_unconfirmed": [
+        "For each exercised non-DoQ destination, supply the protocol actually in use, its applicable DNS Message ID generation rules, and the conditions for selecting and applying them.",
+        "For each exercised non-DoQ destination, supply the protocol actually in use, its applicable specification and DNS Message ID generation rules, and the conditions needed to select and apply those rules.",
+        "Supply independent evidence that the applicable destination-protocol procedure produced the actual outgoing ID for the bound occurrence, to support its MessageIdGenerated record before forwarding."
+      ],
+      "verification_confirmed": false,
+      "status": "unsupported",
+      "reason": "u1.n1: u1.n1: background applicability or defining fact is unresolved"
+    },
+    "u2": {
+      "model_gaps": {
+        "u2": [
+          "Outbound header preparation is not modeled. For a scenario that represents the same forwarded query as both a forwarding event and a QUIC query send on one step, the forwarding inputs also lack the query-role and connection association needed to bind both observations to that occurrence.",
+          "The evidence does not specify how the outgoing header is prepared. An execution covering a forwarded query that is also observed as a QUIC query send needs the query role and connection associated with that forwarding occurrence so both events can share one commit; the forwarding inputs here do not supply that association."
+        ],
+        "u2.n1": [
+          "u2.n1: background applicability or defining fact is unresolved"
+        ]
+      },
+      "external_inputs_unconfirmed": [],
+      "verification_confirmed": false,
+      "status": "unsupported",
+      "reason": "u2.n1: u2.n1: background applicability or defining fact is unresolved"
+    }
+  },
+  "model_sha256": "d56660b8e53f8ec13c0eedc2ae520bad36e0b57a899110f20b9f3048d787e543",
+  "scenario_sha256": "7f61a9e2b2e7340cf5e8845a5f445c1c900963f57a2c697bd5159c801509deb3"
+}

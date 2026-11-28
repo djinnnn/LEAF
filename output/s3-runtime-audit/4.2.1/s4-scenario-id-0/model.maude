@@ -1,0 +1,65 @@
+mod S3BASE is
+protecting INT .
+protecting STRING .
+sorts Fi Mi Ev It Bag World .
+subsorts Fi Mi Ev < It < Bag .
+op nilB : -> Bag [ctor] .
+op bag : Bag Bag -> Bag [ctor assoc comm id: nilB] .
+op world : Bool Bag Bag Bag Bag -> World [ctor] .
+op mult : It Bag -> Int .
+eq mult(I:It,bag(I:It,R:Bag)) = 1 + mult(I:It,R:Bag) .
+eq mult(I:It,R:Bag) = 0 [owise] .
+op valid : Bag -> Bool .
+sort S0 .
+sort S1 .
+sort S2 .
+sort S4 .
+sort S9 .
+op f3 :  -> S2 [ctor] .
+op f5 : S2 S4 -> Fi [ctor] .
+op f6 : S0 Int -> Fi [ctor] .
+op f7 : S0 S1 -> Ev [ctor] .
+op f8 : S0 S2 S2 -> Ev [ctor] .
+op f11 : S0 S9 Int -> Fi [ctor] .
+eq valid(bag(f5(X0:S2, X1:S4),bag(f5(X0:S2, Y1:S4),R:Bag))) = false .
+op f5has : Bag S2 -> Bool .
+eq f5has(bag(f5(X0:S2, X1:S4),R:Bag), X0:S2) = true .
+eq f5has(R:Bag, X0:S2) = false [owise] .
+op f5get1 : Bag S2 -> S4 .
+eq f5get1(bag(f5(X0:S2, X1:S4),R:Bag), X0:S2) = X1:S4 .
+eq valid(bag(f6(X0:S0, X1:Int),bag(f6(X0:S0, Y1:Int),R:Bag))) = false .
+op f6has : Bag S0 -> Bool .
+eq f6has(bag(f6(X0:S0, X1:Int),R:Bag), X0:S0) = true .
+eq f6has(R:Bag, X0:S0) = false [owise] .
+op f6get1 : Bag S0 -> Int .
+eq f6get1(bag(f6(X0:S0, X1:Int),R:Bag), X0:S0) = X1:Int .
+eq valid(bag(f11(X0:S0, X1:S9, X2:Int),bag(f11(X0:S0, Y1:S9, Y2:Int),R:Bag))) = false .
+op f11has : Bag S0 -> Bool .
+eq f11has(bag(f11(X0:S0, X1:S9, X2:Int),R:Bag), X0:S0) = true .
+eq f11has(R:Bag, X0:S0) = false [owise] .
+op f11get1 : Bag S0 -> S9 .
+eq f11get1(bag(f11(X0:S0, X1:S9, X2:Int),R:Bag), X0:S0) = X1:S9 .
+op f11get2 : Bag S0 -> Int .
+eq f11get2(bag(f11(X0:S0, X1:S9, X2:Int),R:Bag), X0:S0) = X2:Int .
+eq valid(R:Bag) = true [owise] .
+crl [r0v0] : world(B:Bool, Prev:Bag, Evts:Bag, bag(f6(a0, V2:Int), bag(R:Bag, nilB)), bag(F:Bag, nilB)) => world(true, bag(f6(a0, V2:Int), bag(R:Bag, nilB)), bag(f7(a0, a1), nilB), bag(f6(a0, V2:Int), bag(R:Bag, nilB)), F:Bag) if (valid(bag(f6(a0, V2:Int), bag(R:Bag, nilB)))) = true .
+crl [r1v0] : world(B:Bool, Prev:Bag, Evts:Bag, bag(f6(a0, V2:Int), bag(R:Bag, nilB)), bag(F:Bag, nilB)) => world(true, bag(f6(a0, V2:Int), bag(R:Bag, nilB)), bag(f8(a0, f3, f3), nilB), bag(f6(a0, V2:Int), bag(R:Bag, nilB)), F:Bag) if ((not (f3 == f3)) and valid(bag(f6(a0, V2:Int), bag(R:Bag, nilB)))) = true .
+crl [r1v1] : world(B:Bool, Prev:Bag, Evts:Bag, bag(f6(a0, V2:Int), bag(R:Bag, nilB)), bag(F:Bag, nilB)) => world(true, bag(f6(a0, V2:Int), bag(R:Bag, nilB)), bag(f8(a0, f3, a2), nilB), bag(f6(a0, V2:Int), bag(R:Bag, nilB)), F:Bag) if ((not (a2 == f3)) and valid(bag(f6(a0, V2:Int), bag(R:Bag, nilB)))) = true .
+crl [r2v0] : world(B:Bool, Prev:Bag, Evts:Bag, bag(f6(a0, V2:Int), bag(R:Bag, nilB)), bag(F:Bag, nilB)) => world(true, bag(f6(a0, V2:Int), bag(R:Bag, nilB)), bag(f8(a0, f3, f3), nilB), bag(f6(a0, V2:Int), bag(R:Bag, nilB)), F:Bag) if ((not (f3 == f3)) and valid(bag(f6(a0, V2:Int), bag(R:Bag, nilB)))) = true .
+crl [r2v1] : world(B:Bool, Prev:Bag, Evts:Bag, bag(f6(a0, V2:Int), bag(R:Bag, nilB)), bag(F:Bag, nilB)) => world(true, bag(f6(a0, V2:Int), bag(R:Bag, nilB)), bag(f8(a0, a2, f3), nilB), bag(f6(a0, V2:Int), bag(R:Bag, nilB)), F:Bag) if ((not (a2 == f3)) and valid(bag(f6(a0, V2:Int), bag(R:Bag, nilB)))) = true .
+op init : -> World .
+eq init = world(false,bag(f6(a0, 0), nilB),nilB,bag(f6(a0, 0), nilB),nilB) .
+op q0undefined : World -> Bool .
+eq q0undefined(world(Step:Bool,Pre:Bag,Labels:Bag,Post:Bag,Pool:Bag)) = (Step:Bool and (not ((((not true) or (((not (mult(f7(a0, a1), Labels:Bag) > 0)) or ((f6has(Pre:Bag, a0)))))))))) .
+op q0applicable : World -> Bool .
+eq q0applicable(world(Step:Bool,Pre:Bag,Labels:Bag,Post:Bag,Pool:Bag)) = (Step:Bool and ((((not true) or (((not (mult(f7(a0, a1), Labels:Bag) > 0)) or ((f6has(Pre:Bag, a0)))))))) and ((((mult(f7(a0, a1), Labels:Bag) > 0))))) .
+op q0violation : World -> Bool .
+eq q0violation(world(Step:Bool,Pre:Bag,Labels:Bag,Post:Bag,Pool:Bag)) = (Step:Bool and ((((not true) or (((not (mult(f7(a0, a1), Labels:Bag) > 0)) or ((f6has(Pre:Bag, a0)))))))) and (not (((not true) or ((not (mult(f7(a0, a1), Labels:Bag) > 0)) or (f6get1(Pre:Bag, a0) == 0)))))) .
+op a0 : -> S0 [ctor] .
+op a1 : -> S1 [ctor] .
+op a2 : -> S2 [ctor] .
+endm
+search [1] in S3BASE : init =>* W:World such that q0undefined(W:World) = true .
+search [1] in S3BASE : init =>* W:World such that q0applicable(W:World) = true .
+search [1] in S3BASE : init =>* W:World such that q0violation(W:World) = true .
+quit

@@ -1,0 +1,92 @@
+mod S3BASE is
+protecting INT .
+protecting STRING .
+sorts Fi Mi Ev It Bag World .
+subsorts Fi Mi Ev < It < Bag .
+op nilB : -> Bag [ctor] .
+op bag : Bag Bag -> Bag [ctor assoc comm id: nilB] .
+op world : Bool Bag Bag Bag Bag -> World [ctor] .
+op mult : It Bag -> Int .
+eq mult(I:It,bag(I:It,R:Bag)) = 1 + mult(I:It,R:Bag) .
+eq mult(I:It,R:Bag) = 0 [owise] .
+op valid : Bag -> Bool .
+sort S0 .
+sort S1 .
+sort S2 .
+sort S3 .
+sort S4 .
+op f5 : S1 S0 S0 -> Fi [ctor] .
+op f6 : S0 S1 Int -> Fi [ctor] .
+op f7 : Int -> Fi [ctor] .
+op f8 : S0 S0 S1 Int -> Fi [ctor] .
+op f9 : S0 S0 S1 -> Ev [ctor] .
+op f10 : S0 S1 Int -> Ev [ctor] .
+op f11 : S0 S2 S0 -> Ev [ctor] .
+op f12 : S0 S1 S2 Bool -> Ev [ctor] .
+op f14 : S0 S2 S0 S1 -> Ev [ctor] .
+op f15 : S0 S0 S1 -> Ev [ctor] .
+op f17 : S0 S1 -> Ev [ctor] .
+op f18 : S0 S1 -> Ev [ctor] .
+op f19 : S0 S1 Int -> Fi [ctor] .
+op f20 : S0 S1 String String -> Ev [ctor] .
+op f21 : S0 S1 S4 String -> Ev [ctor] .
+op f22 : S1 -> Ev [ctor] .
+op f23 : S3 S1 -> Fi [ctor] .
+op f24 : S3 -> Ev [ctor] .
+eq valid(bag(f5(X0:S1, X1:S0, X2:S0),bag(f5(X0:S1, Y1:S0, Y2:S0),R:Bag))) = false .
+op f5has : Bag S1 -> Bool .
+eq f5has(bag(f5(X0:S1, X1:S0, X2:S0),R:Bag), X0:S1) = true .
+eq f5has(R:Bag, X0:S1) = false [owise] .
+op f5get1 : Bag S1 -> S0 .
+eq f5get1(bag(f5(X0:S1, X1:S0, X2:S0),R:Bag), X0:S1) = X1:S0 .
+op f5get2 : Bag S1 -> S0 .
+eq f5get2(bag(f5(X0:S1, X1:S0, X2:S0),R:Bag), X0:S1) = X2:S0 .
+eq valid(bag(f6(X0:S0, X1:S1, X2:Int),bag(f6(X0:S0, X1:S1, Y2:Int),R:Bag))) = false .
+op f6has : Bag S0 S1 -> Bool .
+eq f6has(bag(f6(X0:S0, X1:S1, X2:Int),R:Bag), X0:S0, X1:S1) = true .
+eq f6has(R:Bag, X0:S0, X1:S1) = false [owise] .
+op f6get2 : Bag S0 S1 -> Int .
+eq f6get2(bag(f6(X0:S0, X1:S1, X2:Int),R:Bag), X0:S0, X1:S1) = X2:Int .
+eq valid(bag(f7(X0:Int),bag(f7(Y0:Int),R:Bag))) = false .
+op f7has : Bag  -> Bool .
+eq f7has(bag(f7(X0:Int),R:Bag)) = true .
+eq f7has(R:Bag) = false [owise] .
+op f7get0 : Bag  -> Int .
+eq f7get0(bag(f7(X0:Int),R:Bag)) = X0:Int .
+eq valid(bag(f8(X0:S0, X1:S0, X2:S1, X3:Int),bag(f8(X0:S0, X1:S0, X2:S1, Y3:Int),R:Bag))) = false .
+op f8has : Bag S0 S0 S1 -> Bool .
+eq f8has(bag(f8(X0:S0, X1:S0, X2:S1, X3:Int),R:Bag), X0:S0, X1:S0, X2:S1) = true .
+eq f8has(R:Bag, X0:S0, X1:S0, X2:S1) = false [owise] .
+op f8get3 : Bag S0 S0 S1 -> Int .
+eq f8get3(bag(f8(X0:S0, X1:S0, X2:S1, X3:Int),R:Bag), X0:S0, X1:S0, X2:S1) = X3:Int .
+eq valid(bag(f19(X0:S0, X1:S1, X2:Int),bag(f19(X0:S0, X1:S1, Y2:Int),R:Bag))) = false .
+op f19has : Bag S0 S1 -> Bool .
+eq f19has(bag(f19(X0:S0, X1:S1, X2:Int),R:Bag), X0:S0, X1:S1) = true .
+eq f19has(R:Bag, X0:S0, X1:S1) = false [owise] .
+op f19get2 : Bag S0 S1 -> Int .
+eq f19get2(bag(f19(X0:S0, X1:S1, X2:Int),R:Bag), X0:S0, X1:S1) = X2:Int .
+eq valid(bag(f23(X0:S3, X1:S1),bag(f23(X0:S3, X1:S1),R:Bag))) = false .
+op f23has : Bag S3 S1 -> Bool .
+eq f23has(bag(f23(X0:S3, X1:S1),R:Bag), X0:S3, X1:S1) = true .
+eq f23has(R:Bag, X0:S3, X1:S1) = false [owise] .
+eq valid(R:Bag) = true [owise] .
+crl [r1v0] : world(B:Bool, Prev:Bag, Evts:Bag, bag(f5(V0:S1, V1:S0, V2:S0), bag(f7(V3:Int), bag(f8(V1:S0, V2:S0, V0:S1, V4:Int), bag(R:Bag, nilB)))), bag(F:Bag, nilB)) => world(true, bag(f5(V0:S1, V1:S0, V2:S0), bag(f7(V3:Int), bag(f8(V1:S0, V2:S0, V0:S1, V4:Int), bag(R:Bag, nilB)))), bag(f10(V1:S0, V0:S1, (V3:Int - V4:Int)), nilB), bag(f5(V0:S1, V1:S0, V2:S0), bag(f7(V3:Int), bag(f8(V1:S0, V2:S0, V0:S1, V4:Int), bag(R:Bag, nilB)))), F:Bag) if ((V3:Int >= V4:Int) and valid(bag(f5(V0:S1, V1:S0, V2:S0), bag(f7(V3:Int), bag(f8(V1:S0, V2:S0, V0:S1, V4:Int), bag(R:Bag, nilB)))))) = true .
+crl [r2v0] : world(B:Bool, Prev:Bag, Evts:Bag, bag(R:Bag, nilB), bag(F:Bag, nilB)) => world(true, bag(R:Bag, nilB), bag(f11(a0, a4, a0), nilB), bag(R:Bag, nilB), F:Bag) if (valid(bag(R:Bag, nilB))) = true .
+crl [r2v1] : world(B:Bool, Prev:Bag, Evts:Bag, bag(R:Bag, nilB), bag(F:Bag, nilB)) => world(true, bag(R:Bag, nilB), bag(f11(a0, a4, a1), nilB), bag(R:Bag, nilB), F:Bag) if (valid(bag(R:Bag, nilB))) = true .
+crl [r2v2] : world(B:Bool, Prev:Bag, Evts:Bag, bag(R:Bag, nilB), bag(F:Bag, nilB)) => world(true, bag(R:Bag, nilB), bag(f11(a1, a4, a0), nilB), bag(R:Bag, nilB), F:Bag) if (valid(bag(R:Bag, nilB))) = true .
+crl [r2v3] : world(B:Bool, Prev:Bag, Evts:Bag, bag(R:Bag, nilB), bag(F:Bag, nilB)) => world(true, bag(R:Bag, nilB), bag(f11(a1, a4, a1), nilB), bag(R:Bag, nilB), F:Bag) if (valid(bag(R:Bag, nilB))) = true .
+crl [r6v0] : world(B:Bool, Prev:Bag, Evts:Bag, bag(f5(V1:S1, V2:S0, V3:S0), bag(R:Bag, nilB)), bag(F:Bag, nilB)) => world(true, bag(f5(V1:S1, V2:S0, V3:S0), bag(R:Bag, nilB)), bag(f17(V2:S0, V1:S1), nilB), bag(f5(V1:S1, V2:S0, V3:S0), bag(R:Bag, nilB)), F:Bag) if ((V1:S1 == a2) and valid(bag(f5(V1:S1, V2:S0, V3:S0), bag(R:Bag, nilB)))) = true .
+crl [r6v1] : world(B:Bool, Prev:Bag, Evts:Bag, bag(f5(V1:S1, V2:S0, V3:S0), bag(R:Bag, nilB)), bag(F:Bag, nilB)) => world(true, bag(f5(V1:S1, V2:S0, V3:S0), bag(R:Bag, nilB)), bag(f17(V2:S0, V1:S1), nilB), bag(f5(V1:S1, V2:S0, V3:S0), bag(R:Bag, nilB)), F:Bag) if ((V1:S1 == a3) and valid(bag(f5(V1:S1, V2:S0, V3:S0), bag(R:Bag, nilB)))) = true .
+op init : -> World .
+eq init = world(false,bag(f5(a2, a0, a1), bag(f7(4), bag(f8(a0, a1, a2, 2), bag(f6(a0, a2, 10), bag(f6(a1, a2, 8), bag(f23(a5, a2), bag(f23(a6, a2), bag(f23(a7, a3), nilB)))))))),nilB,bag(f5(a2, a0, a1), bag(f7(4), bag(f8(a0, a1, a2, 2), bag(f6(a0, a2, 10), bag(f6(a1, a2, 8), bag(f23(a5, a2), bag(f23(a6, a2), bag(f23(a7, a3), nilB)))))))),nilB) .
+op a0 : -> S0 [ctor] .
+op a1 : -> S0 [ctor] .
+op a2 : -> S1 [ctor] .
+op a3 : -> S1 [ctor] .
+op a4 : -> S2 [ctor] .
+op a5 : -> S3 [ctor] .
+op a6 : -> S3 [ctor] .
+op a7 : -> S3 [ctor] .
+op a8 : -> S4 [ctor] .
+endm
+quit

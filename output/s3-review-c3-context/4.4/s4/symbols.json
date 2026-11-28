@@ -1,0 +1,90 @@
+{
+  "symbols": {
+    "Endpoint": "f0",
+    "Connection": "f1",
+    "Query": "f2",
+    "Transaction": "f3",
+    "ClosureReason": "f4",
+    "ConnectionPeers": "f5",
+    "IdleTimeoutAdvertisement": "f6",
+    "ObservationClock": "f7",
+    "LastPacketReceipt": "f8",
+    "IdleTimeoutNegotiation": "f9",
+    "ObserveIdleTime": "f10",
+    "PrepareQuery": "f11",
+    "CheckIdleTime": "f12",
+    "SufficientlyLower": "f13",
+    "SendQuery": "f14",
+    "EstablishConnection": "f15",
+    "TransportIdleExpired": "f16",
+    "ChooseDiscard": "f17",
+    "DiscardConnection": "f18",
+    "OutstandingQueryCount": "f19",
+    "ExplicitClose": "f20",
+    "CloseForReason": "f21",
+    "ConnectionFails": "f22",
+    "InProgressOn": "f23",
+    "AbandonTransaction": "f24"
+  },
+  "atoms": [
+    {
+      "sort": "Endpoint",
+      "value": "client",
+      "maude": "a0"
+    },
+    {
+      "sort": "Endpoint",
+      "value": "server",
+      "maude": "a1"
+    },
+    {
+      "sort": "Connection",
+      "value": "c1",
+      "maude": "a2"
+    },
+    {
+      "sort": "Connection",
+      "value": "c2",
+      "maude": "a3"
+    },
+    {
+      "sort": "Query",
+      "value": "q1",
+      "maude": "a4"
+    },
+    {
+      "sort": "Transaction",
+      "value": "t1",
+      "maude": "a5"
+    },
+    {
+      "sort": "Transaction",
+      "value": "t2",
+      "maude": "a6"
+    },
+    {
+      "sort": "Transaction",
+      "value": "t3",
+      "maude": "a7"
+    },
+    {
+      "sort": "ClosureReason",
+      "value": "error",
+      "maude": "a8"
+    }
+  ],
+  "rules": {
+    "r0": "NegotiateIdleTimeout",
+    "r1": "SampleClientIdleTime",
+    "r2": "ObserveQueryPreparation",
+    "r3": "EvaluateClientReuseCriterion",
+    "r4": "EstablishDoQConnection",
+    "r5": "SendDoQQuery",
+    "r6": "ObserveDiscardDecision",
+    "r7": "DiscardClientConnection",
+    "r8": "CloseClientConnectionNoError",
+    "r9": "CloseConnectionForOtherReason",
+    "r10": "ReportConnectionFailure",
+    "r11": "AbandonClientTransaction"
+  }
+}

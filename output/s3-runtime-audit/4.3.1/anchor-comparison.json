@@ -1,0 +1,2486 @@
+[
+  {
+    "anchor": "RFC9250:section-4.3.1-1:A1",
+    "source_unit": "/runs/0/candidate/semantic_units/0",
+    "strength": "MUST",
+    "hand_model": {
+      "section": "RFC9250:section-4.3.1",
+      "anchor": "RFC9250:section-4.3.1-1:A1",
+      "normative_strength": "MUST",
+      "handling": "finite",
+      "observation": "Path",
+      "unit_pointer": "/runs/3/candidate/semantic_units/0",
+      "norm_pointer": "/requirement/body/args/items/0/args/body/args/items/0",
+      "interpretation": "客户想取消在办查询时，对该事务所属的流发出 STOP_SENDING；终点是发出。",
+      "maude_check_ids": "stop-issued stop-flight",
+      "limit": "一次在办触发、无竞争结束；有限场景将义务解释为最终发出。"
+    },
+    "observations": [
+      {
+        "id": "query_link",
+        "node": "u0.n1",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "TransactionQuery",
+            "$transaction",
+            "$query"
+          ]
+        ]
+      },
+      {
+        "id": "stream_link",
+        "node": "u0.n4",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "TransactionStream",
+            "$transaction",
+            "$stream",
+            "$client",
+            "$server"
+          ]
+        ]
+      },
+      {
+        "id": "stop_target",
+        "node": "u0.n9",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "StopSendingTarget",
+            "$stop_sending",
+            "$client",
+            "$server",
+            "$stream"
+          ]
+        ]
+      },
+      {
+        "id": "outstanding",
+        "node": "u0.n17",
+        "at": "pre",
+        "term": [
+          "has",
+          [
+            "OutstandingQuery",
+            "$query",
+            "$client"
+          ]
+        ]
+      },
+      {
+        "id": "cancel_intent",
+        "node": "u0.n20",
+        "at": "pre",
+        "term": [
+          "has",
+          [
+            "WantsCancellation",
+            "$client",
+            [
+              "CancelQuery",
+              "$client",
+              "$query"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "stop_issued",
+        "node": "u0.n27",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "StopSendingIssued",
+            "$client",
+            "$stop_sending",
+            "$stream"
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u0.n1",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "query_link"
+        ]
+      },
+      {
+        "node": "u0.n4",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "stream_link"
+        ]
+      },
+      {
+        "node": "u0.n9",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "stop_target"
+        ]
+      },
+      {
+        "node": "u0.n15",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "always",
+          [
+            "body"
+          ]
+        ]
+      },
+      {
+        "node": "u0.n17",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "outstanding"
+        ]
+      },
+      {
+        "node": "u0.n20",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "cancel_intent"
+        ]
+      },
+      {
+        "node": "u0.n27",
+        "kinds": [
+          "Transition",
+          "Path"
+        ],
+        "test": [
+          "eventually",
+          [
+            "obs",
+            "stop_issued"
+          ]
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "close_for_cancellation_limits_with_excessive_load": [
+        "u1.n40: invalid rule use: u1.n40: expected a rule term pointer"
+      ],
+      "impose_rate_cancellation_limit": [
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+      ],
+      "impose_total_and_rate_cancellation_limits": [
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+      ],
+      "impose_total_cancellation_limit": [
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+      ],
+      "issue_server_abandonment_reset": [
+        "E is unknown",
+        "G is unknown",
+        "The purpose in L is a model-level indication, not a wire field or a processing-state update. The model lacks the server's response-to-reset decision state and scheduling, send-direction eligibility, and the outgoing reset representation. The known update includes creation of the target association for the new issuance. The fresh identity is for an actual new issuance only; the pre-trigger exceptions do not create a new reset."
+      ],
+      "issue_stop_sending": [
+        "E is unknown",
+        "G is unknown",
+        "The supplied vocabulary has no in-flight STOP_SENDING message or local QUIC send state. The known effects are creation of StopSendingTarget(request,client,server,stream) and IssuedStopSendingCode(client,request,code) at issuance, together with transmission carrying the same request, stream, and code. Send eligibility and the full atomic update are unresolved. Do not infer an OutstandingQuery or WantsCancellation guard from the obligation."
+      ],
+      "receive_client_reset": [
+        "E is unknown",
+        "G is unknown",
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u2.n15 contributes only its receipt event here. Add client RESET_STREAM issuance and pending transport delivery with request identity and actual wire fields, and specify receipt eligibility, consumption and receiver transport updates. ResetStreamTarget alone is not delivery. Client FIN history is not a receipt guard.",
+        "u2.n15: invalid rule use: u2.n15: missing source/parameter correspondence"
+      ],
+      "receive_stop_sending": [
+        "E is unknown",
+        "G is unknown",
+        "The match lists correlation records only; persistent issuance and target records cannot enable receipt. Add a pending transport delivery with the actual sent code and specify consumption, duplicate handling, and receiver-side transport effects. No DNS processing stop is implied by receipt alone."
+      ],
+      "u0": [
+        "Receipt requires an actual pending transport delivery, not just retained target and code records. Server DNS processing after receipt is not modeled; the lack of processing observations is not evidence of compliance. Client receipt and discard of an already-sent late response is also outside the supplied behavior.",
+        "The indexed requirement does not model how the client handles an incoming response after abandonment. u0.e5 says that a response already sent by the server is discarded by the client; STOP_SENDING does not retroactively suppress it.",
+        "The supplied rules do not identify entry to a cancellation attempt or distinguish a new attempt from retained WantsCancellation. Confirm the sampling boundary before treating repeated pre-state matches as distinct triggers. The issuance rule allocates the request fresh and does not yet produce its target or actual code record. The scope must correlate the intended logical request without requiring prior issuance or dropping a client obligation on an execution that never issues it.",
+        "u0.e5 supports client receipt followed by discard of an already-sent late answer, with no application delivery. Executing this path requires a response send and transport representation carrying the actual payload, a client receipt boundary, and a way to distinguish cancellation from ordinary completion after OutstandingQuery is gone. Server DNS continuation and cessation also lack local processing rules; the SHOULD NOT is not a guard."
+      ]
+    }
+  },
+  {
+    "anchor": "RFC9250:section-4.3.1-1:A2",
+    "source_unit": "/runs/0/candidate/semantic_units/0",
+    "strength": "SHOULD",
+    "hand_model": {
+      "section": "RFC9250:section-4.3.1",
+      "anchor": "RFC9250:section-4.3.1-1:A2",
+      "normative_strength": "SHOULD",
+      "handling": "partial",
+      "observation": "Transition",
+      "unit_pointer": "/runs/3/candidate/semantic_units/0",
+      "norm_pointer": "/requirement/body/args/items/0/args/body/args/items/1",
+      "interpretation": "在上述取消范围内，建议停止请求使用 DOQ_REQUEST_CANCELLED。",
+      "maude_check_ids": "stop-code stop-alt",
+      "limit": "展示发送码的两种选择；替代码是否提供合理偏离依据还取决于登记及特异性。"
+    },
+    "observations": [
+      {
+        "id": "query_link",
+        "node": "u0.n1",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "TransactionQuery",
+            "$transaction",
+            "$query"
+          ]
+        ]
+      },
+      {
+        "id": "stream_link",
+        "node": "u0.n4",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "TransactionStream",
+            "$transaction",
+            "$stream",
+            "$client",
+            "$server"
+          ]
+        ]
+      },
+      {
+        "id": "stop_target",
+        "node": "u0.n9",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "StopSendingTarget",
+            "$stop_sending",
+            "$client",
+            "$server",
+            "$stream"
+          ]
+        ]
+      },
+      {
+        "id": "outstanding",
+        "node": "u0.n17",
+        "at": "pre",
+        "term": [
+          "has",
+          [
+            "OutstandingQuery",
+            "$query",
+            "$client"
+          ]
+        ]
+      },
+      {
+        "id": "cancel_intent",
+        "node": "u0.n20",
+        "at": "pre",
+        "term": [
+          "has",
+          [
+            "WantsCancellation",
+            "$client",
+            [
+              "CancelQuery",
+              "$client",
+              "$query"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "default_issuance",
+        "node": "u0.n32",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "StopSendingIssued",
+            "$client",
+            "$stop_sending",
+            "$stream"
+          ]
+        ]
+      },
+      {
+        "id": "default_code",
+        "node": "u0.n32",
+        "at": "post",
+        "term": [
+          "has",
+          [
+            "IssuedStopSendingCode",
+            "$client",
+            "$stop_sending",
+            "DOQ_REQUEST_CANCELLED"
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u0.n1",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "query_link"
+        ]
+      },
+      {
+        "node": "u0.n4",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "stream_link"
+        ]
+      },
+      {
+        "node": "u0.n9",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "stop_target"
+        ]
+      },
+      {
+        "node": "u0.n15",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "always",
+          [
+            "body"
+          ]
+        ]
+      },
+      {
+        "node": "u0.n17",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "outstanding"
+        ]
+      },
+      {
+        "node": "u0.n20",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "cancel_intent"
+        ]
+      },
+      {
+        "node": "u0.n32",
+        "kinds": [
+          "Transition",
+          "Path"
+        ],
+        "test": [
+          "eventually",
+          [
+            "and",
+            [
+              "obs",
+              "default_issuance"
+            ],
+            [
+              "obs",
+              "default_code"
+            ]
+          ]
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "close_for_cancellation_limits_with_excessive_load": [
+        "u1.n40: invalid rule use: u1.n40: expected a rule term pointer"
+      ],
+      "impose_rate_cancellation_limit": [
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+      ],
+      "impose_total_and_rate_cancellation_limits": [
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+      ],
+      "impose_total_cancellation_limit": [
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+      ],
+      "issue_server_abandonment_reset": [
+        "E is unknown",
+        "G is unknown",
+        "The purpose in L is a model-level indication, not a wire field or a processing-state update. The model lacks the server's response-to-reset decision state and scheduling, send-direction eligibility, and the outgoing reset representation. The known update includes creation of the target association for the new issuance. The fresh identity is for an actual new issuance only; the pre-trigger exceptions do not create a new reset."
+      ],
+      "issue_stop_sending": [
+        "E is unknown",
+        "G is unknown",
+        "The supplied vocabulary has no in-flight STOP_SENDING message or local QUIC send state. The known effects are creation of StopSendingTarget(request,client,server,stream) and IssuedStopSendingCode(client,request,code) at issuance, together with transmission carrying the same request, stream, and code. Send eligibility and the full atomic update are unresolved. Do not infer an OutstandingQuery or WantsCancellation guard from the obligation."
+      ],
+      "receive_client_reset": [
+        "E is unknown",
+        "G is unknown",
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u2.n15 contributes only its receipt event here. Add client RESET_STREAM issuance and pending transport delivery with request identity and actual wire fields, and specify receipt eligibility, consumption and receiver transport updates. ResetStreamTarget alone is not delivery. Client FIN history is not a receipt guard.",
+        "u2.n15: invalid rule use: u2.n15: missing source/parameter correspondence"
+      ],
+      "receive_stop_sending": [
+        "E is unknown",
+        "G is unknown",
+        "The match lists correlation records only; persistent issuance and target records cannot enable receipt. Add a pending transport delivery with the actual sent code and specify consumption, duplicate handling, and receiver-side transport effects. No DNS processing stop is implied by receipt alone."
+      ],
+      "u0": [
+        "Receipt requires an actual pending transport delivery, not just retained target and code records. Server DNS processing after receipt is not modeled; the lack of processing observations is not evidence of compliance. Client receipt and discard of an already-sent late response is also outside the supplied behavior.",
+        "The indexed requirement does not model how the client handles an incoming response after abandonment. u0.e5 says that a response already sent by the server is discarded by the client; STOP_SENDING does not retroactively suppress it.",
+        "The supplied rules do not identify entry to a cancellation attempt or distinguish a new attempt from retained WantsCancellation. Confirm the sampling boundary before treating repeated pre-state matches as distinct triggers. The issuance rule allocates the request fresh and does not yet produce its target or actual code record. The scope must correlate the intended logical request without requiring prior issuance or dropping a client obligation on an execution that never issues it.",
+        "u0.e5 supports client receipt followed by discard of an already-sent late answer, with no application delivery. Executing this path requires a response send and transport representation carrying the actual payload, a client receipt boundary, and a way to distinguish cancellation from ordinary completion after OutstandingQuery is gone. Server DNS continuation and cessation also lack local processing rules; the SHOULD NOT is not a guard."
+      ],
+      "u0.n32": [
+        "u0.n32: compound observation lacks a C1-equivalent interpretation",
+        "u0.n32: observation default_issuance has no equivalent C1 binding"
+      ]
+    }
+  },
+  {
+    "anchor": "RFC9250:section-4.3.1-1:A3",
+    "source_unit": "/runs/0/candidate/semantic_units/0",
+    "strength": "MAY",
+    "hand_model": {
+      "section": "RFC9250:section-4.3.1",
+      "anchor": "RFC9250:section-4.3.1-1:A3",
+      "normative_strength": "MAY",
+      "handling": "permission",
+      "observation": "Policy/Transition",
+      "unit_pointer": "/runs/3/candidate/semantic_units/0",
+      "norm_pointer": "/requirement/body/args/items/0/args/body/args/items/2",
+      "interpretation": "允许对同一流使用比取消码更具体且按 §8.4 登记的码。",
+      "maude_check_ids": "stop-alt",
+      "limit": "能发出备选码；未从本次未交付的 §8.4 候选派生登记表。"
+    },
+    "observations": [
+      {
+        "id": "query_link",
+        "node": "u0.n1",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "TransactionQuery",
+            "$transaction",
+            "$query"
+          ]
+        ]
+      },
+      {
+        "id": "stream_link",
+        "node": "u0.n4",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "TransactionStream",
+            "$transaction",
+            "$stream",
+            "$client",
+            "$server"
+          ]
+        ]
+      },
+      {
+        "id": "stop_target",
+        "node": "u0.n9",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "StopSendingTarget",
+            "$stop_sending",
+            "$client",
+            "$server",
+            "$stream"
+          ]
+        ]
+      },
+      {
+        "id": "outstanding",
+        "node": "u0.n17",
+        "at": "pre",
+        "term": [
+          "has",
+          [
+            "OutstandingQuery",
+            "$query",
+            "$client"
+          ]
+        ]
+      },
+      {
+        "id": "cancel_intent",
+        "node": "u0.n20",
+        "at": "pre",
+        "term": [
+          "has",
+          [
+            "WantsCancellation",
+            "$client",
+            [
+              "CancelQuery",
+              "$client",
+              "$query"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "specificity",
+        "node": "u0.n39",
+        "at": "state",
+        "term": [
+          "MoreSpecificDoqCode",
+          "$specific_code",
+          "DOQ_REQUEST_CANCELLED"
+        ]
+      },
+      {
+        "id": "registration",
+        "node": "u0.n42",
+        "at": "state",
+        "term": [
+          "RegisteredDoqCode",
+          "$specific_code",
+          "DNS-over-QUIC Error Codes",
+          "RFC9250 Section 8.4"
+        ]
+      },
+      {
+        "id": "alternative_issuance",
+        "node": "u0.n46",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "StopSendingIssued",
+            "$client",
+            "$stop_sending",
+            "$stream"
+          ]
+        ]
+      },
+      {
+        "id": "alternative_code",
+        "node": "u0.n46",
+        "at": "post",
+        "term": [
+          "has",
+          [
+            "IssuedStopSendingCode",
+            "$client",
+            "$stop_sending",
+            "$specific_code"
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u0.n1",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "query_link"
+        ]
+      },
+      {
+        "node": "u0.n4",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "stream_link"
+        ]
+      },
+      {
+        "node": "u0.n9",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "stop_target"
+        ]
+      },
+      {
+        "node": "u0.n15",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "always",
+          [
+            "body"
+          ]
+        ]
+      },
+      {
+        "node": "u0.n17",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "outstanding"
+        ]
+      },
+      {
+        "node": "u0.n20",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "cancel_intent"
+        ]
+      },
+      {
+        "node": "u0.n39",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "specificity"
+        ]
+      },
+      {
+        "node": "u0.n42",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "registration"
+        ]
+      },
+      {
+        "node": "u0.n46",
+        "kinds": [
+          "Transition",
+          "Path"
+        ],
+        "test": [
+          "eventually",
+          [
+            "and",
+            [
+              "obs",
+              "alternative_issuance"
+            ],
+            [
+              "obs",
+              "alternative_code"
+            ]
+          ]
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "close_for_cancellation_limits_with_excessive_load": [
+        "u1.n40: invalid rule use: u1.n40: expected a rule term pointer"
+      ],
+      "impose_rate_cancellation_limit": [
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+      ],
+      "impose_total_and_rate_cancellation_limits": [
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+      ],
+      "impose_total_cancellation_limit": [
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+      ],
+      "issue_server_abandonment_reset": [
+        "E is unknown",
+        "G is unknown",
+        "The purpose in L is a model-level indication, not a wire field or a processing-state update. The model lacks the server's response-to-reset decision state and scheduling, send-direction eligibility, and the outgoing reset representation. The known update includes creation of the target association for the new issuance. The fresh identity is for an actual new issuance only; the pre-trigger exceptions do not create a new reset."
+      ],
+      "issue_stop_sending": [
+        "E is unknown",
+        "G is unknown",
+        "The supplied vocabulary has no in-flight STOP_SENDING message or local QUIC send state. The known effects are creation of StopSendingTarget(request,client,server,stream) and IssuedStopSendingCode(client,request,code) at issuance, together with transmission carrying the same request, stream, and code. Send eligibility and the full atomic update are unresolved. Do not infer an OutstandingQuery or WantsCancellation guard from the obligation."
+      ],
+      "receive_client_reset": [
+        "E is unknown",
+        "G is unknown",
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u2.n15 contributes only its receipt event here. Add client RESET_STREAM issuance and pending transport delivery with request identity and actual wire fields, and specify receipt eligibility, consumption and receiver transport updates. ResetStreamTarget alone is not delivery. Client FIN history is not a receipt guard.",
+        "u2.n15: invalid rule use: u2.n15: missing source/parameter correspondence"
+      ],
+      "receive_stop_sending": [
+        "E is unknown",
+        "G is unknown",
+        "The match lists correlation records only; persistent issuance and target records cannot enable receipt. Add a pending transport delivery with the actual sent code and specify consumption, duplicate handling, and receiver-side transport effects. No DNS processing stop is implied by receipt alone."
+      ],
+      "u0": [
+        "Receipt requires an actual pending transport delivery, not just retained target and code records. Server DNS processing after receipt is not modeled; the lack of processing observations is not evidence of compliance. Client receipt and discard of an already-sent late response is also outside the supplied behavior.",
+        "The indexed requirement does not model how the client handles an incoming response after abandonment. u0.e5 says that a response already sent by the server is discarded by the client; STOP_SENDING does not retroactively suppress it.",
+        "The supplied rules do not identify entry to a cancellation attempt or distinguish a new attempt from retained WantsCancellation. Confirm the sampling boundary before treating repeated pre-state matches as distinct triggers. The issuance rule allocates the request fresh and does not yet produce its target or actual code record. The scope must correlate the intended logical request without requiring prior issuance or dropping a client obligation on an execution that never issues it.",
+        "u0.e5 supports client receipt followed by discard of an already-sent late answer, with no application delivery. Executing this path requires a response send and transport representation carrying the actual payload, a client receipt boundary, and a way to distinguish cancellation from ordinary completion after OutstandingQuery is gone. Server DNS continuation and cessation also lack local processing rules; the SHOULD NOT is not a guard."
+      ],
+      "u0.n46": [
+        "u0.n46: compound observation lacks a C1-equivalent interpretation",
+        "u0.n46: observation alternative_issuance has no equivalent C1 binding"
+      ]
+    }
+  },
+  {
+    "anchor": "RFC9250:section-4.3.1-1:A4",
+    "source_unit": "/runs/0/candidate/semantic_units/0",
+    "strength": "MUST",
+    "hand_model": {
+      "section": "RFC9250:section-4.3.1",
+      "anchor": "RFC9250:section-4.3.1-1:A4",
+      "normative_strength": "MUST",
+      "handling": "finite",
+      "observation": "Path",
+      "unit_pointer": "/runs/3/candidate/semantic_units/0",
+      "norm_pointer": "/requirement/body/args/items/0/args/body/args/items/3",
+      "interpretation": "同一取消触发要求客户端放弃对应的 DNS 事务。",
+      "maude_check_ids": "stop-drop stop-flight cancel-race-trigger cancel-vs-reply",
+      "limit": "孤立取消场景履行；组合候选的普通接收与取消竞争时得到反例。需明示已触发取消的终态以及在途回复的丢弃语义。"
+    },
+    "observations": [
+      {
+        "id": "query_link",
+        "node": "u0.n1",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "TransactionQuery",
+            "$transaction",
+            "$query"
+          ]
+        ]
+      },
+      {
+        "id": "stream_link",
+        "node": "u0.n4",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "TransactionStream",
+            "$transaction",
+            "$stream",
+            "$client",
+            "$server"
+          ]
+        ]
+      },
+      {
+        "id": "stop_target",
+        "node": "u0.n9",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "StopSendingTarget",
+            "$stop_sending",
+            "$client",
+            "$server",
+            "$stream"
+          ]
+        ]
+      },
+      {
+        "id": "outstanding",
+        "node": "u0.n17",
+        "at": "pre",
+        "term": [
+          "has",
+          [
+            "OutstandingQuery",
+            "$query",
+            "$client"
+          ]
+        ]
+      },
+      {
+        "id": "cancel_intent",
+        "node": "u0.n20",
+        "at": "pre",
+        "term": [
+          "has",
+          [
+            "WantsCancellation",
+            "$client",
+            [
+              "CancelQuery",
+              "$client",
+              "$query"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "client_abandonment",
+        "node": "u0.n51",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "TransactionAbandoned",
+            "$client",
+            "$transaction"
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u0.n1",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "query_link"
+        ]
+      },
+      {
+        "node": "u0.n4",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "stream_link"
+        ]
+      },
+      {
+        "node": "u0.n9",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "stop_target"
+        ]
+      },
+      {
+        "node": "u0.n15",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "always",
+          [
+            "body"
+          ]
+        ]
+      },
+      {
+        "node": "u0.n17",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "outstanding"
+        ]
+      },
+      {
+        "node": "u0.n20",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "cancel_intent"
+        ]
+      },
+      {
+        "node": "u0.n51",
+        "kinds": [
+          "Transition",
+          "Path"
+        ],
+        "test": [
+          "eventually",
+          [
+            "obs",
+            "client_abandonment"
+          ]
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "close_for_cancellation_limits_with_excessive_load": [
+        "u1.n40: invalid rule use: u1.n40: expected a rule term pointer"
+      ],
+      "impose_rate_cancellation_limit": [
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+      ],
+      "impose_total_and_rate_cancellation_limits": [
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+      ],
+      "impose_total_cancellation_limit": [
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+      ],
+      "issue_server_abandonment_reset": [
+        "E is unknown",
+        "G is unknown",
+        "The purpose in L is a model-level indication, not a wire field or a processing-state update. The model lacks the server's response-to-reset decision state and scheduling, send-direction eligibility, and the outgoing reset representation. The known update includes creation of the target association for the new issuance. The fresh identity is for an actual new issuance only; the pre-trigger exceptions do not create a new reset."
+      ],
+      "issue_stop_sending": [
+        "E is unknown",
+        "G is unknown",
+        "The supplied vocabulary has no in-flight STOP_SENDING message or local QUIC send state. The known effects are creation of StopSendingTarget(request,client,server,stream) and IssuedStopSendingCode(client,request,code) at issuance, together with transmission carrying the same request, stream, and code. Send eligibility and the full atomic update are unresolved. Do not infer an OutstandingQuery or WantsCancellation guard from the obligation."
+      ],
+      "receive_client_reset": [
+        "E is unknown",
+        "G is unknown",
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u2.n15 contributes only its receipt event here. Add client RESET_STREAM issuance and pending transport delivery with request identity and actual wire fields, and specify receipt eligibility, consumption and receiver transport updates. ResetStreamTarget alone is not delivery. Client FIN history is not a receipt guard.",
+        "u2.n15: invalid rule use: u2.n15: missing source/parameter correspondence"
+      ],
+      "receive_stop_sending": [
+        "E is unknown",
+        "G is unknown",
+        "The match lists correlation records only; persistent issuance and target records cannot enable receipt. Add a pending transport delivery with the actual sent code and specify consumption, duplicate handling, and receiver-side transport effects. No DNS processing stop is implied by receipt alone."
+      ],
+      "u0": [
+        "Receipt requires an actual pending transport delivery, not just retained target and code records. Server DNS processing after receipt is not modeled; the lack of processing observations is not evidence of compliance. Client receipt and discard of an already-sent late response is also outside the supplied behavior.",
+        "The indexed requirement does not model how the client handles an incoming response after abandonment. u0.e5 says that a response already sent by the server is discarded by the client; STOP_SENDING does not retroactively suppress it.",
+        "The supplied rules do not identify entry to a cancellation attempt or distinguish a new attempt from retained WantsCancellation. Confirm the sampling boundary before treating repeated pre-state matches as distinct triggers. The issuance rule allocates the request fresh and does not yet produce its target or actual code record. The scope must correlate the intended logical request without requiring prior issuance or dropping a client obligation on an execution that never issues it.",
+        "u0.e5 supports client receipt followed by discard of an already-sent late answer, with no application delivery. Executing this path requires a response send and transport representation carrying the actual payload, a client receipt boundary, and a way to distinguish cancellation from ordinary completion after OutstandingQuery is gone. Server DNS continuation and cessation also lack local processing rules; the SHOULD NOT is not a guard."
+      ]
+    }
+  },
+  {
+    "anchor": "RFC9250:section-4.3.1-2:A1",
+    "source_unit": "/runs/0/candidate/semantic_units/0",
+    "strength": "SHOULD_NOT",
+    "hand_model": {
+      "section": "RFC9250:section-4.3.1",
+      "anchor": "RFC9250:section-4.3.1-2:A1",
+      "normative_strength": "SHOULD_NOT",
+      "handling": "finite",
+      "observation": "Transition/Path",
+      "unit_pointer": "/runs/3/candidate/semantic_units/0",
+      "norm_pointer": "/requirement/body/args/items/1/args/body",
+      "interpretation": "服务端已收到 STOP_SENDING 后，继续处理同一事务属于 SHOULD_NOT 下的偏离。",
+      "maude_check_ids": "stop-recv stop-continue stop-prohibit",
+      "limit": "有限模型中处理活动由开始和完成两类步骤表示。偏离未评价实现理由。"
+    },
+    "observations": [
+      {
+        "id": "query_link",
+        "node": "u0.n1",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "TransactionQuery",
+            "$transaction",
+            "$query"
+          ]
+        ]
+      },
+      {
+        "id": "stream_link",
+        "node": "u0.n4",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "TransactionStream",
+            "$transaction",
+            "$stream",
+            "$client",
+            "$server"
+          ]
+        ]
+      },
+      {
+        "id": "stop_target",
+        "node": "u0.n9",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "StopSendingTarget",
+            "$stop_sending",
+            "$client",
+            "$server",
+            "$stream"
+          ]
+        ]
+      },
+      {
+        "id": "stop_received",
+        "node": "u0.n55",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "StopSendingReceived",
+            "$server",
+            "$client",
+            "$stop_sending",
+            "$stream"
+          ]
+        ]
+      },
+      {
+        "id": "server_processing",
+        "node": "u0.n61",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "TransactionProcessingContinued",
+            "$server",
+            "$transaction"
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u0.n1",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "query_link"
+        ]
+      },
+      {
+        "node": "u0.n4",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "stream_link"
+        ]
+      },
+      {
+        "node": "u0.n9",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "stop_target"
+        ]
+      },
+      {
+        "node": "u0.n54",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "always",
+          [
+            "body"
+          ]
+        ]
+      },
+      {
+        "node": "u0.n55",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "stop_received"
+        ]
+      },
+      {
+        "node": "u0.n61",
+        "kinds": [
+          "Transition",
+          "Path"
+        ],
+        "test": [
+          "eventually",
+          [
+            "obs",
+            "server_processing"
+          ]
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "close_for_cancellation_limits_with_excessive_load": [
+        "u1.n40: invalid rule use: u1.n40: expected a rule term pointer"
+      ],
+      "impose_rate_cancellation_limit": [
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+      ],
+      "impose_total_and_rate_cancellation_limits": [
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+      ],
+      "impose_total_cancellation_limit": [
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+      ],
+      "issue_server_abandonment_reset": [
+        "E is unknown",
+        "G is unknown",
+        "The purpose in L is a model-level indication, not a wire field or a processing-state update. The model lacks the server's response-to-reset decision state and scheduling, send-direction eligibility, and the outgoing reset representation. The known update includes creation of the target association for the new issuance. The fresh identity is for an actual new issuance only; the pre-trigger exceptions do not create a new reset."
+      ],
+      "issue_stop_sending": [
+        "E is unknown",
+        "G is unknown",
+        "The supplied vocabulary has no in-flight STOP_SENDING message or local QUIC send state. The known effects are creation of StopSendingTarget(request,client,server,stream) and IssuedStopSendingCode(client,request,code) at issuance, together with transmission carrying the same request, stream, and code. Send eligibility and the full atomic update are unresolved. Do not infer an OutstandingQuery or WantsCancellation guard from the obligation."
+      ],
+      "receive_client_reset": [
+        "E is unknown",
+        "G is unknown",
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u2.n15 contributes only its receipt event here. Add client RESET_STREAM issuance and pending transport delivery with request identity and actual wire fields, and specify receipt eligibility, consumption and receiver transport updates. ResetStreamTarget alone is not delivery. Client FIN history is not a receipt guard.",
+        "u2.n15: invalid rule use: u2.n15: missing source/parameter correspondence"
+      ],
+      "receive_stop_sending": [
+        "E is unknown",
+        "G is unknown",
+        "The match lists correlation records only; persistent issuance and target records cannot enable receipt. Add a pending transport delivery with the actual sent code and specify consumption, duplicate handling, and receiver-side transport effects. No DNS processing stop is implied by receipt alone."
+      ],
+      "u0": [
+        "Receipt requires an actual pending transport delivery, not just retained target and code records. Server DNS processing after receipt is not modeled; the lack of processing observations is not evidence of compliance. Client receipt and discard of an already-sent late response is also outside the supplied behavior.",
+        "The indexed requirement does not model how the client handles an incoming response after abandonment. u0.e5 says that a response already sent by the server is discarded by the client; STOP_SENDING does not retroactively suppress it.",
+        "The supplied rules do not identify entry to a cancellation attempt or distinguish a new attempt from retained WantsCancellation. Confirm the sampling boundary before treating repeated pre-state matches as distinct triggers. The issuance rule allocates the request fresh and does not yet produce its target or actual code record. The scope must correlate the intended logical request without requiring prior issuance or dropping a client obligation on an execution that never issues it.",
+        "u0.e5 supports client receipt followed by discard of an already-sent late answer, with no application delivery. Executing this path requires a response send and transport representation carrying the actual payload, a client receipt boundary, and a way to distinguish cancellation from ordinary completion after OutstandingQuery is gone. Server DNS continuation and cessation also lack local processing rules; the SHOULD NOT is not a guard."
+      ],
+      "u0.n61": [
+        "TransactionProcessingContinued: event boundary has no established producer"
+      ]
+    }
+  },
+  {
+    "anchor": "RFC9250:section-4.3.1-3:A1",
+    "source_unit": "/runs/0/candidate/semantic_units/1",
+    "strength": "MAY",
+    "hand_model": {
+      "section": "RFC9250:section-4.3.1",
+      "anchor": "RFC9250:section-4.3.1-3:A1",
+      "normative_strength": "MAY",
+      "handling": "permission",
+      "observation": "Policy",
+      "unit_pointer": "/runs/3/candidate/semantic_units/1",
+      "norm_pointer": "/requirement/body/args/items/0",
+      "interpretation": "服务端可按取消请求总量或速率设置限制，保留可选、指标和归属。",
+      "maude_check_ids": "",
+      "limit": "总量/速率窗口和阈值由实现策略提供；未规定数字。"
+    },
+    "observations": [
+      {
+        "id": "server_connection",
+        "node": "u1.n1",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "ServerConnection",
+            "$server",
+            "$connection"
+          ]
+        ]
+      },
+      {
+        "id": "policy_scope",
+        "node": "u1.n4",
+        "at": "post",
+        "term": [
+          "has",
+          [
+            "CancellationPolicyScope",
+            "$limits",
+            "$cancellation_requests",
+            "$server"
+          ]
+        ]
+      },
+      {
+        "id": "policy_imposed",
+        "node": "u1.n10",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "CancellationLimitsImposed",
+            "$server",
+            "$limits"
+          ]
+        ]
+      },
+      {
+        "id": "imposed_scope",
+        "node": "u1.n10",
+        "at": "post",
+        "term": [
+          "has",
+          [
+            "CancellationPolicyScope",
+            "$limits",
+            "$cancellation_requests",
+            "$server"
+          ]
+        ]
+      },
+      {
+        "id": "total_selected",
+        "node": "u1.n14",
+        "at": "post",
+        "term": [
+          "has",
+          [
+            "CancellationMetricLimited",
+            "$limits",
+            [
+              "TotalCancellationMetric",
+              "$cancellation_requests"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "rate_selected",
+        "node": "u1.n16",
+        "at": "post",
+        "term": [
+          "has",
+          [
+            "CancellationMetricLimited",
+            "$limits",
+            [
+              "CancellationRateMetric",
+              "$cancellation_requests"
+            ]
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u1.n1",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "server_connection"
+        ]
+      },
+      {
+        "node": "u1.n4",
+        "kinds": [
+          "State",
+          "Policy"
+        ],
+        "test": [
+          "obs",
+          "policy_scope"
+        ]
+      },
+      {
+        "node": "u1.n10",
+        "kinds": [
+          "Policy",
+          "Transition"
+        ],
+        "test": [
+          "and",
+          [
+            "obs",
+            "policy_imposed"
+          ],
+          [
+            "obs",
+            "imposed_scope"
+          ],
+          [
+            "child",
+            "u1.n13"
+          ]
+        ]
+      },
+      {
+        "node": "u1.n14",
+        "kinds": [
+          "Policy"
+        ],
+        "test": [
+          "obs",
+          "total_selected"
+        ]
+      },
+      {
+        "node": "u1.n16",
+        "kinds": [
+          "Policy"
+        ],
+        "test": [
+          "obs",
+          "rate_selected"
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "close_for_cancellation_limits_with_excessive_load": [
+        "u1.n40: invalid rule use: u1.n40: expected a rule term pointer"
+      ],
+      "impose_rate_cancellation_limit": [
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+      ],
+      "impose_total_and_rate_cancellation_limits": [
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+      ],
+      "impose_total_cancellation_limit": [
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+      ],
+      "issue_server_abandonment_reset": [
+        "E is unknown",
+        "G is unknown",
+        "The purpose in L is a model-level indication, not a wire field or a processing-state update. The model lacks the server's response-to-reset decision state and scheduling, send-direction eligibility, and the outgoing reset representation. The known update includes creation of the target association for the new issuance. The fresh identity is for an actual new issuance only; the pre-trigger exceptions do not create a new reset."
+      ],
+      "issue_stop_sending": [
+        "E is unknown",
+        "G is unknown",
+        "The supplied vocabulary has no in-flight STOP_SENDING message or local QUIC send state. The known effects are creation of StopSendingTarget(request,client,server,stream) and IssuedStopSendingCode(client,request,code) at issuance, together with transmission carrying the same request, stream, and code. Send eligibility and the full atomic update are unresolved. Do not infer an OutstandingQuery or WantsCancellation guard from the obligation."
+      ],
+      "receive_client_reset": [
+        "E is unknown",
+        "G is unknown",
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u2.n15 contributes only its receipt event here. Add client RESET_STREAM issuance and pending transport delivery with request identity and actual wire fields, and specify receipt eligibility, consumption and receiver transport updates. ResetStreamTarget alone is not delivery. Client FIN history is not a receipt guard.",
+        "u2.n15: invalid rule use: u2.n15: missing source/parameter correspondence"
+      ],
+      "receive_stop_sending": [
+        "E is unknown",
+        "G is unknown",
+        "The match lists correlation records only; persistent issuance and target records cannot enable receipt. Add a pending transport delivery with the actual sent code and specify consumption, duplicate handling, and receiver-side transport effects. No DNS processing stop is implied by receipt alone."
+      ],
+      "u1": [
+        "Close initiation does not model transport delivery of a close, peer observation, connection teardown, or effects on ongoing transactions. The retained initiation records are used at the issuance boundary, not as evidence of those later effects.",
+        "The imposition rules do not measure requests or produce CancellationLimitsEncountered. Enforcement requires supplied, connection-attributed decision observations or additional rules for counted occurrences, time, thresholds, and applicability. No per-connection counting scope is inferred from the close decision.",
+        "The imposition rules select metrics but do not compute or attribute a limit outcome. Without supplied decision observations or an enforcement model, the applicability of the connection-close permission cannot be determined from cancellation traffic.",
+        "The indexed text does not specify the policy's counting, rate estimation, or enforcement mechanism. Computing the encountered condition requires the concrete policy and observations, or a supplied observation of the policy outcome."
+      ],
+      "u1.n10": [
+        "u1.n10: observation imposed_scope has no equivalent C1 binding",
+        "u1.n10: observation policy_imposed has no equivalent C1 binding"
+      ],
+      "u1.n14": [
+        "u1.n14: compound observation lacks a C1-equivalent interpretation",
+        "u1.n14: observation total_selected has no equivalent C1 binding"
+      ],
+      "u1.n16": [
+        "u1.n16: compound observation lacks a C1-equivalent interpretation",
+        "u1.n16: observation rate_selected has no equivalent C1 binding"
+      ]
+    }
+  },
+  {
+    "anchor": "RFC9250:section-4.3.1-3:A2",
+    "source_unit": "/runs/0/candidate/semantic_units/1",
+    "strength": "MAY",
+    "hand_model": {
+      "section": "RFC9250:section-4.3.1",
+      "anchor": "RFC9250:section-4.3.1-3:A2",
+      "normative_strength": "MAY",
+      "handling": "permission",
+      "observation": "Transition",
+      "unit_pointer": "/runs/3/candidate/semantic_units/1",
+      "norm_pointer": "/requirement/body/args/items/1/args/body/args/items/0",
+      "interpretation": "同一连接已遭遇限制时允许关闭。",
+      "maude_check_ids": "limit-close limit-stay",
+      "limit": "是否触发限额以外部事件给定。"
+    },
+    "observations": [
+      {
+        "id": "server_connection",
+        "node": "u1.n1",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "ServerConnection",
+            "$server",
+            "$connection"
+          ]
+        ]
+      },
+      {
+        "id": "policy_scope",
+        "node": "u1.n4",
+        "at": "post",
+        "term": [
+          "has",
+          [
+            "CancellationPolicyScope",
+            "$limits",
+            "$cancellation_requests",
+            "$server"
+          ]
+        ]
+      },
+      {
+        "id": "limit_encountered",
+        "node": "u1.n19",
+        "at": "pre",
+        "term": [
+          "has",
+          [
+            "CancellationLimitsEncountered",
+            "$limits",
+            "$server",
+            "$connection"
+          ]
+        ]
+      },
+      {
+        "id": "close_issued",
+        "node": "u1.n25",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "ConnectionCloseIssued",
+            [
+              "CloseConnection",
+              "$server",
+              "$connection"
+            ]
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u1.n1",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "server_connection"
+        ]
+      },
+      {
+        "node": "u1.n4",
+        "kinds": [
+          "State",
+          "Policy"
+        ],
+        "test": [
+          "obs",
+          "policy_scope"
+        ]
+      },
+      {
+        "node": "u1.n19",
+        "kinds": [
+          "Policy",
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "limit_encountered"
+        ]
+      },
+      {
+        "node": "u1.n25",
+        "kinds": [
+          "Policy",
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "close_issued"
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "close_for_cancellation_limits_with_excessive_load": [
+        "u1.n40: invalid rule use: u1.n40: expected a rule term pointer"
+      ],
+      "impose_rate_cancellation_limit": [
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+      ],
+      "impose_total_and_rate_cancellation_limits": [
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+      ],
+      "impose_total_cancellation_limit": [
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+      ],
+      "issue_server_abandonment_reset": [
+        "E is unknown",
+        "G is unknown",
+        "The purpose in L is a model-level indication, not a wire field or a processing-state update. The model lacks the server's response-to-reset decision state and scheduling, send-direction eligibility, and the outgoing reset representation. The known update includes creation of the target association for the new issuance. The fresh identity is for an actual new issuance only; the pre-trigger exceptions do not create a new reset."
+      ],
+      "issue_stop_sending": [
+        "E is unknown",
+        "G is unknown",
+        "The supplied vocabulary has no in-flight STOP_SENDING message or local QUIC send state. The known effects are creation of StopSendingTarget(request,client,server,stream) and IssuedStopSendingCode(client,request,code) at issuance, together with transmission carrying the same request, stream, and code. Send eligibility and the full atomic update are unresolved. Do not infer an OutstandingQuery or WantsCancellation guard from the obligation."
+      ],
+      "receive_client_reset": [
+        "E is unknown",
+        "G is unknown",
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u2.n15 contributes only its receipt event here. Add client RESET_STREAM issuance and pending transport delivery with request identity and actual wire fields, and specify receipt eligibility, consumption and receiver transport updates. ResetStreamTarget alone is not delivery. Client FIN history is not a receipt guard.",
+        "u2.n15: invalid rule use: u2.n15: missing source/parameter correspondence"
+      ],
+      "receive_stop_sending": [
+        "E is unknown",
+        "G is unknown",
+        "The match lists correlation records only; persistent issuance and target records cannot enable receipt. Add a pending transport delivery with the actual sent code and specify consumption, duplicate handling, and receiver-side transport effects. No DNS processing stop is implied by receipt alone."
+      ],
+      "u1": [
+        "Close initiation does not model transport delivery of a close, peer observation, connection teardown, or effects on ongoing transactions. The retained initiation records are used at the issuance boundary, not as evidence of those later effects.",
+        "The imposition rules do not measure requests or produce CancellationLimitsEncountered. Enforcement requires supplied, connection-attributed decision observations or additional rules for counted occurrences, time, thresholds, and applicability. No per-connection counting scope is inferred from the close decision.",
+        "The imposition rules select metrics but do not compute or attribute a limit outcome. Without supplied decision observations or an enforcement model, the applicability of the connection-close permission cannot be determined from cancellation traffic.",
+        "The indexed text does not specify the policy's counting, rate estimation, or enforcement mechanism. Computing the encountered condition requires the concrete policy and observations, or a supplied observation of the policy outcome."
+      ]
+    }
+  },
+  {
+    "anchor": "RFC9250:section-4.3.1-3:A3",
+    "source_unit": "/runs/0/candidate/semantic_units/1",
+    "strength": "MAY",
+    "hand_model": {
+      "section": "RFC9250:section-4.3.1",
+      "anchor": "RFC9250:section-4.3.1-3:A3",
+      "normative_strength": "MAY",
+      "handling": "permission",
+      "observation": "Policy/Transition",
+      "unit_pointer": "/runs/3/candidate/semantic_units/1",
+      "norm_pointer": "/requirement/body/args/items/1/args/body/args/items/1/args/body",
+      "interpretation": "已因限额选择关闭且愿帮助调试时，可以使用 DOQ_EXCESSIVE_LOAD。",
+      "maude_check_ids": "limit-close",
+      "limit": ""
+    },
+    "observations": [
+      {
+        "id": "server_connection",
+        "node": "u1.n1",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "ServerConnection",
+            "$server",
+            "$connection"
+          ]
+        ]
+      },
+      {
+        "id": "policy_scope",
+        "node": "u1.n4",
+        "at": "post",
+        "term": [
+          "has",
+          [
+            "CancellationPolicyScope",
+            "$limits",
+            "$cancellation_requests",
+            "$server"
+          ]
+        ]
+      },
+      {
+        "id": "limit_encountered",
+        "node": "u1.n19",
+        "at": "pre",
+        "term": [
+          "has",
+          [
+            "CancellationLimitsEncountered",
+            "$limits",
+            "$server",
+            "$connection"
+          ]
+        ]
+      },
+      {
+        "id": "close_reason",
+        "node": "u1.n30",
+        "at": "post",
+        "term": [
+          "has",
+          [
+            "ClosingForCancellationLimits",
+            "$server",
+            "$connection",
+            "$limits"
+          ]
+        ]
+      },
+      {
+        "id": "debugging_intent",
+        "node": "u1.n34",
+        "at": "pre",
+        "term": [
+          "has",
+          [
+            "WantsDebuggingHelp",
+            "$server",
+            [
+              "HelpClientDebugging",
+              "$server",
+              "$connection"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "close_code",
+        "node": "u1.n40",
+        "at": "post",
+        "term": [
+          "has",
+          [
+            "IssuedConnectionCloseCode",
+            [
+              "CloseConnection",
+              "$server",
+              "$connection"
+            ],
+            "DOQ_EXCESSIVE_LOAD"
+          ]
+        ]
+      },
+      {
+        "id": "coded_close_issued",
+        "node": "u1.n42",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "ConnectionCloseIssued",
+            [
+              "CloseConnection",
+              "$server",
+              "$connection"
+            ]
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u1.n1",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "server_connection"
+        ]
+      },
+      {
+        "node": "u1.n4",
+        "kinds": [
+          "State",
+          "Policy"
+        ],
+        "test": [
+          "obs",
+          "policy_scope"
+        ]
+      },
+      {
+        "node": "u1.n19",
+        "kinds": [
+          "Policy",
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "limit_encountered"
+        ]
+      },
+      {
+        "node": "u1.n30",
+        "kinds": [
+          "Policy",
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "close_reason"
+        ]
+      },
+      {
+        "node": "u1.n34",
+        "kinds": [
+          "Policy"
+        ],
+        "test": [
+          "obs",
+          "debugging_intent"
+        ]
+      },
+      {
+        "node": "u1.n40",
+        "kinds": [
+          "Policy",
+          "Transition"
+        ],
+        "test": [
+          "and",
+          [
+            "child",
+            "u1.n42"
+          ],
+          [
+            "obs",
+            "close_code"
+          ]
+        ]
+      },
+      {
+        "node": "u1.n42",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "coded_close_issued"
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "close_for_cancellation_limits_with_excessive_load": [
+        "u1.n40: invalid rule use: u1.n40: expected a rule term pointer"
+      ],
+      "impose_rate_cancellation_limit": [
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+      ],
+      "impose_total_and_rate_cancellation_limits": [
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+      ],
+      "impose_total_cancellation_limit": [
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+      ],
+      "issue_server_abandonment_reset": [
+        "E is unknown",
+        "G is unknown",
+        "The purpose in L is a model-level indication, not a wire field or a processing-state update. The model lacks the server's response-to-reset decision state and scheduling, send-direction eligibility, and the outgoing reset representation. The known update includes creation of the target association for the new issuance. The fresh identity is for an actual new issuance only; the pre-trigger exceptions do not create a new reset."
+      ],
+      "issue_stop_sending": [
+        "E is unknown",
+        "G is unknown",
+        "The supplied vocabulary has no in-flight STOP_SENDING message or local QUIC send state. The known effects are creation of StopSendingTarget(request,client,server,stream) and IssuedStopSendingCode(client,request,code) at issuance, together with transmission carrying the same request, stream, and code. Send eligibility and the full atomic update are unresolved. Do not infer an OutstandingQuery or WantsCancellation guard from the obligation."
+      ],
+      "receive_client_reset": [
+        "E is unknown",
+        "G is unknown",
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u2.n15 contributes only its receipt event here. Add client RESET_STREAM issuance and pending transport delivery with request identity and actual wire fields, and specify receipt eligibility, consumption and receiver transport updates. ResetStreamTarget alone is not delivery. Client FIN history is not a receipt guard.",
+        "u2.n15: invalid rule use: u2.n15: missing source/parameter correspondence"
+      ],
+      "receive_stop_sending": [
+        "E is unknown",
+        "G is unknown",
+        "The match lists correlation records only; persistent issuance and target records cannot enable receipt. Add a pending transport delivery with the actual sent code and specify consumption, duplicate handling, and receiver-side transport effects. No DNS processing stop is implied by receipt alone."
+      ],
+      "u1": [
+        "Close initiation does not model transport delivery of a close, peer observation, connection teardown, or effects on ongoing transactions. The retained initiation records are used at the issuance boundary, not as evidence of those later effects.",
+        "The imposition rules do not measure requests or produce CancellationLimitsEncountered. Enforcement requires supplied, connection-attributed decision observations or additional rules for counted occurrences, time, thresholds, and applicability. No per-connection counting scope is inferred from the close decision.",
+        "The imposition rules select metrics but do not compute or attribute a limit outcome. Without supplied decision observations or an enforcement model, the applicability of the connection-close permission cannot be determined from cancellation traffic.",
+        "The indexed text does not specify the policy's counting, rate estimation, or enforcement mechanism. Computing the encountered condition requires the concrete policy and observations, or a supplied observation of the policy outcome."
+      ],
+      "u1.n40": [
+        "u1.n40: observation close_code has no equivalent C1 binding"
+      ],
+      "u1.n42": [
+        "u1.n42: compound observation lacks a C1-equivalent interpretation",
+        "u1.n42: observation coded_close_issued has no equivalent C1 binding"
+      ]
+    }
+  },
+  {
+    "anchor": "RFC9250:section-4.3.1-5:A1",
+    "source_unit": "/runs/0/candidate/semantic_units/2",
+    "strength": "MUST_NOT",
+    "hand_model": {
+      "section": "RFC9250:section-4.3.1",
+      "anchor": "RFC9250:section-4.3.1-5:A1",
+      "normative_strength": "MUST_NOT",
+      "handling": "finite",
+      "observation": "Transition/Path",
+      "unit_pointer": "/runs/3/candidate/semantic_units/2",
+      "norm_pointer": "/requirement/body/args/body/args/items/0",
+      "interpretation": "客户端 RESET 早于该流客户端 FIN 被服务端收到后，禁止继续处理相关事务。",
+      "maude_check_ids": "reset-continue",
+      "limit": "以服务端可观察到的顺序绑定，处理动作包括开始和完成。"
+    },
+    "observations": [
+      {
+        "id": "stream_link",
+        "node": "u2.n1",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "TransactionStream",
+            "$transaction",
+            "$stream",
+            "$client",
+            "$server"
+          ]
+        ]
+      },
+      {
+        "id": "client_reset_target",
+        "node": "u2.n6",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "ResetStreamTarget",
+            "$client_reset",
+            "$client",
+            "$stream"
+          ]
+        ]
+      },
+      {
+        "id": "server_reset_target",
+        "node": "u2.n10",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "ResetStreamTarget",
+            "$server_reset",
+            "$server",
+            "$stream"
+          ]
+        ]
+      },
+      {
+        "id": "reset_received",
+        "node": "u2.n15",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "ResetStreamReceived",
+            "$server",
+            "$client",
+            "$client_reset"
+          ]
+        ]
+      },
+      {
+        "id": "client_fin_prior",
+        "node": "u2.n15",
+        "at": "pre",
+        "term": [
+          "has",
+          [
+            "StreamFinIndicatedSoFar",
+            "$client",
+            "$stream"
+          ]
+        ]
+      },
+      {
+        "id": "client_fin_now",
+        "node": "u2.n19",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "StreamFinIndicated",
+            "$client",
+            "$stream"
+          ]
+        ]
+      },
+      {
+        "id": "server_processing",
+        "node": "u2.n24",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "TransactionProcessingContinued",
+            "$server",
+            "$transaction"
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u2.n1",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "stream_link"
+        ]
+      },
+      {
+        "node": "u2.n6",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "client_reset_target"
+        ]
+      },
+      {
+        "node": "u2.n10",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "server_reset_target"
+        ]
+      },
+      {
+        "node": "u2.n14",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "always",
+          [
+            "body"
+          ]
+        ]
+      },
+      {
+        "node": "u2.n15",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "and",
+          [
+            "obs",
+            "reset_received"
+          ],
+          [
+            "not",
+            [
+              "obs",
+              "client_fin_prior"
+            ]
+          ],
+          [
+            "not",
+            [
+              "child",
+              "u2.n19"
+            ]
+          ]
+        ]
+      },
+      {
+        "node": "u2.n19",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "client_fin_now"
+        ]
+      },
+      {
+        "node": "u2.n24",
+        "kinds": [
+          "Transition",
+          "Path"
+        ],
+        "test": [
+          "eventually",
+          [
+            "obs",
+            "server_processing"
+          ]
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "close_for_cancellation_limits_with_excessive_load": [
+        "u1.n40: invalid rule use: u1.n40: expected a rule term pointer"
+      ],
+      "impose_rate_cancellation_limit": [
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+      ],
+      "impose_total_and_rate_cancellation_limits": [
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+      ],
+      "impose_total_cancellation_limit": [
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+      ],
+      "issue_server_abandonment_reset": [
+        "E is unknown",
+        "G is unknown",
+        "The purpose in L is a model-level indication, not a wire field or a processing-state update. The model lacks the server's response-to-reset decision state and scheduling, send-direction eligibility, and the outgoing reset representation. The known update includes creation of the target association for the new issuance. The fresh identity is for an actual new issuance only; the pre-trigger exceptions do not create a new reset."
+      ],
+      "issue_stop_sending": [
+        "E is unknown",
+        "G is unknown",
+        "The supplied vocabulary has no in-flight STOP_SENDING message or local QUIC send state. The known effects are creation of StopSendingTarget(request,client,server,stream) and IssuedStopSendingCode(client,request,code) at issuance, together with transmission carrying the same request, stream, and code. Send eligibility and the full atomic update are unresolved. Do not infer an OutstandingQuery or WantsCancellation guard from the obligation."
+      ],
+      "receive_client_reset": [
+        "E is unknown",
+        "G is unknown",
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u2.n15 contributes only its receipt event here. Add client RESET_STREAM issuance and pending transport delivery with request identity and actual wire fields, and specify receipt eligibility, consumption and receiver transport updates. ResetStreamTarget alone is not delivery. Client FIN history is not a receipt guard.",
+        "u2.n15: invalid rule use: u2.n15: missing source/parameter correspondence"
+      ],
+      "receive_stop_sending": [
+        "E is unknown",
+        "G is unknown",
+        "The match lists correlation records only; persistent issuance and target records cannot enable receipt. Add a pending transport delivery with the actual sent code and specify consumption, duplicate handling, and receiver-side transport effects. No DNS processing stop is implied by receipt alone."
+      ],
+      "u2": [
+        "Add or supply directional FIN indication and history, prior server reset issuance with its cause, response completion, and server DNS processing observations. Evaluate the two exceptions in the pre-trigger state, including the conjunction of response sent and server FIN indicated. The strict pre-client-FIN trigger and the exceptions remain independent normative tests; they neither disable RESET_STREAM receipt nor establish an atomic receipt, abandonment, and reset-issuance mechanism.",
+        "Client reset delivery, directional FIN history, prior server reset cause, response completion, and continued DNS processing need rules or correlated observations. The missing history and processing mechanisms do not establish that their events are absent.",
+        "The server reset may be an already-issued reset for the first exception or a fresh reset for fulfillment. The new-issuance rule does not produce the target association or correlate issuance to a triggering receipt. Resolve scope binding so a missing server reset cannot exclude the receipt from the no-processing check or make the issuance obligation vacuous."
+      ],
+      "u2.n15": [
+        "StreamFinIndicated: event boundary has no established producer",
+        "u2.n15: observation client_fin_prior has no equivalent C1 binding",
+        "u2.n15: observation reset_received has no equivalent C1 binding"
+      ],
+      "u2.n19": [
+        "StreamFinIndicated: event boundary has no established producer"
+      ],
+      "u2.n24": [
+        "TransactionProcessingContinued: event boundary has no established producer"
+      ]
+    }
+  },
+  {
+    "anchor": "RFC9250:section-4.3.1-5:A2",
+    "source_unit": "/runs/0/candidate/semantic_units/2",
+    "strength": "MUST",
+    "hand_model": {
+      "section": "RFC9250:section-4.3.1",
+      "anchor": "RFC9250:section-4.3.1-5:A2",
+      "normative_strength": "MUST",
+      "handling": "finite",
+      "observation": "Path",
+      "unit_pointer": "/runs/3/candidate/semantic_units/2",
+      "norm_pointer": "/requirement/body/args/body/args/items/1/args/body",
+      "interpretation": "相同触发下须从服务端发 RESET 指示放弃，保留已因其他原因重置或已发送响应且指示服务端 FIN 的例外。",
+      "maude_check_ids": "reset-basic reset-fin-only reset-prior reset-except reset-issue reset-exempt-scope",
+      "limit": "流历史作为场景前态给出；例外解除本条的积极义务。"
+    },
+    "observations": [
+      {
+        "id": "stream_link",
+        "node": "u2.n1",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "TransactionStream",
+            "$transaction",
+            "$stream",
+            "$client",
+            "$server"
+          ]
+        ]
+      },
+      {
+        "id": "client_reset_target",
+        "node": "u2.n6",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "ResetStreamTarget",
+            "$client_reset",
+            "$client",
+            "$stream"
+          ]
+        ]
+      },
+      {
+        "id": "server_reset_target",
+        "node": "u2.n10",
+        "at": "state",
+        "term": [
+          "has",
+          [
+            "ResetStreamTarget",
+            "$server_reset",
+            "$server",
+            "$stream"
+          ]
+        ]
+      },
+      {
+        "id": "reset_received",
+        "node": "u2.n15",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "ResetStreamReceived",
+            "$server",
+            "$client",
+            "$client_reset"
+          ]
+        ]
+      },
+      {
+        "id": "client_fin_prior",
+        "node": "u2.n15",
+        "at": "pre",
+        "term": [
+          "has",
+          [
+            "StreamFinIndicatedSoFar",
+            "$client",
+            "$stream"
+          ]
+        ]
+      },
+      {
+        "id": "client_fin_now",
+        "node": "u2.n19",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "StreamFinIndicated",
+            "$client",
+            "$stream"
+          ]
+        ]
+      },
+      {
+        "id": "other_reset_prior",
+        "node": "u2.n30",
+        "at": "pre",
+        "term": [
+          "has",
+          [
+            "ResetIssuedForAnotherReason",
+            "$server",
+            "$server_reset",
+            "$stream"
+          ]
+        ]
+      },
+      {
+        "id": "response_sent_prior",
+        "node": "u2.n35",
+        "at": "pre",
+        "term": [
+          "has",
+          [
+            "ResponseAlreadySent",
+            "$server",
+            "$transaction",
+            "$stream"
+          ]
+        ]
+      },
+      {
+        "id": "server_fin_prior",
+        "node": "u2.n39",
+        "at": "pre",
+        "term": [
+          "has",
+          [
+            "StreamFinIndicatedSoFar",
+            "$server",
+            "$stream"
+          ]
+        ]
+      },
+      {
+        "id": "abandonment_reset_issued",
+        "node": "u2.n43",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "ResetStreamIssued",
+            "$server",
+            "$server_reset",
+            "$stream",
+            [
+              "IndicateResetContent",
+              "$server",
+              [
+                "AbandonedTransactionContent",
+                "$transaction"
+              ]
+            ]
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u2.n1",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "stream_link"
+        ]
+      },
+      {
+        "node": "u2.n6",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "client_reset_target"
+        ]
+      },
+      {
+        "node": "u2.n10",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "server_reset_target"
+        ]
+      },
+      {
+        "node": "u2.n14",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "always",
+          [
+            "body"
+          ]
+        ]
+      },
+      {
+        "node": "u2.n15",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "and",
+          [
+            "obs",
+            "reset_received"
+          ],
+          [
+            "not",
+            [
+              "obs",
+              "client_fin_prior"
+            ]
+          ],
+          [
+            "not",
+            [
+              "child",
+              "u2.n19"
+            ]
+          ]
+        ]
+      },
+      {
+        "node": "u2.n19",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "client_fin_now"
+        ]
+      },
+      {
+        "node": "u2.n30",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "other_reset_prior"
+        ]
+      },
+      {
+        "node": "u2.n35",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "response_sent_prior"
+        ]
+      },
+      {
+        "node": "u2.n39",
+        "kinds": [
+          "State"
+        ],
+        "test": [
+          "obs",
+          "server_fin_prior"
+        ]
+      },
+      {
+        "node": "u2.n43",
+        "kinds": [
+          "Transition",
+          "Path"
+        ],
+        "test": [
+          "eventually",
+          [
+            "obs",
+            "abandonment_reset_issued"
+          ]
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "close_for_cancellation_limits_with_excessive_load": [
+        "u1.n40: invalid rule use: u1.n40: expected a rule term pointer"
+      ],
+      "impose_rate_cancellation_limit": [
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+      ],
+      "impose_total_and_rate_cancellation_limits": [
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+      ],
+      "impose_total_cancellation_limit": [
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+      ],
+      "issue_server_abandonment_reset": [
+        "E is unknown",
+        "G is unknown",
+        "The purpose in L is a model-level indication, not a wire field or a processing-state update. The model lacks the server's response-to-reset decision state and scheduling, send-direction eligibility, and the outgoing reset representation. The known update includes creation of the target association for the new issuance. The fresh identity is for an actual new issuance only; the pre-trigger exceptions do not create a new reset."
+      ],
+      "issue_stop_sending": [
+        "E is unknown",
+        "G is unknown",
+        "The supplied vocabulary has no in-flight STOP_SENDING message or local QUIC send state. The known effects are creation of StopSendingTarget(request,client,server,stream) and IssuedStopSendingCode(client,request,code) at issuance, together with transmission carrying the same request, stream, and code. Send eligibility and the full atomic update are unresolved. Do not infer an OutstandingQuery or WantsCancellation guard from the obligation."
+      ],
+      "receive_client_reset": [
+        "E is unknown",
+        "G is unknown",
+        "L/0: event mapped by C1 needs a source and parameter correspondence",
+        "u2.n15 contributes only its receipt event here. Add client RESET_STREAM issuance and pending transport delivery with request identity and actual wire fields, and specify receipt eligibility, consumption and receiver transport updates. ResetStreamTarget alone is not delivery. Client FIN history is not a receipt guard.",
+        "u2.n15: invalid rule use: u2.n15: missing source/parameter correspondence"
+      ],
+      "receive_stop_sending": [
+        "E is unknown",
+        "G is unknown",
+        "The match lists correlation records only; persistent issuance and target records cannot enable receipt. Add a pending transport delivery with the actual sent code and specify consumption, duplicate handling, and receiver-side transport effects. No DNS processing stop is implied by receipt alone."
+      ],
+      "u2": [
+        "Add or supply directional FIN indication and history, prior server reset issuance with its cause, response completion, and server DNS processing observations. Evaluate the two exceptions in the pre-trigger state, including the conjunction of response sent and server FIN indicated. The strict pre-client-FIN trigger and the exceptions remain independent normative tests; they neither disable RESET_STREAM receipt nor establish an atomic receipt, abandonment, and reset-issuance mechanism.",
+        "Client reset delivery, directional FIN history, prior server reset cause, response completion, and continued DNS processing need rules or correlated observations. The missing history and processing mechanisms do not establish that their events are absent.",
+        "The server reset may be an already-issued reset for the first exception or a fresh reset for fulfillment. The new-issuance rule does not produce the target association or correlate issuance to a triggering receipt. Resolve scope binding so a missing server reset cannot exclude the receipt from the no-processing check or make the issuance obligation vacuous."
+      ],
+      "u2.n15": [
+        "StreamFinIndicated: event boundary has no established producer",
+        "u2.n15: observation client_fin_prior has no equivalent C1 binding",
+        "u2.n15: observation reset_received has no equivalent C1 binding"
+      ],
+      "u2.n19": [
+        "StreamFinIndicated: event boundary has no established producer"
+      ],
+      "u2.n39": [
+        "StreamFinIndicated: event boundary has no established producer"
+      ]
+    }
+  }
+]

@@ -1,0 +1,60 @@
+{
+  "schema_version": "s4-scenario/v1",
+  "domains": {
+    "DoqServer": [
+      {
+        "atom": "server"
+      }
+    ],
+    "DoqClient": [
+      {
+        "atom": "client"
+      }
+    ],
+    "QuicConnection": [
+      {
+        "atom": "c1"
+      }
+    ],
+    "DnsRequest": [
+      {
+        "atom": "q1"
+      }
+    ],
+    "DnsTransaction": [
+      {
+        "atom": "t1"
+      }
+    ],
+    "PrivacyAssessment": [
+      {
+        "atom": "assessment"
+      }
+    ],
+    "String": [
+      "UPDATE",
+      "QUERY"
+    ],
+    "Bool": [
+      true,
+      false
+    ]
+  },
+  "initial": [
+    [
+      "ServerEarlyDataSupport",
+      {
+        "atom": "server"
+      }
+    ],
+    [
+      "PeerFinishedVerified",
+      {
+        "atom": "server"
+      },
+      {
+        "atom": "c1"
+      }
+    ]
+  ]
+}

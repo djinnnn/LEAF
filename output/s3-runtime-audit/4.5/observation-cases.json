@@ -1,0 +1,179 @@
+[
+  {
+    "unit": "u2",
+    "referents": {
+      "u2.v0": "server",
+      "u2.v1": "t",
+      "u2.v2": "c"
+    },
+    "domains": {},
+    "constant": {
+      "support_at_receipt": true,
+      "receipt_carrier": true
+    },
+    "closed_observations": [
+      "resumption_support",
+      "resumption_with_early_data",
+      "early_data_supported",
+      "resumption_without_early_data",
+      "early_data_support_in_negative_branch",
+      "early_receipt",
+      "received_query",
+      "received_notify",
+      "immediate_processing",
+      "queue",
+      "processing",
+      "local_tls_report",
+      "local_finished_at_report",
+      "peer_finished_verified_at_report",
+      "refusal",
+      "protocol_error_close"
+    ],
+    "complete": true,
+    "name": "receive-then-refuse",
+    "steps": [
+      {
+        "early_receipt": true
+      },
+      {
+        "refusal": true
+      }
+    ],
+    "expected": true
+  },
+  {
+    "unit": "u2",
+    "referents": {
+      "u2.v0": "server",
+      "u2.v1": "t",
+      "u2.v2": "c"
+    },
+    "domains": {},
+    "constant": {
+      "support_at_receipt": true,
+      "receipt_carrier": true
+    },
+    "closed_observations": [
+      "resumption_support",
+      "resumption_with_early_data",
+      "early_data_supported",
+      "resumption_without_early_data",
+      "early_data_support_in_negative_branch",
+      "early_receipt",
+      "received_query",
+      "received_notify",
+      "immediate_processing",
+      "queue",
+      "processing",
+      "local_tls_report",
+      "local_finished_at_report",
+      "peer_finished_verified_at_report",
+      "refusal",
+      "protocol_error_close"
+    ],
+    "complete": true,
+    "name": "queue-then-premature-processing",
+    "steps": [
+      {
+        "early_receipt": true,
+        "queue": true
+      },
+      {
+        "processing": true
+      }
+    ],
+    "expected": false
+  },
+  {
+    "unit": "u2",
+    "referents": {
+      "u2.v0": "server",
+      "u2.v1": "t",
+      "u2.v2": "c"
+    },
+    "domains": {},
+    "constant": {
+      "support_at_receipt": true,
+      "receipt_carrier": true
+    },
+    "closed_observations": [
+      "resumption_support",
+      "resumption_with_early_data",
+      "early_data_supported",
+      "resumption_without_early_data",
+      "early_data_support_in_negative_branch",
+      "early_receipt",
+      "received_query",
+      "received_notify",
+      "immediate_processing",
+      "queue",
+      "processing",
+      "local_tls_report",
+      "local_finished_at_report",
+      "peer_finished_verified_at_report",
+      "refusal",
+      "protocol_error_close"
+    ],
+    "complete": true,
+    "name": "queue-report-then-process",
+    "steps": [
+      {
+        "early_receipt": true,
+        "queue": true
+      },
+      {
+        "local_tls_report": true,
+        "local_finished_at_report": true,
+        "peer_finished_verified_at_report": true
+      },
+      {
+        "processing": true
+      }
+    ],
+    "expected": true
+  },
+  {
+    "unit": "u2",
+    "referents": {
+      "u2.v0": "server",
+      "u2.v1": "t",
+      "u2.v2": "c"
+    },
+    "domains": {},
+    "constant": {
+      "support_at_receipt": true,
+      "receipt_carrier": true
+    },
+    "closed_observations": [
+      "resumption_support",
+      "resumption_with_early_data",
+      "early_data_supported",
+      "resumption_without_early_data",
+      "early_data_support_in_negative_branch",
+      "early_receipt",
+      "received_query",
+      "received_notify",
+      "immediate_processing",
+      "queue",
+      "processing",
+      "local_tls_report",
+      "local_finished_at_report",
+      "peer_finished_verified_at_report",
+      "refusal",
+      "protocol_error_close"
+    ],
+    "complete": true,
+    "name": "per-receipt-alternative",
+    "steps": [
+      {
+        "early_receipt": true,
+        "refusal": true
+      },
+      {
+        "early_receipt": true,
+        "protocol_error_close": true
+      }
+    ],
+    "expected": true
+  }
+]

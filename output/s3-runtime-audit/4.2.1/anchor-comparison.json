@@ -1,0 +1,305 @@
+[
+  {
+    "anchor": "RFC9250:section-4.2.1-1:A1",
+    "source_unit": "/runs/0/candidate/semantic_units/0",
+    "strength": "MUST",
+    "hand_model": {
+      "section": "RFC9250:section-4.2.1",
+      "anchor": "RFC9250:section-4.2.1-1:A1",
+      "normative_strength": "MUST",
+      "handling": "finite",
+      "observation": "Transition",
+      "unit_pointer": "/runs/2/candidate/semantic_units/0",
+      "norm_pointer": "/requirement/body/args/body",
+      "interpretation": "观察发往指定 QUIC 连接的实际查询载荷，要求发送时 Message ID=0。",
+      "maude_check_ids": "id-sent id-zero id-copy",
+      "limit": ""
+    },
+    "observations": [
+      {
+        "id": "querySend",
+        "node": "u0.n2",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "SendDnsQuery",
+            "$query",
+            "$connection"
+          ]
+        ]
+      },
+      {
+        "id": "queryIdIsZero",
+        "node": "u0.n6",
+        "at": "pre",
+        "term": [
+          "eq",
+          [
+            "get",
+            "DnsHeader",
+            "messageId",
+            "$query"
+          ],
+          0
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u0.n2",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "querySend"
+        ]
+      },
+      {
+        "node": "u0.n6",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "queryIdIsZero"
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "u0": [
+        "Outbound header preparation is not modeled. The boundary observation accepts the prepared header regardless of its ID, so the zero-ID condition can be checked independently.",
+        "The evidence does not specify the outbound header preparation mechanism. The observation rule takes the prepared header as given; the zero-ID obligation is checked independently."
+      ]
+    }
+  },
+  {
+    "anchor": "RFC9250:section-4.2.1-3:A1",
+    "source_unit": "/runs/0/candidate/semantic_units/1",
+    "strength": "MUST",
+    "hand_model": {
+      "section": "RFC9250:section-4.2.1",
+      "anchor": "RFC9250:section-4.2.1-3:A1",
+      "normative_strength": "MUST",
+      "handling": "open",
+      "observation": "Transition",
+      "unit_pointer": "/runs/2/candidate/semantic_units/1",
+      "norm_pointer": "/requirement/body/args/body",
+      "interpretation": "从 DoQ 转发至另一协议时按目的协议生成 Message ID，按目的协议及其具体版本绑定生成器。",
+      "maude_check_ids": "",
+      "limit": "缺少目的传输的 ID 生成与合法性接口；仅有 DoQ 的置零规则不能判定此方向。"
+    },
+    "observations": [
+      {
+        "id": "destinationIsOther",
+        "node": "u1.n1",
+        "at": "pre",
+        "term": [
+          "not",
+          [
+            "eq",
+            "$destination_transport",
+            [
+              "DoQ"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "forwardFromDoQ",
+        "node": "u1.n5",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "ForwardDnsMessage",
+            "$message",
+            [
+              "DoQ"
+            ],
+            "$destination_transport"
+          ]
+        ]
+      },
+      {
+        "id": "generationMatchesOutboundId",
+        "node": "u1.n10",
+        "at": "pre",
+        "term": [
+          "has",
+          [
+            "MessageIdGenerated",
+            "$message",
+            [
+              "RulesOfProtocol",
+              [
+                "get",
+                "TransportProtocol",
+                "protocol",
+                "$destination_transport"
+              ]
+            ],
+            [
+              "get",
+              "DnsHeader",
+              "messageId",
+              "$message"
+            ]
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u1.n1",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "destinationIsOther"
+        ]
+      },
+      {
+        "node": "u1.n5",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "forwardFromDoQ"
+        ]
+      },
+      {
+        "node": "u1.n10",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "generationMatchesOutboundId"
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "u1": [
+        "No destination-protocol ID generation procedure or evidence-to-record mechanism is specified. Verification needs the actual destination protocol mapping, applicable rules, and independent evidence that the procedure produced the outgoing ID for this occurrence. The forwarding observation does not create MessageIdGenerated, and the outgoing numeric ID alone does not establish generation.",
+        "No destination-protocol generation procedure or evidence-to-record mechanism is modeled. The forwarding rule neither requires nor produces a generation record. An unavailable protocol mapping, rule set, or generation evidence cannot be replaced by a check of the outgoing numeric ID.",
+        "The indexed unit does not specify the destination protocol's generation procedure or how its execution is observed. The forwarding model must establish the generation record from evidence of the procedure and its result before the outbound observation. If the destination mapping, applicable rules, or generation evidence is unavailable, compliance cannot be established from the numeric ID alone."
+      ],
+      "u1.n1": [
+        "u1.n1: background applicability or defining fact is unresolved"
+      ]
+    }
+  },
+  {
+    "anchor": "RFC9250:section-4.2.1-3:A2",
+    "source_unit": "/runs/0/candidate/semantic_units/2",
+    "strength": "MUST",
+    "hand_model": {
+      "section": "RFC9250:section-4.2.1",
+      "anchor": "RFC9250:section-4.2.1-3:A2",
+      "normative_strength": "MUST",
+      "handling": "finite",
+      "observation": "Transition",
+      "unit_pointer": "/runs/2/candidate/semantic_units/2",
+      "norm_pointer": "/requirement/body/args/body",
+      "interpretation": "从其他传输向 DoQ 转发时，观察目的连接实际 ID=0。",
+      "maude_check_ids": "fwd-event fwd-zero fwd-copy",
+      "limit": ""
+    },
+    "observations": [
+      {
+        "id": "sourceIsOther",
+        "node": "u2.n1",
+        "at": "pre",
+        "term": [
+          "not",
+          [
+            "eq",
+            "$source_transport",
+            [
+              "DoQ"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "forwardToDoQ",
+        "node": "u2.n5",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "ForwardDnsMessage",
+            "$message",
+            "$source_transport",
+            [
+              "DoQ"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "forwardedIdIsZero",
+        "node": "u2.n10",
+        "at": "pre",
+        "term": [
+          "eq",
+          [
+            "get",
+            "DnsHeader",
+            "messageId",
+            "$message"
+          ],
+          0
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u2.n1",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "sourceIsOther"
+        ]
+      },
+      {
+        "node": "u2.n5",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "forwardToDoQ"
+        ]
+      },
+      {
+        "node": "u2.n10",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "forwardedIdIsZero"
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "u2": [
+        "Outbound header preparation is not modeled. For a scenario that represents the same forwarded query as both a forwarding event and a QUIC query send on one step, the forwarding inputs also lack the query-role and connection association needed to bind both observations to that occurrence.",
+        "The evidence does not specify how the outgoing header is prepared. An execution covering a forwarded query that is also observed as a QUIC query send needs the query role and connection associated with that forwarding occurrence so both events can share one commit; the forwarding inputs here do not supply that association."
+      ],
+      "u2.n1": [
+        "u2.n1: background applicability or defining fact is unresolved"
+      ]
+    }
+  }
+]

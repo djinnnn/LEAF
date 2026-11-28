@@ -1,0 +1,19 @@
+==========================================
+search in S3BASE : init =>* W:World such that q0undefined(W:World) = true .
+
+No solution.
+states: 4  rewrites: 175 in 0ms cpu (0ms real) (~ rewrites/second)
+==========================================
+search in S3BASE : init =>* W:World such that q0applicable(W:World) = true .
+
+Solution 1 (state 1)
+states: 2  rewrites: 41 in 0ms cpu (0ms real) (~ rewrites/second)
+W:World --> world(true, f6(a0, 9), f7(a0, a1), f6(a0, 9), nilB)
+==========================================
+search in S3BASE : init =>* W:World such that q0violation(W:World) = true .
+
+Solution 1 (state 1)
+states: 2  rewrites: 65 in 0ms cpu (0ms real) (~ rewrites/second)
+W:World --> world(true, f6(a0, 9), f7(a0, a1), f6(a0, 9), nilB)
+Bye.
+

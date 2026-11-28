@@ -1,0 +1,156 @@
+[
+  {
+    "section": "4.2.1",
+    "units": 3,
+    "anchors": 3,
+    "matched_hand_anchors": 3,
+    "definitions": 12,
+    "rules": 3,
+    "executable_rules": 3,
+    "ready_anchors": 0,
+    "maude": {
+      "scenario-id-0.json": {
+        "status": "executed",
+        "targets": {
+          "u0": "satisfied_in_scenario",
+          "u1": "unsupported",
+          "u2": "unsupported"
+        }
+      },
+      "scenario-id-9.json": {
+        "status": "executed",
+        "targets": {
+          "u0": "counterexample",
+          "u1": "unsupported",
+          "u2": "unsupported"
+        }
+      }
+    },
+    "trace_agreement": []
+  },
+  {
+    "section": "4.3.1",
+    "units": 3,
+    "anchors": 10,
+    "matched_hand_anchors": 10,
+    "definitions": 50,
+    "rules": 10,
+    "executable_rules": 2,
+    "ready_anchors": 0,
+    "maude": {
+      "scenario.json": {
+        "status": "unsupported",
+        "targets": {
+          "u0": "unsupported",
+          "u1": "unsupported",
+          "u2": "unsupported"
+        }
+      }
+    },
+    "trace_agreement": [
+      [
+        "cancel-without-optional-code",
+        true
+      ],
+      [
+        "send-without-abandon",
+        true
+      ]
+    ]
+  },
+  {
+    "section": "4.4",
+    "units": 5,
+    "anchors": 9,
+    "matched_hand_anchors": 9,
+    "definitions": 25,
+    "rules": 12,
+    "executable_rules": 4,
+    "ready_anchors": 0,
+    "maude": {
+      "scenario.json": {
+        "status": "unsupported",
+        "targets": {
+          "u0": "unsupported",
+          "u1": "unsupported",
+          "u2": "unsupported",
+          "u3": "unsupported",
+          "u4": "unsupported"
+        }
+      }
+    },
+    "trace_agreement": [
+      [
+        "repeated-failure-open-prefix",
+        true
+      ],
+      [
+        "repeated-failure-complete",
+        true
+      ],
+      [
+        "distinct-snapshots-fulfilled",
+        true
+      ]
+    ]
+  },
+  {
+    "section": "4.5",
+    "units": 3,
+    "anchors": 8,
+    "matched_hand_anchors": 8,
+    "definitions": 48,
+    "rules": 8,
+    "executable_rules": 3,
+    "ready_anchors": 0,
+    "maude": {
+      "scenario.json": {
+        "status": "unsupported",
+        "targets": {
+          "u0": "unsupported",
+          "u1": "unsupported",
+          "u2": "unsupported"
+        }
+      }
+    },
+    "trace_agreement": [
+      [
+        "receive-then-refuse",
+        true
+      ],
+      [
+        "queue-then-premature-processing",
+        true
+      ],
+      [
+        "queue-report-then-process",
+        true
+      ],
+      [
+        "per-receipt-alternative",
+        true
+      ]
+    ]
+  },
+  {
+    "section": "5.7",
+    "units": 3,
+    "anchors": 4,
+    "matched_hand_anchors": 4,
+    "definitions": 27,
+    "rules": 5,
+    "executable_rules": 0,
+    "ready_anchors": 0,
+    "maude": {
+      "scenario.json": {
+        "status": "unsupported",
+        "targets": {
+          "u0": "unsupported",
+          "u1": "unsupported",
+          "u2": "unsupported"
+        }
+      }
+    },
+    "trace_agreement": []
+  }
+]

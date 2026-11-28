@@ -1,0 +1,119 @@
+{
+  "schema_version": "s4-scenario/v1",
+  "domains": {
+    "DoQServer": [
+      {
+        "atom": "server"
+      }
+    ],
+    "QuicConnection": [
+      {
+        "atom": "c1"
+      }
+    ],
+    "DoQImplementation": [
+      {
+        "atom": "implementation"
+      }
+    ],
+    "Primary": [
+      {
+        "atom": "primary"
+      }
+    ],
+    "TransferRequest": [
+      {
+        "atom": "r1"
+      },
+      {
+        "atom": "r2"
+      }
+    ],
+    "TransferResponse": [
+      {
+        "atom": "a1"
+      },
+      {
+        "atom": "a2"
+      }
+    ],
+    "TransferRequestCollection": [
+      {
+        "atom": "requests"
+      }
+    ],
+    "ResponseStreamCollection": [
+      {
+        "atom": "streams"
+      }
+    ]
+  },
+  "initial": [
+    [
+      "RequestsTo",
+      {
+        "atom": "requests"
+      },
+      {
+        "atom": "primary"
+      }
+    ],
+    [
+      "ResponseStreamsFor",
+      {
+        "atom": "streams"
+      },
+      {
+        "atom": "requests"
+      }
+    ],
+    [
+      "RequestMember",
+      {
+        "atom": "r1"
+      },
+      {
+        "atom": "requests"
+      }
+    ],
+    [
+      "RequestMember",
+      {
+        "atom": "r2"
+      },
+      {
+        "atom": "requests"
+      }
+    ],
+    [
+      "ResponseTo",
+      {
+        "atom": "a1"
+      },
+      {
+        "atom": "r1"
+      }
+    ],
+    [
+      "ResponseTo",
+      {
+        "atom": "a2"
+      },
+      {
+        "atom": "r2"
+      }
+    ],
+    [
+      "NextQueryOnConnection",
+      {
+        "atom": "r2"
+      },
+      {
+        "atom": "r1"
+      },
+      {
+        "atom": "c1"
+      }
+    ]
+  ]
+}

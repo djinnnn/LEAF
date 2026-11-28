@@ -1,0 +1,108 @@
+{
+  "symbols": {
+    "DoqEndpoint": "f0",
+    "DnsQuery": "f1",
+    "DnsTransaction": "f2",
+    "QuicConnection": "f3",
+    "DoqStream": "f4",
+    "StopSendingRequest": "f5",
+    "ResetStreamRequest": "f6",
+    "TransactionQuery": "f7",
+    "TransactionStream": "f8",
+    "StopSendingTarget": "f9",
+    "OutstandingQuery": "f10",
+    "CancellationIntent": "f11",
+    "CancelQuery": "f12",
+    "WantsCancellation": "f13",
+    "StopSendingIssued": "f14",
+    "IssuedStopSendingCode": "f15",
+    "MoreSpecificDoqCode": "f16",
+    "RegisteredDoqCode": "f17",
+    "TransactionAbandoned": "f18",
+    "StopSendingReceived": "f19",
+    "TransactionProcessingContinued": "f20",
+    "CancellationRequestSeries": "f21",
+    "CancellationLimitPolicy": "f22",
+    "CancellationMetric": "f23",
+    "ServerConnection": "f24",
+    "CancellationPolicyScope": "f25",
+    "TotalCancellationMetric": "f26",
+    "CancellationRateMetric": "f27",
+    "CancellationMetricLimited": "f28",
+    "CancellationLimitsImposed": "f29",
+    "CancellationLimitsEncountered": "f30",
+    "ConnectionCloseAction": "f31",
+    "CloseConnection": "f32",
+    "ConnectionCloseIssued": "f33",
+    "ClosingForCancellationLimits": "f34",
+    "DebuggingHelpIntent": "f35",
+    "HelpClientDebugging": "f36",
+    "WantsDebuggingHelp": "f37",
+    "IssuedConnectionCloseCode": "f38",
+    "ResetStreamTarget": "f39",
+    "ResetStreamReceived": "f40",
+    "StreamFinIndicated": "f41",
+    "StreamFinIndicatedSoFar": "f42",
+    "ResetIssuedForAnotherReason": "f43",
+    "ResponseAlreadySent": "f44",
+    "ResetNoticeContent": "f45",
+    "AbandonedTransactionContent": "f46",
+    "ResetPurpose": "f47",
+    "IndicateResetContent": "f48",
+    "ResetStreamIssued": "f49"
+  },
+  "atoms": [
+    {
+      "sort": "DoqEndpoint",
+      "value": "client",
+      "maude": "a0"
+    },
+    {
+      "sort": "DoqEndpoint",
+      "value": "server",
+      "maude": "a1"
+    },
+    {
+      "sort": "DnsTransaction",
+      "value": "t1",
+      "maude": "a2"
+    },
+    {
+      "sort": "DnsQuery",
+      "value": "q1",
+      "maude": "a3"
+    },
+    {
+      "sort": "DoqStream",
+      "value": "stream1",
+      "maude": "a4"
+    },
+    {
+      "sort": "QuicConnection",
+      "value": "c1",
+      "maude": "a5"
+    },
+    {
+      "sort": "StopSendingRequest",
+      "value": "stop1",
+      "maude": "a6"
+    },
+    {
+      "sort": "CancellationLimitPolicy",
+      "value": "limits1",
+      "maude": "a7"
+    }
+  ],
+  "rules": {
+    "r0": "issue_stop_sending",
+    "r1": "receive_stop_sending",
+    "r2": "abandon_client_transaction",
+    "r3": "impose_total_cancellation_limit",
+    "r4": "impose_rate_cancellation_limit",
+    "r5": "impose_total_and_rate_cancellation_limits",
+    "r6": "close_for_cancellation_limits_with_excessive_load",
+    "r7": "close_for_cancellation_limits_with_other_code",
+    "r8": "receive_client_reset",
+    "r9": "issue_server_abandonment_reset"
+  }
+}

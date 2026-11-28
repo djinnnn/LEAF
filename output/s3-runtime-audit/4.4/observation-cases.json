@@ -1,0 +1,168 @@
+[
+  {
+    "unit": "u4",
+    "referents": {
+      "u4.v0": "c"
+    },
+    "domains": {
+      "u4.v1": [
+        "first",
+        "second",
+        "other"
+      ]
+    },
+    "constant": {},
+    "closed_observations": [
+      "failure",
+      "in_progress",
+      "abandonment"
+    ],
+    "complete": false,
+    "name": "repeated-failure-open-prefix",
+    "steps": [
+      {
+        "failure": true,
+        "in_progress": [
+          {
+            "transaction": "first",
+            "connection": "c"
+          },
+          {
+            "transaction": "other",
+            "connection": "elsewhere"
+          }
+        ]
+      },
+      {
+        "abandonment": [
+          {
+            "transaction": "first"
+          }
+        ]
+      },
+      {
+        "failure": true,
+        "in_progress": [
+          {
+            "transaction": "second",
+            "connection": "c"
+          }
+        ]
+      }
+    ],
+    "expected": null
+  },
+  {
+    "unit": "u4",
+    "referents": {
+      "u4.v0": "c"
+    },
+    "domains": {
+      "u4.v1": [
+        "first",
+        "second",
+        "other"
+      ]
+    },
+    "constant": {},
+    "closed_observations": [
+      "failure",
+      "in_progress",
+      "abandonment"
+    ],
+    "complete": true,
+    "name": "repeated-failure-complete",
+    "steps": [
+      {
+        "failure": true,
+        "in_progress": [
+          {
+            "transaction": "first",
+            "connection": "c"
+          },
+          {
+            "transaction": "other",
+            "connection": "elsewhere"
+          }
+        ]
+      },
+      {
+        "abandonment": [
+          {
+            "transaction": "first"
+          }
+        ]
+      },
+      {
+        "failure": true,
+        "in_progress": [
+          {
+            "transaction": "second",
+            "connection": "c"
+          }
+        ]
+      }
+    ],
+    "expected": false
+  },
+  {
+    "unit": "u4",
+    "referents": {
+      "u4.v0": "c"
+    },
+    "domains": {
+      "u4.v1": [
+        "first",
+        "second",
+        "other"
+      ]
+    },
+    "constant": {},
+    "closed_observations": [
+      "failure",
+      "in_progress",
+      "abandonment"
+    ],
+    "complete": true,
+    "name": "distinct-snapshots-fulfilled",
+    "steps": [
+      {
+        "failure": true,
+        "in_progress": [
+          {
+            "transaction": "first",
+            "connection": "c"
+          },
+          {
+            "transaction": "other",
+            "connection": "elsewhere"
+          }
+        ]
+      },
+      {
+        "abandonment": [
+          {
+            "transaction": "first"
+          }
+        ]
+      },
+      {
+        "failure": true,
+        "in_progress": [
+          {
+            "transaction": "second",
+            "connection": "c"
+          }
+        ]
+      },
+      {
+        "abandonment": [
+          {
+            "transaction": "second"
+          }
+        ]
+      }
+    ],
+    "expected": true
+  }
+]

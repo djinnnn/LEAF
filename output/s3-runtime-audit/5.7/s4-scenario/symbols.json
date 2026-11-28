@@ -1,0 +1,90 @@
+{
+  "symbols": {
+    "DoQServer": "f0",
+    "QuicConnection": "f1",
+    "DoQImplementation": "f2",
+    "Primary": "f3",
+    "TransferRequest": "f4",
+    "TransferResponse": "f5",
+    "TransferRequestCollection": "f6",
+    "ResponseStreamCollection": "f7",
+    "ServerAction": "f8",
+    "HandleConcurrently": "f9",
+    "CanPerform": "f10",
+    "RequestsTo": "f11",
+    "ResponseStreamsFor": "f12",
+    "RequestMember": "f13",
+    "ResponseTo": "f14",
+    "NextQueryOnConnection": "f15",
+    "UseSameConnection": "f16",
+    "RequestTimingPolicy": "f17",
+    "AsSoonAsQueued": "f18",
+    "SendInParallel": "f19",
+    "ReceiveTransferResponse": "f20",
+    "SendTransferRequest": "f21",
+    "WaitForBefore": "f22",
+    "TransferResponseAvailable": "f23",
+    "SendTransferResponse": "f24",
+    "SendResponseAsSoonAs": "f25",
+    "SendIntermingled": "f26"
+  },
+  "atoms": [
+    {
+      "sort": "DoQServer",
+      "value": "server",
+      "maude": "a0"
+    },
+    {
+      "sort": "QuicConnection",
+      "value": "c1",
+      "maude": "a1"
+    },
+    {
+      "sort": "DoQImplementation",
+      "value": "implementation",
+      "maude": "a2"
+    },
+    {
+      "sort": "Primary",
+      "value": "primary",
+      "maude": "a3"
+    },
+    {
+      "sort": "TransferRequest",
+      "value": "r1",
+      "maude": "a4"
+    },
+    {
+      "sort": "TransferRequest",
+      "value": "r2",
+      "maude": "a5"
+    },
+    {
+      "sort": "TransferResponse",
+      "value": "a1",
+      "maude": "a6"
+    },
+    {
+      "sort": "TransferResponse",
+      "value": "a2",
+      "maude": "a7"
+    },
+    {
+      "sort": "TransferRequestCollection",
+      "value": "requests",
+      "maude": "a8"
+    },
+    {
+      "sort": "ResponseStreamCollection",
+      "value": "streams",
+      "maude": "a9"
+    }
+  ],
+  "rules": {
+    "r0": "enqueue_transfer_request",
+    "r1": "send_transfer_request",
+    "r2": "make_transfer_response_available",
+    "r3": "send_transfer_response",
+    "r4": "receive_transfer_response"
+  }
+}
