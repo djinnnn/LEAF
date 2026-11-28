@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shlex
 import time
 import tomllib
 from collections.abc import Mapping, Sequence
@@ -328,6 +329,22 @@ class OpenAICompatibleBackend:
         except LLMBackendError as error:
             provider_error(data)
             raise failure("invalid_response", str(error), error) from error
+
+
+def load_selected_env(path, key_name):
+    """显式读取选定密钥的单行字面值，不 source 文件、不执行插值、不打印内容。"""
+    pattern = re.compile(r"(?:export\s+)?" + re.escape(key_name) + r"\s*=\s*(.*)")
+    selected = None
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        match = pattern.fullmatch(line.strip())
+        if match:
+            words = shlex.split(match.group(1), comments=True)
+            if len(words) != 1 or not words[0] or "$" in words[0]:
+                raise ValueError("unsupported selected credential syntax")
+            selected = words[0]
+    if selected is None:
+        raise ValueError("selected credential is missing from env file")
+    os.environ[key_name] = selected
 
 
 def load_llm_backend(

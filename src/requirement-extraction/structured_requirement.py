@@ -1,12 +1,12 @@
-"""新 S2 的局部语义表达：仅定义结构和离线校验，不接入现有提取流程。
+"""S2 要求树的 JSON Schema 和程序校验规则。
 
 模型只输出 requirement、evidence、issues；SemanticUnit ID 和 provenance
-仍由程序负责，后续接入时再组装。这里不建立 Registry，也不生成状态更新。
+由提取器在校验后组装。
 
 JSON Schema 描述 JSON 形状；本地检查补充作用域、规范标记、证据和缺口约束。
 Schema 合法不等于原义正确：词义、论元角色、引证是否充分，以及条件方向等，
 仍须语义复核。动态论元名使用标准 JSON Schema，不承诺特定后端的 strict
-response format 支持；本轮不修改后端或引入额外依赖。
+response format 支持。
 """
 
 from __future__ import annotations
@@ -244,6 +244,13 @@ sources 仅包含本次实际提供或检索到的 block_id -> 原文，必须�
 """
     _keys(candidate, {"requirement", "evidence", "issues"}, "candidate")
     opaque = validate_requirement(candidate["requirement"])
+    validate_evidence_and_issues(candidate, sources=sources, opaque=opaque)
+
+
+def validate_evidence_and_issues(
+    candidate: dict, *, sources: Mapping[str, str], opaque: Mapping[str, str],
+) -> None:
+    """在要求树校验之后，核对来源、路径及 opaque 的证据和缺口关联。"""
     evidence = candidate["evidence"]
     if not isinstance(evidence, list) or not evidence:
         raise ValueError("evidence: expected at least one citation")

@@ -1,94 +1,82 @@
-# S2：结构化局部要求恢复
+# S2 共享校验与离线 DSL 预览
 
-当前仅保留结构化要求的提取、独立复核和有界修正流程。旧 semantic_core 提取器和五节点 requirement_tree 版本已归档至 `archive/20261021-source-cleanup/superseded/`。
+正式 S2 通过 `scripts/run_s2_section.py` 运行，契约、Prompt 和 Runtime 位于
+`src/s2_section/`。[S2 workflow 开发说明](../s2_section/README.md)
+
+仓库中已有的单目标提取入口仍保留；最新版 S2 使用上述 section 入口。
 
 模型保留要求的词法作用域、规范作用位置、条件、量词、任务组合、证据和未解决项。程序检查结构、绑定与引用，并生成来源标识；格式有效和自动复核通过都不等同于语义正确。
 
-## 实现与入口
+语言规则、四个具体例子及后续修改建议见 [S2 结构化要求语言设计](design.md)。文档区分当前实现和待实施方案。
+
+## 模块职责
 
 | 文件 | 职责 |
-|---|---|
-| `structured_requirement.py` | 当前 Schema、要求树和证据校验 |
-| `structured_requirement_agent.py` | 单个 anchor 的提取与只读检索 |
-| `structured_requirement_pipeline.py` | 独立复核、有界修正和交付判断 |
-| `review_output.py` | 复核报告的路径、引文及状态校验 |
-| `extraction_support.py`、`checkpoint.py`、`json_output.py` | 公共校验、来源记录和检查点 |
-| `review_statistics.py` | 按候选复核统计，不将通过率解释为正确率 |
+| --- | --- |
+| `structured_requirement.py` | 共享要求树和证据校验，以及历史输出 Schema |
+| `checkpoint.py`、`json_output.py` | 原子检查点和严格 JSON 解析 |
+| `requirement_dsl.py` | 开发用的离线 DSL 往返预览 |
 
-共享检索代码位于 `src/retrieval/`；后端配置仍为 `src/llm/llm.toml`。
+共享检索代码位于 `src/retrieval/`，后端配置为 `src/llm/llm.toml`。
+已有单目标入口的专用测试仍位于 `tests/s2/`。
 
-```bash
-python3 -B scripts/run_s2.py \
-  artifacts/document-graphs/rfc9250-depth1.json \
-  --document-id RFC9250 --all \
-  --config src/llm/llm.toml --env-file .env \
-  --output output/experiments/<run-id>/s2/result.json
-```
+## 声明式要求 DSL：离线可读性原型
 
-以上真实实验命令由用户执行。可将 `--all` 替换为一个或多个 `--anchor-id`；输出文件及其对应的 `.anchors/` 目录必须不存在。
-`--max-requests` 限制请求预算，`--max-repairs` 限制修正次数。续跑使用 `--resume` 并另存到新输出，核对输入、提示词、模型和参数，保留历史。
-
-`representation: structured_requirement_reviewed` 的输出保留 `anchor_runs`、证据与原始调用轨迹。只有通过交付条件的要求进入导出的 `semantic_units`；未通过部分仍在运行记录中。`accepted` 是自动流程的状态，不是人工金标准。
-
-运行时自动按 anchor 保存结果，无需再执行 split。例如 `--output s2/result.json` 会生成：
+`requirement_dsl.py` 提供 DSL v1 的打印、解析和结构校验，复用现有要求树。
+它是开发用的可逆表示试验，尚未替换模型输出协议或 S3 输入接口，不调用真实模型。
+语法转换只核对结构保真，不能修复或证明原始提取的语义。
 
 ```text
-s2/
-├── result.json
-└── result.anchors/
-    └── RFC9250:section-5.4-3.1:A1.json
+dsl 1;
+requirement "RFC9250:section-4.2.1-1:A1:U1" {
+  bind q: "query", c: "quic_connection";
+  when sent_over(message=q, connection=c) {
+    MUST (q.message_id == 0);
+  };
+}
 ```
 
-文件名保留完整 anchor ID（包括冒号），不附加 `U1`；同一 anchor 的多条要求放在一个 `semantic_units` 列表中，内部 ID 和内容不变。单文件只保存 `anchor_id`、`repeat`、`status`、`exported` 和当前候选，不重复完整调用历史。它在阶段检查点更新，运行结束后保存最后一轮提取结果。
+前置定义是语法和固定运算符，不要求预先枚举所有协议概念或谓词：
 
-未通过复核的候选仍可查看，但 `exported` 为 false；最新尝试没有提取结果时保存空列表，不用旧候选替代。未开始的 anchor 没有单独文件，可在总结果的请求清单中查看。多次 repeat 保留最后执行轮次的当前结果，只有所有指定重复均接受才标记 `exported: true`。
+| 写法 | 含义和约束 |
+|---|---|
+| `bind x: "concept";` | 声明局部指代；概念名是词汇标签，不是已解析的全局类型；不表示创建、全称或存在 |
+| `context { expression; ... }` | 当前绑定下的背景关系，对应原 `scope.context`；不移入动态适用条件 |
+| `when condition { expression; }` | 条件作用于括号内的内容；允许规范之外的整体条件及规范之内的分支条件 |
+| `MUST expression` 等 | 原 BCP 14 规范词与 norm 作用位置合并展示；每条要求恰好一个规范词，位置仍受原校验器约束 |
+| `forall/exists x: "concept" where restriction { expression; }` | 显式量词；没有 restriction 时省略 where，不改变范围或量词位置 |
+| `f(role=value, ...)` | 保留原谓词和命名参数，不推断动作效果；`[...]` 只是数据列表 |
+| `x.field`、`(left == right)` | 属性访问；equal(left, right) 的语法糖，不是赋值 |
+| `all/any/sequence { expression; expression; ... }` | 原组合结构，至少两个成员；不分配或移动规范作用范围 |
+| `not (expression)` | 内容否定；`MUST_NOT` 本身不额外添加 not |
+| `requires(body=..., condition=...)` | 必要条件，不转换成条件触发义务 |
+| `only_after(body=..., event=...)`、`before(first=..., second=...)` | 保留原时间关系，不增加执行义务 |
+| `scope { bind ...; expression; }` | 显式嵌套局部作用域；禁止遮蔽外层变量 |
+| `opaque("原文")` | 保留未解析片段，完整 unit 校验仍要求对应证据和 issue |
 
-`result.json` 继续作为公共运行信息、完整历史、续跑及 S3 输入的权威文件，格式不变。续跑到 `result-resumed-1.json` 会自动生成新的 `result-resumed-1.anchors/`，旧结果不被覆盖。文件分别原子保存；若写入失败，应以总检查点恢复到新输出，不能把不完整的单文件目录当作完整交付。
+概念和字符串字面量使用 JSON 双引号；通常的名称使用 ASCII 标识符，特殊名称或保留词
+使用 `@"原名称"` 转义。块内每个表达式以分号结束；一个普通块只有一个主体表达式，
+多个表达式需显式使用 all/any/sequence。空 context 可省略并确定性恢复为 `[]`。
+不接受未绑定变量、重复绑定／参数、隐式多个主体、链式相等或未知版本。
+词义、参数类型、事件观察方式和状态效果仍由后续语义解释与契约确定。
 
-固定候选复核使用 `scripts/s2/review_requirements.py`；按复核意见修正使用 `scripts/s2/repair_requirements.py`。旧 `scripts/s2/export_unit_files.py` 保留用于历史结果的按 unit 阅读副本，不再是新 S2 运行后的必要步骤。具体参数查看各入口的 `--help`。
-
-## 离线测试与数据边界
+离线预览明确选择已有导出 unit，首先运行现有 S3 输入校验：
 
 ```bash
-python3 -B -m unittest discover -s tests/s2 -p 'test_*.py'
+python3 -B scripts/s2/preview_requirement_dsl.py \
+  output/experiments/rfc9250-s1-fixed-001/s2/result-resumed-1.json \
+  --unit-id RFC9250:section-4.2.1-1:A1:U1 \
+  --unit-id RFC9250:section-4.1.1-3:A1:U1 \
+  --unit-id RFC9250:section-4.1.1-2:A1:U1 \
+  --unit-id RFC9250:section-5.2-1:A1:U1 \
+  --output-dir output/development/<new-run-id>
 ```
 
-测试使用模拟后端、固定夹具和临时目录；不运行真实模型实验。`tests/fixtures`、开发试跑和用户真实实验分别保存，详见 `src/README.md`。
+新目录保存 `comparison.txt`、`manifest.json`，以及各样例的 `.before.json`、`.s2dsl`、
+`.metadata.json`、`.restored.json`。metadata 保留 ID、来源、证据及 issues；规范词只在 DSL
+中保存。完整 unit 往返、引文和 S3 作用域索引全部检查通过后才写入，已有目录拒绝覆盖。
+行数／字符数仅比较 ID、规范词和要求正文，不代表完整交付体积或 token 成本。
+预览脚本对 S3 派生索引要求严格相等；若转换改变遍历顺序导致索引变化，会拒绝写入。
 
-## 结构化 S2 的复核实验记录
-
-`run_s2.py` 会在每次检查点保存 `review_rounds` 和 `review_statistics`。
-一次统计样本是一次 anchor 候选复核，不是 API 请求，也不把多个 unit 拆成独立样本。
-修正轮次分别保留，续跑按已有记录重算而非重复累加；原有交付门槛不变。
-
-对固定候选单独复核可使用以下入口，不重新提取，也不改写原始 S2：
-
-```bash
-python3 -B scripts/s2/review_requirements.py \
-  artifacts/s2/structured/rfc9250-full-1-resumed-5.json \
-  --cases src/requirement-extraction/cases/rfc9250-review-regression-v1.json \
-  --config src/llm/llm.toml --env-file .env \
-  --max-requests 56 \
-  --output-dir artifacts/s2/structured/reviews/rfc9250-review-r01
-```
-
-每次必须使用新的输出目录，保存 `results.json`（报告、工具轨迹、版本哈希、请求统计）、
-`summary.csv`（本轮汇总）和 `reviews.csv`（逐条判断）。每条复核前后保存检查点。
-后端错误停止请求；失败和未运行项保留，不计作语义拒绝。不自动重试整批或支持续跑，
-重新运行必须使用新目录；`--repeat N` 表示对同一组固定候选独立重复复核。
-加 `--recorded` 可离线统计原有最终判断，零 API 调用；此模式不允许人为复制重复实验。
-
-指标均保存分子、分母和 0～1 比例；分母为零记为 null，CSV 中为空：
-
-- `review_pass_rate`：pass / 已完成的有效复核；同时报告完成率及 pass / 全部计划复核。
-- `eligible_rate`：pass 且候选非空、无已记录缺口 / 已完成复核，不等同于正确率。
-- `reference_exact_agreement`：判断与参考标注完全一致 / 有标注且已完成复核。
-- `reference_pass_precision`：参考也为 pass / 有标注且被自动判为 pass。
-- `reference_false_accept_rate`：错误放行 / 已完成复核的参考非 pass 样本。
-- `reference_false_reject_rate`：未放行 / 已完成复核的参考 pass 样本（包括 unresolved）。
-
-没有参考标注时，一致性相关指标为 null，绝不把自动通过率当作正确率。
-当前七条案例来自 assistant 的来源对照审阅，并非独立人工金标准；它们是定向校准样本，
-不能估计全量语义正确率。判断一致也不意味着复核理由正确，应另行核查问题定位和证据。
-案例按源文件哈希和完整候选哈希绑定；修改候选后必须重新标注，不能沿用同名 SU 的标签。
-参考标签及旧复核意见不进入新的模型请求。本次只测量现有复核器，不修改其 prompt。
+这些是阅读与开发产物，不是新的 accepted 检查点。手工编辑 DSL 后必须重新核对原文、
+证据路径并复核，不能继承旧接受状态或直接用于现有 S3。原实验输出保持不变。

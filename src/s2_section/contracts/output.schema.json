@@ -1,0 +1,572 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "S2 section Extraction / Repair candidate output",
+  "description": "Extraction 与 Repair 共用的完整候选输出结构。ContextPackage、ReviewReport 和 Runtime 元数据不在本 Schema 范围内。",
+  "$comment": "独立 section 版本。语义规则见同目录契约。Validator 检查绑定、norm 位置、anchor_id 与闭合目标集的一一覆盖、路径、引文及 opaque 关联。JSON 解析器拒绝重复键及非有限数值。",
+  "type": "object",
+  "properties": {
+    "semantic_units": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/candidate"
+      },
+      "$comment": "目标集合非空。完整候选必须覆盖所有指定 occurrence，精确覆盖由 Validator 检查。",
+      "minItems": 1
+    }
+  },
+  "required": [
+    "semantic_units"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "text": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "requirementPath": {
+      "type": "string",
+      "pattern": "^/requirement(?:/(?:[^~/]|~[01])*)*(?![\\s\\S])",
+      "$comment": "候选内 JSON Pointer 的根及转义检查；路径存在性和数组索引由 validator 检查。含义见 evidence_policy.md 第 3 节。"
+    },
+    "candidate": {
+      "type": "object",
+      "properties": {
+        "requirement": {
+          "$ref": "#/$defs/expression"
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          }
+        }
+      },
+      "required": [
+        "requirement",
+        "evidence",
+        "issues"
+      ],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/requirementPath"
+        },
+        "source_id": {
+          "$ref": "#/$defs/text"
+        },
+        "quote": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "required": [
+        "path",
+        "source_id",
+        "quote"
+      ],
+      "additionalProperties": false
+    },
+    "issue": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/requirementPath"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "context_missing",
+            "source_ambiguity",
+            "representation_gap"
+          ]
+        },
+        "detail": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "required": [
+        "path",
+        "kind",
+        "detail"
+      ],
+      "additionalProperties": false
+    },
+    "expression": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ref"
+        },
+        {
+          "$ref": "#/$defs/value"
+        },
+        {
+          "$ref": "#/$defs/field"
+        },
+        {
+          "$ref": "#/$defs/call"
+        },
+        {
+          "$ref": "#/$defs/op"
+        },
+        {
+          "$ref": "#/$defs/scope"
+        },
+        {
+          "$ref": "#/$defs/quantify"
+        },
+        {
+          "$ref": "#/$defs/opaque"
+        }
+      ]
+    },
+    "expressionList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/expression"
+      }
+    },
+    "ref": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "ref"
+        },
+        "name": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "required": [
+        "kind",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "value": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "value"
+        },
+        "value": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "field": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "field"
+        },
+        "owner": {
+          "$ref": "#/$defs/expression"
+        },
+        "name": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "required": [
+        "kind",
+        "owner",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "call": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "call"
+        },
+        "name": {
+          "$ref": "#/$defs/text",
+          "not": {
+            "$ref": "#/$defs/operatorName"
+          }
+        },
+        "args": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/text"
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/expression"
+              },
+              {
+                "$ref": "#/$defs/expressionList"
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "name",
+        "args"
+      ],
+      "additionalProperties": false
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "scope"
+        },
+        "bindings": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/text"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "context": {
+          "$ref": "#/$defs/expressionList"
+        },
+        "body": {
+          "$ref": "#/$defs/expression"
+        }
+      },
+      "required": [
+        "kind",
+        "bindings",
+        "context",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "quantify": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "quantify"
+        },
+        "quantifier": {
+          "enum": [
+            "forall",
+            "exists"
+          ]
+        },
+        "variable": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "$ref": "#/$defs/text"
+            },
+            "concept": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "required": [
+            "name",
+            "concept"
+          ],
+          "additionalProperties": false
+        },
+        "restriction": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/expression"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "body": {
+          "$ref": "#/$defs/expression"
+        }
+      },
+      "required": [
+        "kind",
+        "quantifier",
+        "variable",
+        "restriction",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "opaque": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "opaque"
+        },
+        "text": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "required": [
+        "kind",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "operatorName": {
+      "enum": [
+        "norm",
+        "all",
+        "any",
+        "not",
+        "when",
+        "requires",
+        "sequence",
+        "before",
+        "only_after"
+      ]
+    },
+    "op": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "op"
+        },
+        "name": {
+          "$ref": "#/$defs/operatorName"
+        },
+        "args": {
+          "type": "object"
+        },
+        "anchor_id": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "required": [
+        "kind",
+        "name",
+        "args"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "properties": {
+            "name": {
+              "const": "norm"
+            },
+            "args": {
+              "$ref": "#/$defs/bodyArguments"
+            }
+          },
+          "required": [
+            "anchor_id"
+          ]
+        },
+        {
+          "properties": {
+            "name": {
+              "const": "all"
+            },
+            "args": {
+              "$ref": "#/$defs/groupArguments"
+            }
+          },
+          "not": {
+            "required": [
+              "anchor_id"
+            ]
+          }
+        },
+        {
+          "properties": {
+            "name": {
+              "const": "any"
+            },
+            "args": {
+              "$ref": "#/$defs/groupArguments"
+            }
+          },
+          "not": {
+            "required": [
+              "anchor_id"
+            ]
+          }
+        },
+        {
+          "properties": {
+            "name": {
+              "const": "not"
+            },
+            "args": {
+              "$ref": "#/$defs/bodyArguments"
+            }
+          },
+          "not": {
+            "required": [
+              "anchor_id"
+            ]
+          }
+        },
+        {
+          "properties": {
+            "name": {
+              "const": "when"
+            },
+            "args": {
+              "$ref": "#/$defs/conditionalArguments"
+            }
+          },
+          "not": {
+            "required": [
+              "anchor_id"
+            ]
+          }
+        },
+        {
+          "properties": {
+            "name": {
+              "const": "requires"
+            },
+            "args": {
+              "$ref": "#/$defs/conditionalArguments"
+            }
+          },
+          "not": {
+            "required": [
+              "anchor_id"
+            ]
+          }
+        },
+        {
+          "properties": {
+            "name": {
+              "const": "sequence"
+            },
+            "args": {
+              "$ref": "#/$defs/groupArguments"
+            }
+          },
+          "not": {
+            "required": [
+              "anchor_id"
+            ]
+          }
+        },
+        {
+          "properties": {
+            "name": {
+              "const": "before"
+            },
+            "args": {
+              "$ref": "#/$defs/beforeArguments"
+            }
+          },
+          "not": {
+            "required": [
+              "anchor_id"
+            ]
+          }
+        },
+        {
+          "properties": {
+            "name": {
+              "const": "only_after"
+            },
+            "args": {
+              "$ref": "#/$defs/onlyAfterArguments"
+            }
+          },
+          "not": {
+            "required": [
+              "anchor_id"
+            ]
+          }
+        }
+      ]
+    },
+    "bodyArguments": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "$ref": "#/$defs/expression"
+        }
+      },
+      "required": [
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "groupArguments": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "$ref": "#/$defs/expressionList",
+          "minItems": 2
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "conditionalArguments": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "$ref": "#/$defs/expression"
+        },
+        "condition": {
+          "$ref": "#/$defs/expression"
+        }
+      },
+      "required": [
+        "body",
+        "condition"
+      ],
+      "additionalProperties": false
+    },
+    "beforeArguments": {
+      "type": "object",
+      "properties": {
+        "first": {
+          "$ref": "#/$defs/expression"
+        },
+        "second": {
+          "$ref": "#/$defs/expression"
+        }
+      },
+      "required": [
+        "first",
+        "second"
+      ],
+      "additionalProperties": false
+    },
+    "onlyAfterArguments": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "$ref": "#/$defs/expression"
+        },
+        "event": {
+          "$ref": "#/$defs/expression"
+        }
+      },
+      "required": [
+        "body",
+        "event"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

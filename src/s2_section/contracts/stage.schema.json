@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "S2 stage messages",
+  "$comment": "阶段语义见 stage_protocol.md。调用方按预期阶段选取对应 $defs 入口。来源、引文、编号关联及语义支持关系由运行校验补充。",
+  "oneOf": [
+    { "$ref": "#/$defs/contextRequest" },
+    { "$ref": "#/$defs/groundingReport" },
+    { "$ref": "#/$defs/contextPackage" },
+    { "$ref": "#/$defs/contextDelivery" },
+    { "$ref": "#/$defs/reviewReport" }
+  ],
+  "$defs": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "contextNeed": {
+      "type": "object",
+      "properties": {
+        "source_id": { "$ref": "#/$defs/text" },
+        "quote": { "$ref": "#/$defs/text" },
+        "question": { "$ref": "#/$defs/text" },
+        "impact": { "$ref": "#/$defs/text" }
+      },
+      "required": ["source_id", "quote", "question", "impact"],
+      "additionalProperties": false
+    },
+    "needs": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/contextNeed" }
+    },
+    "contextRequest": {
+      "type": "object",
+      "properties": {
+        "needs": { "$ref": "#/$defs/needs", "minItems": 1 }
+      },
+      "required": ["needs"],
+      "additionalProperties": false
+    },
+    "assignedNeed": {
+      "type": "object",
+      "properties": {
+        "need_id": { "$ref": "#/$defs/text" },
+        "need": { "$ref": "#/$defs/contextNeed" }
+      },
+      "required": ["need_id", "need"],
+      "additionalProperties": false
+    },
+    "block": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/text" },
+        "text": { "type": "string" }
+      },
+      "required": ["id", "text"],
+      "additionalProperties": false
+    },
+    "blockIds": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/text" },
+      "uniqueItems": true
+    },
+    "coverage": { "enum": ["FOUND", "PARTIAL", "NONE"] },
+    "coverageEvidence": {
+      "allOf": [
+        {
+          "if": {
+            "properties": { "coverage": { "enum": ["FOUND", "PARTIAL"] } },
+            "required": ["coverage"]
+          },
+          "then": { "properties": { "block_ids": { "minItems": 1 } } }
+        },
+        {
+          "if": {
+            "properties": { "coverage": { "enum": ["NONE", null] } },
+            "required": ["coverage"]
+          },
+          "then": { "properties": { "block_ids": { "maxItems": 0 } } }
+        }
+      ]
+    },
+    "groundingResult": {
+      "type": "object",
+      "properties": {
+        "need_id": { "$ref": "#/$defs/text" },
+        "coverage": { "$ref": "#/$defs/coverage" },
+        "block_ids": { "$ref": "#/$defs/blockIds" },
+        "detail": { "$ref": "#/$defs/text" }
+      },
+      "required": ["need_id", "coverage", "block_ids", "detail"],
+      "additionalProperties": false,
+      "allOf": [{ "$ref": "#/$defs/coverageEvidence" }]
+    },
+    "groundingReport": {
+      "type": "object",
+      "properties": {
+        "results": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/groundingResult" }
+        }
+      },
+      "required": ["results"],
+      "additionalProperties": false,
+      "$comment": "正常完成时按输入 Need 集合检查逐项完整性。Runtime 宣布结束时，报告可只包含已评估项，未评估项由 Runtime 组装。"
+    },
+    "contextResult": {
+      "type": "object",
+      "properties": {
+        "need_id": { "$ref": "#/$defs/text" },
+        "need": { "$ref": "#/$defs/contextNeed" },
+        "coverage": {
+          "anyOf": [{ "$ref": "#/$defs/coverage" }, { "type": "null" }]
+        },
+        "block_ids": { "$ref": "#/$defs/blockIds" },
+        "detail": { "$ref": "#/$defs/text" },
+        "stop_reason": { "enum": ["COMPLETED", "BUDGET_EXHAUSTED", "ERROR"] }
+      },
+      "required": ["need_id", "need", "coverage", "block_ids", "detail", "stop_reason"],
+      "additionalProperties": false,
+      "allOf": [
+        { "$ref": "#/$defs/coverageEvidence" },
+        {
+          "if": {
+            "properties": { "stop_reason": { "const": "COMPLETED" } },
+            "required": ["stop_reason"]
+          },
+          "then": { "properties": { "coverage": { "$ref": "#/$defs/coverage" } } }
+        }
+      ]
+    },
+    "contextResults": {
+      "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/contextResult" }
+    },
+    "contextPackage": {
+      "type": "object",
+      "properties": {
+        "blocks": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/block" }
+        },
+        "results": { "$ref": "#/$defs/contextResults" }
+      },
+      "required": ["blocks", "results"],
+      "additionalProperties": false
+    },
+    "contextDelivery": {
+      "type": "object",
+      "properties": {
+        "new_blocks": { "type": "array", "items": { "$ref": "#/$defs/block" } },
+        "results": { "$ref": "#/$defs/contextResults" }
+      },
+      "required": ["new_blocks", "results"],
+      "additionalProperties": false
+    },
+    "reviewPath": {
+      "type": "string",
+      "pattern": "^/semantic_units(?:/(?:0|[1-9][0-9]*)/requirement(?:/(?:[^~/]|~[01])*)*)?(?![\\s\\S])"
+    },
+    "citation": {
+      "type": "object",
+      "properties": {
+        "source_id": { "$ref": "#/$defs/text" },
+        "quote": { "$ref": "#/$defs/text" }
+      },
+      "required": ["source_id", "quote"],
+      "additionalProperties": false
+    },
+    "reviewIssue": {
+      "type": "object",
+      "properties": {
+        "target_path": { "$ref": "#/$defs/reviewPath" },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/citation" }
+        },
+        "problem": { "$ref": "#/$defs/text" }
+      },
+      "required": ["target_path", "evidence", "problem"],
+      "additionalProperties": false
+    },
+    "reviewReport": {
+      "type": "object",
+      "properties": {
+        "decision": { "enum": ["ACCEPT", "NEED_CONTEXT", "REVISE", "UNRESOLVED"] },
+        "issues": { "type": "array", "items": { "$ref": "#/$defs/reviewIssue" } },
+        "needs": { "$ref": "#/$defs/needs" }
+      },
+      "required": ["decision", "issues", "needs"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": { "properties": { "decision": { "const": "ACCEPT" } } },
+          "then": {
+            "properties": { "issues": { "maxItems": 0 }, "needs": { "maxItems": 0 } }
+          }
+        },
+        {
+          "if": { "properties": { "decision": { "const": "NEED_CONTEXT" } } },
+          "then": { "properties": { "needs": { "minItems": 1 } } }
+        },
+        {
+          "if": { "properties": { "decision": { "enum": ["REVISE", "UNRESOLVED"] } } },
+          "then": {
+            "properties": { "issues": { "minItems": 1 }, "needs": { "maxItems": 0 } }
+          }
+        }
+      ]
+    }
+  }
+}

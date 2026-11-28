@@ -12,7 +12,8 @@
 | 入口或目录 | 用途 |
 | --- | --- |
 | `scripts/run_s1.py` | 解析 RFC、扩展一层引用并导出文档图 |
-| `scripts/run_s2.py` | 提取要求树、复核并进行有界修正 |
+| `scripts/run_s2_section.py` | 最新 S2：按小节提取、取证、独立复核和有界修订；见 [S2 说明](src/s2_section/README.md) |
+| `scripts/run_s2.py` | 已有单目标提取入口 |
 | `scripts/run_s3.py` | 关系提议、显式契约组合与有限图检查 |
 | `scripts/run_s4.py` | 校验保存的 S3 可执行 IR；当前为 S4 输入检查入口 |
 | `scripts/run_s3_s4.py` | 串联 S3 有限组合与 S4 Maude 流程 |
@@ -39,7 +40,8 @@ python3 -m pip install -r requirements.txt
 ```
 
 `requirements.txt` 固定了 RFC TXT 转 XML 工具 `id2xml==1.6.0`。
-已有文档图的读取、S2/S3 和当前 Maude 后端使用 Python 标准库。
+最新版 section S2 另使用 `jsonschema==4.26.0`，已列入 `requirements.txt`。
+已有文档图的读取、S3 和当前 Maude 后端使用 Python 标准库。
 如需输出 PNG/PDF，再安装绘图依赖：
 
 ```bash
