@@ -1,0 +1,9 @@
+{
+  "section": "5.7",
+  "source_run": 18,
+  "provider": "openai",
+  "model": "gpt-6.2-sol",
+  "status": "blocked",
+  "stage": "assembly",
+  "reason": "assembly: u2: unreachable local criteria ['u2.n20', 'u2.n60']"
+}

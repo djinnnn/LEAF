@@ -1,0 +1,9 @@
+{
+  "section": "4.3.1",
+  "source_run": 3,
+  "provider": "openai",
+  "model": "gpt-6.2-sol",
+  "status": "blocked",
+  "stage": "assembly",
+  "reason": "assembly: u1.n14: invalid satisfaction operator or operand types ImposeCancellationLimit['String', 'String', 'CancellationMetric']"
+}

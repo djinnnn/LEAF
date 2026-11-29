@@ -1,0 +1,9 @@
+{
+  "section": "4.4",
+  "source_run": 7,
+  "provider": "openai",
+  "model": "gpt-6.2-sol",
+  "status": "blocked",
+  "stage": "assembly",
+  "reason": "assembly: u1.n37: invalid satisfaction operator or operand types if['Bool', 'Bool', 'Bool']"
+}

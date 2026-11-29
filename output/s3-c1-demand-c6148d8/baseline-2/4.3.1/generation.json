@@ -1,0 +1,8 @@
+{
+  "section": "4.3.1",
+  "source_run": 3,
+  "provider": "openai",
+  "model": "gpt-6.2-sol",
+  "status": "constructed",
+  "modeling_ready": 0
+}

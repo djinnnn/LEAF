@@ -1,0 +1,38 @@
+[
+  {
+    "section": "4.3.1",
+    "source_run": 3,
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "status": "blocked",
+    "stage": "assembly",
+    "reason": "assembly: u1.n14: invalid satisfaction operator or operand types ImposeCancellationLimit['String', 'String', 'CancellationMetric']"
+  },
+  {
+    "section": "4.4",
+    "source_run": 7,
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "status": "blocked",
+    "stage": "assembly",
+    "reason": "assembly: u1.n37: invalid satisfaction operator or operand types if['Bool', 'Bool', 'Bool']"
+  },
+  {
+    "section": "4.5",
+    "source_run": 8,
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "status": "blocked",
+    "stage": "C2",
+    "reason": "C2: SendEarlyRequest: expected a fact or a message"
+  },
+  {
+    "section": "5.7",
+    "source_run": 18,
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "status": "blocked",
+    "stage": "assembly",
+    "reason": "assembly: u2: unreachable local criteria ['u2.n20', 'u2.n60']"
+  }
+]

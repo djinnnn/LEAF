@@ -1,0 +1,9 @@
+{
+  "section": "4.5",
+  "source_run": 8,
+  "provider": "openai",
+  "model": "gpt-6.2-sol",
+  "status": "blocked",
+  "stage": "C2",
+  "reason": "C2: SendEarlyRequest: expected a fact or a message"
+}
