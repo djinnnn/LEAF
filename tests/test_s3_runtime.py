@@ -74,6 +74,39 @@ class RuntimeTest(unittest.TestCase):
         self.assertIn("rules", backend.inputs[2])
         return model, readiness["targets"][0]
 
+    def test_support_definition_can_be_introduced_and_reused_by_behavior(self):
+        stages = proposals()
+        pending = next(d for d in stages[0]["definitions"] if d["id"] == "Pending")
+        pending["meaning"] = "Holds the identity received at u0.n2 for later storage at u0.n5."
+        note = {"target": "Pending", "kind": "assumption",
+                "value": "Each receipt leaves one pending item available to the storage step."}
+        stages[0]["notes"].append(note)
+        first, _ = self.execute(stages)
+        self.assertNotIn("Pending", [b.get("symbol") for b in first["bindings"]])
+        self.assertEqual(first["assumptions"]["Pending"], [note["value"]])
+
+        shared = {"definitions": first["B"]["definitions"], "notes": [note]}
+        next_stages = proposals()
+        next_stages[0]["definitions"] = []
+        backend = Replay(next_stages)
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "input.json"
+            path.write_text(json.dumps(example()))
+            reused, _ = run_s3(path, backend, shared_definitions=shared)
+
+        c1, c2, c3 = backend.inputs
+        self.assertEqual(c1["shared_definitions"], shared)
+        self.assertEqual(c2["definitions"], shared["definitions"])
+        self.assertEqual(c2["definition_notes"], [note])
+        self.assertEqual(c3["rules"], next_stages[1]["rules"])
+        self.assertEqual(reused["B"], first["B"])
+        receive, store = reused["B"]["rules"]
+        item = [["Pending", "$item"]]
+        self.assertEqual(receive["E"]["produce"], item)
+        self.assertEqual(store["M"], item)
+        self.assertEqual(store["E"]["consume"], item)
+        self.assertTrue(receive["executable"] and store["executable"])
+
     def test_shared_symbol_source_tree_and_separate_readiness(self):
         stages = proposals()
         shared = [stages[0]["definitions"].pop(0)]
