@@ -1,0 +1,192 @@
+{
+  "schema_version": "s4-verification/v1",
+  "status": "unsupported",
+  "rule_gaps": {
+    "ClientSendEarlyDnsRequest": "{'ClientSendEarlyDnsRequest': ['E is unknown', 'G is unknown', 'producer marks rule incomplete']}",
+    "ServerReceiveDeliveredEarlyDnsRequest": "ServerReceiveDeliveredEarlyDnsRequest: missing fresh pool for DnsTransaction",
+    "QueueReceivedNonReplayableEarlyRequest": "{'QueueReceivedNonReplayableEarlyRequest': ['E is unknown', 'producer marks rule incomplete', 'u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation', 'u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation']}",
+    "RefuseReceivedNonReplayableEarlyRequest": "{'RefuseReceivedNonReplayableEarlyRequest': ['E is unknown', 'producer marks rule incomplete', 'u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation', 'u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation']}",
+    "CloseOnReceivedNonReplayableEarlyRequest": "{'CloseOnReceivedNonReplayableEarlyRequest': ['E is unknown', 'producer marks rule incomplete', 'u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation', 'u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation']}",
+    "ProcessQueuedEarlyRequestAfterServerTlsReport": "{'ProcessQueuedEarlyRequestAfterServerTlsReport': ['E is unknown', 'G is unknown', 'producer marks rule incomplete']}"
+  },
+  "targets": {
+    "u0": {
+      "model_gaps": {
+        "ClientSendEarlyDnsRequest": [
+          "E is unknown",
+          "G is unknown",
+          "The supplied model does not specify transport readiness, the binding of the sender and transaction to a selected connection and stream, or production of an in-flight message with the actual sent payload. The known request match is not sufficient to enable a send. The MUST NOT is a separate check, not an OPCODE filter on the base send.",
+          "The two event views give a checkable send boundary, but the draft rule does not establish transport readiness, sender/connection/stream binding, or the actual in-flight payload. The replayability test must not be added to the base rule as a send guard merely to satisfy the prohibition.",
+          "producer marks rule incomplete"
+        ],
+        "CloseOnReceivedNonReplayableEarlyRequest": [
+          "A pending arrival must bind the server to the received transaction, and connection state must establish that the server can close the carrying connection. The model lacks consumption of the arrival, the connection state transition, and any associated close signaling and pending-work lifecycle effects.",
+          "E is unknown",
+          "producer marks rule incomplete",
+          "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+          "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+        ],
+        "ProcessQueuedEarlyRequestAfterServerTlsReport": [
+          "E is unknown",
+          "G is unknown",
+          "The known matches do not identify a queued work item or establish dispatch eligibility. The rule needs a queue match correlated to the same server, transaction, and connection, a dispatch condition, and effects for removing the queued item and starting processing.",
+          "producer marks rule incomplete"
+        ],
+        "QueueReceivedNonReplayableEarlyRequest": [
+          "E is unknown",
+          "The displayed matches and classification are only the known part of enabling. A pending arrival must bind this server, connection, and transaction. No queue entry or pending-arrival representation is supplied, so the rule cannot yet consume the arrival and insert a deferred-work item.",
+          "producer marks rule incomplete",
+          "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+          "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+        ],
+        "RefuseReceivedNonReplayableEarlyRequest": [
+          "A pending arrival must bind the server to the received transaction, and the response path must bind the reply to the corresponding stream. The model lacks consumption of that arrival and production of an in-flight reply carrying the indicated RCODE and EDE. The event alone does not implement sending.",
+          "E is unknown",
+          "producer marks rule incomplete",
+          "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+          "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+        ],
+        "u0": [
+          "The supplied protocol rules do not produce UseQuicResumptionAndEarlyData, CompletePrivacyAssessment, or DecideToUseMechanism. Their observations are specified at the external evidence boundary; absence from the internal rule list is not evidence that the client did not use, assess, or decide."
+        ],
+        "u0.n1": [
+          "u0.n1: nested S2 structure at u0.n3 needs a child interpretation"
+        ],
+        "u0.n34": [
+          "UseQuicResumptionAndEarlyData: event boundary has no established producer"
+        ],
+        "u0.n43": [
+          "CompletePrivacyAssessment: event boundary has no established producer"
+        ],
+        "u0.n47": [
+          "CompletePrivacyAssessment: event boundary has no established producer"
+        ],
+        "u0.n50": [
+          "DecideToUseMechanism: event boundary has no established producer"
+        ]
+      },
+      "external_inputs_unconfirmed": [
+        "A server transport delivery trace identifying the recipient, connection, early-data mode, decoded request, and OPCODE for each supplied ingress occurrence.",
+        "Client and peer correlation plus RFC9000/RFC9001 observations identifying the client's use of resumption and 0-RTT.",
+        "Connection-correlated RFC9001 §4.1.1 server TLS evidence of local Finished send, successful peer Finished verification, and the local completion report. The queue branch requires the report to precede processing of the same transaction on that connection.",
+        "Deployment-specific evidence that the client considered the specified risks and evaluated the trade-offs, with completion ordered before its decision to use resumption. The RFC provides topics but no scoring procedure or protocol-visible completion signal.",
+        "For checks involving assessment, decision, or use, supply independently observed client events, the assessment content and instance, and the relevant peer capabilities. The quoted privacy examples are assessment topics, not executable actions.",
+        "Server configuration or capability evidence for QUIC 0-RTT at the applicability observation point, separate from the disposition of any one connection's early data.",
+        "Server configuration or capability evidence for RFC9001 session resumption, sampled at the applicability observation point.",
+        "Supply the bound peer's capability configuration, the corresponding assessment content, and ordered client evidence linking completion of both assessment tasks to the relevant decision to use resumption. Supply client/peer use evidence when checking the MAY branch. If the client made repeated decisions, provide the correlation to the assessment instance for each decision under review."
+      ],
+      "verification_confirmed": false,
+      "status": "unsupported",
+      "reason": "u0: missing executable rules or scenario inputs: ClientSendEarlyDnsRequest, CloseOnReceivedNonReplayableEarlyRequest, ProcessQueuedEarlyRequestAfterServerTlsReport, QueueReceivedNonReplayableEarlyRequest, RefuseReceivedNonReplayableEarlyRequest, ServerReceiveDeliveredEarlyDnsRequest"
+    },
+    "u1": {
+      "model_gaps": {
+        "ClientSendEarlyDnsRequest": [
+          "E is unknown",
+          "G is unknown",
+          "The supplied model does not specify transport readiness, the binding of the sender and transaction to a selected connection and stream, or production of an in-flight message with the actual sent payload. The known request match is not sufficient to enable a send. The MUST NOT is a separate check, not an OPCODE filter on the base send.",
+          "The two event views give a checkable send boundary, but the draft rule does not establish transport readiness, sender/connection/stream binding, or the actual in-flight payload. The replayability test must not be added to the base rule as a send guard merely to satisfy the prohibition.",
+          "producer marks rule incomplete"
+        ],
+        "CloseOnReceivedNonReplayableEarlyRequest": [
+          "A pending arrival must bind the server to the received transaction, and connection state must establish that the server can close the carrying connection. The model lacks consumption of the arrival, the connection state transition, and any associated close signaling and pending-work lifecycle effects.",
+          "E is unknown",
+          "producer marks rule incomplete",
+          "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+          "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+        ],
+        "ProcessQueuedEarlyRequestAfterServerTlsReport": [
+          "E is unknown",
+          "G is unknown",
+          "The known matches do not identify a queued work item or establish dispatch eligibility. The rule needs a queue match correlated to the same server, transaction, and connection, a dispatch condition, and effects for removing the queued item and starting processing.",
+          "producer marks rule incomplete"
+        ],
+        "QueueReceivedNonReplayableEarlyRequest": [
+          "E is unknown",
+          "The displayed matches and classification are only the known part of enabling. A pending arrival must bind this server, connection, and transaction. No queue entry or pending-arrival representation is supplied, so the rule cannot yet consume the arrival and insert a deferred-work item.",
+          "producer marks rule incomplete",
+          "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+          "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+        ],
+        "RefuseReceivedNonReplayableEarlyRequest": [
+          "A pending arrival must bind the server to the received transaction, and the response path must bind the reply to the corresponding stream. The model lacks consumption of that arrival and production of an in-flight reply carrying the indicated RCODE and EDE. The event alone does not implement sending.",
+          "E is unknown",
+          "producer marks rule incomplete",
+          "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+          "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+        ],
+        "u1.n1": [
+          "u1.n1: background applicability or defining fact is unresolved"
+        ]
+      },
+      "external_inputs_unconfirmed": [
+        "A server transport delivery trace identifying the recipient, connection, early-data mode, decoded request, and OPCODE for each supplied ingress occurrence.",
+        "Connection-correlated RFC9001 §4.1.1 server TLS evidence of local Finished send, successful peer Finished verification, and the local completion report. The queue branch requires the report to precede processing of the same transaction on that connection.",
+        "Server configuration or capability evidence for QUIC 0-RTT at the applicability observation point, separate from the disposition of any one connection's early data."
+      ],
+      "verification_confirmed": false,
+      "status": "unsupported",
+      "reason": "u1: missing executable rules or scenario inputs: ClientSendEarlyDnsRequest, CloseOnReceivedNonReplayableEarlyRequest, ProcessQueuedEarlyRequestAfterServerTlsReport, QueueReceivedNonReplayableEarlyRequest, RefuseReceivedNonReplayableEarlyRequest, ServerReceiveDeliveredEarlyDnsRequest"
+    },
+    "u2": {
+      "model_gaps": {
+        "ClientSendEarlyDnsRequest": [
+          "E is unknown",
+          "G is unknown",
+          "The supplied model does not specify transport readiness, the binding of the sender and transaction to a selected connection and stream, or production of an in-flight message with the actual sent payload. The known request match is not sufficient to enable a send. The MUST NOT is a separate check, not an OPCODE filter on the base send.",
+          "The two event views give a checkable send boundary, but the draft rule does not establish transport readiness, sender/connection/stream binding, or the actual in-flight payload. The replayability test must not be added to the base rule as a send guard merely to satisfy the prohibition.",
+          "producer marks rule incomplete"
+        ],
+        "CloseOnReceivedNonReplayableEarlyRequest": [
+          "A pending arrival must bind the server to the received transaction, and connection state must establish that the server can close the carrying connection. The model lacks consumption of the arrival, the connection state transition, and any associated close signaling and pending-work lifecycle effects.",
+          "E is unknown",
+          "producer marks rule incomplete",
+          "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+          "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+        ],
+        "ProcessQueuedEarlyRequestAfterServerTlsReport": [
+          "E is unknown",
+          "G is unknown",
+          "The known matches do not identify a queued work item or establish dispatch eligibility. The rule needs a queue match correlated to the same server, transaction, and connection, a dispatch condition, and effects for removing the queued item and starting processing.",
+          "producer marks rule incomplete"
+        ],
+        "QueueReceivedNonReplayableEarlyRequest": [
+          "E is unknown",
+          "The displayed matches and classification are only the known part of enabling. A pending arrival must bind this server, connection, and transaction. No queue entry or pending-arrival representation is supplied, so the rule cannot yet consume the arrival and insert a deferred-work item.",
+          "producer marks rule incomplete",
+          "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+          "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+        ],
+        "RefuseReceivedNonReplayableEarlyRequest": [
+          "A pending arrival must bind the server to the received transaction, and the response path must bind the reply to the corresponding stream. The model lacks consumption of that arrival and production of an in-flight reply carrying the indicated RCODE and EDE. The event alone does not implement sending.",
+          "E is unknown",
+          "producer marks rule incomplete",
+          "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+          "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+        ],
+        "u2": [
+          "Ordinary and immediate processing boundaries are not fully modeled. The C1 immediate-processing observation specifies what to check, but no supplied rule or closed-world evidence establishes that it is absent. The draft ingress is server-side only and does not establish an end-to-end client-to-server transport path.",
+          "The draft disposition rules lack a pending-arrival item and the operational effects needed to establish queueing, sending the refusal, and closing the connection. The deferred-processing rule does not match or consume a queue entry. For a concrete check, a close must be attributable to handling the receipt on that connection, not merely be an unrelated later close. The inherited any is not rewritten as exclusive-or.",
+          "There is no composed transport path from client send through in-flight data to server delivery in this slice, nor a stream binding or explicit correspondence between client-local and server-local transaction identities. Server ingress inputs are not evidence that a modeled client send occurred. Ordinary and immediate processing mechanisms are also not supplied; absence of an immediate-processing rule does not establish the prohibition."
+        ],
+        "u2.n51": [
+          "ProcessImmediatelyOnEarlyReceipt: event boundary has no established producer"
+        ]
+      },
+      "external_inputs_unconfirmed": [
+        "A server transport delivery trace identifying the recipient, connection, early-data mode, decoded request, and OPCODE for each supplied ingress occurrence.",
+        "Connection-correlated RFC9001 §4.1.1 server TLS evidence of local Finished send, successful peer Finished verification, and the local completion report. The queue branch requires the report to precede processing of the same transaction on that connection.",
+        "For the server branch under test, provide a correlated receive and handling trace that distinguishes receipt-time processing from deferred processing. For refusal, verify REFUSED and EDNS0 OPTION-CODE 15 / INFO-CODE 26 on the reply; for close, verify DOQ_PROTOCOL_ERROR on the carrying connection.",
+        "For this TLS abstraction, supply the first milestone as scenario state or through an external TLS integration, and supply the actual second milestone as a correlated input. Milestone facts are monotone within each connection lifetime. Both facts may coexist only after the report commit or in a scenario initialized from evidence of a prior local report. The model does not cover a delay between the second milestone and its report.",
+        "Server configuration or capability evidence for QUIC 0-RTT at the applicability observation point, separate from the disposition of any one connection's early data.",
+        "Server configuration or capability evidence for RFC9001 session resumption, sampled at the applicability observation point.",
+        "Supply delivered-ingress and server handling traces that correlate each receipt with immediate processing or disposition, including the actual reply fields or connection-close signal where applicable. For TLS, supply the first milestone and correlated second-milestone/report evidence, including prior report history for preinitialized connections. Supply the scenario's termination and scheduling semantics; an open finite prefix with no disposition yet is pending, not a violation. Any history used for this check must not remove or add base protocol executions."
+      ],
+      "verification_confirmed": false,
+      "status": "unsupported",
+      "reason": "u2: missing executable rules or scenario inputs: ClientSendEarlyDnsRequest, CloseOnReceivedNonReplayableEarlyRequest, ProcessQueuedEarlyRequestAfterServerTlsReport, QueueReceivedNonReplayableEarlyRequest, RefuseReceivedNonReplayableEarlyRequest, ServerReceiveDeliveredEarlyDnsRequest"
+    }
+  },
+  "model_sha256": "68102eda3100d784ca7792c6075f53845003c2c341af244c68c2a5594ee85e24",
+  "scenario_sha256": "37a8bc43fd6524c7637be8830699fcc55f0010b4103709a64ea7a8c481027c7c"
+}

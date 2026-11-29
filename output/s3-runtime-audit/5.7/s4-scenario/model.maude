@@ -1,0 +1,68 @@
+mod S3BASE is
+protecting INT .
+protecting STRING .
+sorts Fi Mi Ev It Bag World .
+subsorts Fi Mi Ev < It < Bag .
+op nilB : -> Bag [ctor] .
+op bag : Bag Bag -> Bag [ctor assoc comm id: nilB] .
+op world : Bool Bag Bag Bag Bag -> World [ctor] .
+op mult : It Bag -> Int .
+eq mult(I:It,bag(I:It,R:Bag)) = 1 + mult(I:It,R:Bag) .
+eq mult(I:It,R:Bag) = 0 [owise] .
+op valid : Bag -> Bool .
+sort S0 .
+sort S1 .
+sort S2 .
+sort S3 .
+sort S4 .
+sort S5 .
+sort S6 .
+sort S7 .
+sort S8 .
+sort S17 .
+op f9 : S0 String String S1 -> S8 [ctor] .
+op f11 : S6 S3 -> Fi [ctor] .
+op f12 : S7 S6 -> Fi [ctor] .
+op f13 : S4 S6 -> Fi [ctor] .
+op f14 : S5 S4 -> Fi [ctor] .
+op f15 : S4 S4 S1 -> Fi [ctor] .
+op f18 : S6 -> S17 [ctor] .
+op f20 : S2 S5 S1 -> Ev [ctor] .
+op f21 : S2 S4 S1 S3 -> Ev [ctor] .
+op f23 : S5 -> Ev [ctor] .
+op f24 : S2 S5 S1 -> Ev [ctor] .
+eq valid(bag(f11(X0:S6, X1:S3),bag(f11(X0:S6, X1:S3),R:Bag))) = false .
+op f11has : Bag S6 S3 -> Bool .
+eq f11has(bag(f11(X0:S6, X1:S3),R:Bag), X0:S6, X1:S3) = true .
+eq f11has(R:Bag, X0:S6, X1:S3) = false [owise] .
+eq valid(bag(f12(X0:S7, X1:S6),bag(f12(X0:S7, X1:S6),R:Bag))) = false .
+op f12has : Bag S7 S6 -> Bool .
+eq f12has(bag(f12(X0:S7, X1:S6),R:Bag), X0:S7, X1:S6) = true .
+eq f12has(R:Bag, X0:S7, X1:S6) = false [owise] .
+eq valid(bag(f13(X0:S4, X1:S6),bag(f13(X0:S4, X1:S6),R:Bag))) = false .
+op f13has : Bag S4 S6 -> Bool .
+eq f13has(bag(f13(X0:S4, X1:S6),R:Bag), X0:S4, X1:S6) = true .
+eq f13has(R:Bag, X0:S4, X1:S6) = false [owise] .
+eq valid(bag(f14(X0:S5, X1:S4),bag(f14(X0:S5, X1:S4),R:Bag))) = false .
+op f14has : Bag S5 S4 -> Bool .
+eq f14has(bag(f14(X0:S5, X1:S4),R:Bag), X0:S5, X1:S4) = true .
+eq f14has(R:Bag, X0:S5, X1:S4) = false [owise] .
+eq valid(bag(f15(X0:S4, X1:S4, X2:S1),bag(f15(X0:S4, X1:S4, X2:S1),R:Bag))) = false .
+op f15has : Bag S4 S4 S1 -> Bool .
+eq f15has(bag(f15(X0:S4, X1:S4, X2:S1),R:Bag), X0:S4, X1:S4, X2:S1) = true .
+eq f15has(R:Bag, X0:S4, X1:S4, X2:S1) = false [owise] .
+eq valid(R:Bag) = true [owise] .
+op init : -> World .
+eq init = world(false,bag(f11(a8, a3), bag(f12(a9, a8), bag(f13(a4, a8), bag(f13(a5, a8), bag(f14(a6, a4), bag(f14(a7, a5), bag(f15(a5, a4, a1), nilB))))))),nilB,bag(f11(a8, a3), bag(f12(a9, a8), bag(f13(a4, a8), bag(f13(a5, a8), bag(f14(a6, a4), bag(f14(a7, a5), bag(f15(a5, a4, a1), nilB))))))),nilB) .
+op a0 : -> S0 [ctor] .
+op a1 : -> S1 [ctor] .
+op a2 : -> S2 [ctor] .
+op a3 : -> S3 [ctor] .
+op a4 : -> S4 [ctor] .
+op a5 : -> S4 [ctor] .
+op a6 : -> S5 [ctor] .
+op a7 : -> S5 [ctor] .
+op a8 : -> S6 [ctor] .
+op a9 : -> S7 [ctor] .
+endm
+quit

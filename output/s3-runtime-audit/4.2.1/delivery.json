@@ -1,0 +1,1843 @@
+{
+  "stage": "S3",
+  "status": "constructed",
+  "model": {
+    "schema_version": "s3-model/v1",
+    "document_id": "RFC9250",
+    "sources": {
+      "u0": {
+        "section_id": "RFC9250:section-4.2.1",
+        "unit_pointer": "/runs/0/candidate/semantic_units/0",
+        "unit": {
+          "requirement": {
+            "kind": "scope",
+            "bindings": {
+              "query": "DNS query",
+              "connection": "QUIC connection"
+            },
+            "context": [],
+            "body": {
+              "kind": "op",
+              "name": "when",
+              "args": {
+                "condition": {
+                  "kind": "call",
+                  "name": "sending",
+                  "args": {
+                    "message": {
+                      "kind": "ref",
+                      "name": "query"
+                    },
+                    "connection": {
+                      "kind": "ref",
+                      "name": "connection"
+                    }
+                  }
+                },
+                "body": {
+                  "kind": "op",
+                  "name": "norm",
+                  "anchor_id": "RFC9250:section-4.2.1-1:A1",
+                  "args": {
+                    "body": {
+                      "kind": "call",
+                      "name": "set",
+                      "args": {
+                        "target": {
+                          "kind": "field",
+                          "owner": {
+                            "kind": "ref",
+                            "name": "query"
+                          },
+                          "name": "DNS Message ID"
+                        },
+                        "value": {
+                          "kind": "value",
+                          "value": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "evidence": [
+            {
+              "path": "/requirement",
+              "source_id": "RFC9250:section-4.2.1-1",
+              "quote": "When sending queries over a QUIC connection, the DNS Message ID MUST be set to 0."
+            }
+          ],
+          "issues": []
+        },
+        "norm_bindings": [
+          {
+            "unit_pointer": "/runs/0/candidate/semantic_units/0",
+            "norm_pointer": "/requirement/body/args/body",
+            "anchor": {
+              "id": "RFC9250:section-4.2.1-1:A1",
+              "block_id": "RFC9250:section-4.2.1-1",
+              "keyword": "MUST",
+              "start_offset": 64,
+              "end_offset": 68
+            }
+          }
+        ],
+        "locations": {
+          "u0.v0": "/requirement/bindings/query",
+          "u0.v1": "/requirement/bindings/connection",
+          "u0.n0": "/requirement",
+          "u0.n1": "/requirement/body",
+          "u0.n2": "/requirement/body/args/condition",
+          "u0.n3": "/requirement/body/args/condition/args/message",
+          "u0.n4": "/requirement/body/args/condition/args/connection",
+          "u0.n5": "/requirement/body/args/body",
+          "u0.n6": "/requirement/body/args/body/args/body",
+          "u0.n7": "/requirement/body/args/body/args/body/args/target",
+          "u0.n8": "/requirement/body/args/body/args/body/args/target/owner",
+          "u0.n9": "/requirement/body/args/body/args/body/args/value",
+          "u0.e0": "/evidence/0"
+        }
+      },
+      "u1": {
+        "section_id": "RFC9250:section-4.2.1",
+        "unit_pointer": "/runs/0/candidate/semantic_units/1",
+        "unit": {
+          "requirement": {
+            "kind": "scope",
+            "bindings": {
+              "message": "DNS message",
+              "destination_transport": "transport"
+            },
+            "context": [
+              {
+                "kind": "call",
+                "name": "transport_other_than",
+                "args": {
+                  "transport": {
+                    "kind": "ref",
+                    "name": "destination_transport"
+                  },
+                  "other": {
+                    "kind": "value",
+                    "value": "DoQ"
+                  }
+                }
+              }
+            ],
+            "body": {
+              "kind": "op",
+              "name": "when",
+              "args": {
+                "condition": {
+                  "kind": "call",
+                  "name": "forwarding",
+                  "args": {
+                    "message": {
+                      "kind": "ref",
+                      "name": "message"
+                    },
+                    "source_transport": {
+                      "kind": "value",
+                      "value": "DoQ"
+                    },
+                    "destination_transport": {
+                      "kind": "ref",
+                      "name": "destination_transport"
+                    }
+                  }
+                },
+                "body": {
+                  "kind": "op",
+                  "name": "norm",
+                  "anchor_id": "RFC9250:section-4.2.1-3:A1",
+                  "args": {
+                    "body": {
+                      "kind": "call",
+                      "name": "generate",
+                      "args": {
+                        "target": {
+                          "kind": "field",
+                          "owner": {
+                            "kind": "ref",
+                            "name": "message"
+                          },
+                          "name": "DNS Message ID"
+                        },
+                        "according_to": {
+                          "kind": "call",
+                          "name": "rules_of_protocol",
+                          "args": {
+                            "protocol": {
+                              "kind": "field",
+                              "owner": {
+                                "kind": "ref",
+                                "name": "destination_transport"
+                              },
+                              "name": "protocol"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "evidence": [
+            {
+              "path": "/requirement",
+              "source_id": "RFC9250:section-4.2.1-3",
+              "quote": "When forwarding a DNS message from DoQ over another transport, a DNS Message ID MUST be generated according to the rules of the protocol that is in use."
+            }
+          ],
+          "issues": []
+        },
+        "norm_bindings": [
+          {
+            "unit_pointer": "/runs/0/candidate/semantic_units/1",
+            "norm_pointer": "/requirement/body/args/body",
+            "anchor": {
+              "id": "RFC9250:section-4.2.1-3:A1",
+              "block_id": "RFC9250:section-4.2.1-3",
+              "keyword": "MUST",
+              "start_offset": 80,
+              "end_offset": 84
+            }
+          }
+        ],
+        "locations": {
+          "u1.v0": "/requirement/bindings/message",
+          "u1.v1": "/requirement/bindings/destination_transport",
+          "u1.n0": "/requirement",
+          "u1.n1": "/requirement/context/0",
+          "u1.n2": "/requirement/context/0/args/transport",
+          "u1.n3": "/requirement/context/0/args/other",
+          "u1.n4": "/requirement/body",
+          "u1.n5": "/requirement/body/args/condition",
+          "u1.n6": "/requirement/body/args/condition/args/message",
+          "u1.n7": "/requirement/body/args/condition/args/source_transport",
+          "u1.n8": "/requirement/body/args/condition/args/destination_transport",
+          "u1.n9": "/requirement/body/args/body",
+          "u1.n10": "/requirement/body/args/body/args/body",
+          "u1.n11": "/requirement/body/args/body/args/body/args/target",
+          "u1.n12": "/requirement/body/args/body/args/body/args/target/owner",
+          "u1.n13": "/requirement/body/args/body/args/body/args/according_to",
+          "u1.n14": "/requirement/body/args/body/args/body/args/according_to/args/protocol",
+          "u1.n15": "/requirement/body/args/body/args/body/args/according_to/args/protocol/owner",
+          "u1.e0": "/evidence/0"
+        }
+      },
+      "u2": {
+        "section_id": "RFC9250:section-4.2.1",
+        "unit_pointer": "/runs/0/candidate/semantic_units/2",
+        "unit": {
+          "requirement": {
+            "kind": "scope",
+            "bindings": {
+              "message": "DNS message",
+              "source_transport": "transport"
+            },
+            "context": [
+              {
+                "kind": "call",
+                "name": "transport_other_than",
+                "args": {
+                  "transport": {
+                    "kind": "ref",
+                    "name": "source_transport"
+                  },
+                  "other": {
+                    "kind": "value",
+                    "value": "DoQ"
+                  }
+                }
+              }
+            ],
+            "body": {
+              "kind": "op",
+              "name": "when",
+              "args": {
+                "condition": {
+                  "kind": "call",
+                  "name": "forwarding",
+                  "args": {
+                    "message": {
+                      "kind": "ref",
+                      "name": "message"
+                    },
+                    "source_transport": {
+                      "kind": "ref",
+                      "name": "source_transport"
+                    },
+                    "destination_transport": {
+                      "kind": "value",
+                      "value": "DoQ"
+                    }
+                  }
+                },
+                "body": {
+                  "kind": "op",
+                  "name": "norm",
+                  "anchor_id": "RFC9250:section-4.2.1-3:A2",
+                  "args": {
+                    "body": {
+                      "kind": "call",
+                      "name": "set",
+                      "args": {
+                        "target": {
+                          "kind": "field",
+                          "owner": {
+                            "kind": "ref",
+                            "name": "message"
+                          },
+                          "name": "DNS Message ID"
+                        },
+                        "value": {
+                          "kind": "value",
+                          "value": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "evidence": [
+            {
+              "path": "/requirement",
+              "source_id": "RFC9250:section-4.2.1-3",
+              "quote": "When forwarding a DNS message from another transport over DoQ, the Message ID MUST be set to 0."
+            }
+          ],
+          "issues": []
+        },
+        "norm_bindings": [
+          {
+            "unit_pointer": "/runs/0/candidate/semantic_units/2",
+            "norm_pointer": "/requirement/body/args/body",
+            "anchor": {
+              "id": "RFC9250:section-4.2.1-3:A2",
+              "block_id": "RFC9250:section-4.2.1-3",
+              "keyword": "MUST",
+              "start_offset": 231,
+              "end_offset": 235
+            }
+          }
+        ],
+        "locations": {
+          "u2.v0": "/requirement/bindings/message",
+          "u2.v1": "/requirement/bindings/source_transport",
+          "u2.n0": "/requirement",
+          "u2.n1": "/requirement/context/0",
+          "u2.n2": "/requirement/context/0/args/transport",
+          "u2.n3": "/requirement/context/0/args/other",
+          "u2.n4": "/requirement/body",
+          "u2.n5": "/requirement/body/args/condition",
+          "u2.n6": "/requirement/body/args/condition/args/message",
+          "u2.n7": "/requirement/body/args/condition/args/source_transport",
+          "u2.n8": "/requirement/body/args/condition/args/destination_transport",
+          "u2.n9": "/requirement/body/args/body",
+          "u2.n10": "/requirement/body/args/body/args/body",
+          "u2.n11": "/requirement/body/args/body/args/body/args/target",
+          "u2.n12": "/requirement/body/args/body/args/body/args/target/owner",
+          "u2.n13": "/requirement/body/args/body/args/body/args/value",
+          "u2.e0": "/evidence/0"
+        }
+      }
+    },
+    "B": {
+      "definitions": [
+        {
+          "id": "DnsMessage",
+          "kind": "sort",
+          "params": [],
+          "result": "DnsMessage",
+          "key": null,
+          "equation": null,
+          "meaning": "Identity of a DNS message occurrence prepared for a particular outbound send or forward. A query is a DNS message in the query role. Message ID values do not identify occurrences."
+        },
+        {
+          "id": "QuicConnection",
+          "kind": "sort",
+          "params": [],
+          "result": "QuicConnection",
+          "key": null,
+          "equation": null,
+          "meaning": "Identity of a QUIC connection instance within a modeled execution."
+        },
+        {
+          "id": "Transport",
+          "kind": "sort",
+          "params": [],
+          "result": "Transport",
+          "key": null,
+          "equation": null,
+          "meaning": "A transport kind used for a DNS message leg, not a connection instance."
+        },
+        {
+          "id": "DoQ",
+          "kind": "constructor",
+          "params": [],
+          "result": "Transport",
+          "key": null,
+          "equation": null,
+          "meaning": "The DNS-over-QUIC transport kind."
+        },
+        {
+          "id": "Protocol",
+          "kind": "sort",
+          "params": [],
+          "result": "Protocol",
+          "key": null,
+          "equation": null,
+          "meaning": "Identity of a protocol used on a transport leg."
+        },
+        {
+          "id": "TransportProtocol",
+          "kind": "fact",
+          "params": [
+            {
+              "name": "transport",
+              "sort": "Transport"
+            },
+            {
+              "name": "protocol",
+              "sort": "Protocol"
+            }
+          ],
+          "result": "Fact",
+          "key": [
+            "transport"
+          ],
+          "equation": null,
+          "meaning": "The protocol in use for the given transport kind in this execution; read the destination leg's mapping when checking outbound forwarding."
+        },
+        {
+          "id": "DnsHeader",
+          "kind": "fact",
+          "params": [
+            {
+              "name": "message",
+              "sort": "DnsMessage"
+            },
+            {
+              "name": "messageId",
+              "sort": "Int"
+            }
+          ],
+          "result": "Fact",
+          "key": [
+            "message"
+          ],
+          "equation": null,
+          "meaning": "The DNS header ID of the outbound message occurrence, represented as an unsigned 16-bit integer from 0 through 65535. The observation reads the value carried by the outgoing DNS message, not an incoming ID or an internal correlation key."
+        },
+        {
+          "id": "SendDnsQuery",
+          "kind": "event",
+          "params": [
+            {
+              "name": "message",
+              "sort": "DnsMessage"
+            },
+            {
+              "name": "connection",
+              "sort": "QuicConnection"
+            }
+          ],
+          "result": "Event",
+          "key": null,
+          "equation": null,
+          "meaning": "Marks the outbound transmission boundary of the DNS query on the given QUIC connection."
+        },
+        {
+          "id": "ForwardDnsMessage",
+          "kind": "event",
+          "params": [
+            {
+              "name": "message",
+              "sort": "DnsMessage"
+            },
+            {
+              "name": "sourceTransport",
+              "sort": "Transport"
+            },
+            {
+              "name": "destinationTransport",
+              "sort": "Transport"
+            }
+          ],
+          "result": "Event",
+          "key": null,
+          "equation": null,
+          "meaning": "Marks the outbound transmission boundary of a forwarded DNS message. The message parameter identifies the outbound occurrence; sourceTransport describes the incoming leg and destinationTransport describes the outgoing leg."
+        },
+        {
+          "id": "MessageIdRules",
+          "kind": "sort",
+          "params": [],
+          "result": "MessageIdRules",
+          "key": null,
+          "equation": null,
+          "meaning": "A reference to an applicable protocol rule set governing DNS Message ID generation, not an ID or a generation result."
+        },
+        {
+          "id": "RulesOfProtocol",
+          "kind": "external",
+          "params": [
+            {
+              "name": "protocol",
+              "sort": "Protocol"
+            }
+          ],
+          "result": "MessageIdRules",
+          "key": null,
+          "equation": null,
+          "meaning": "Identifies the DNS Message ID generation rules of the protocol in use, as required by RFC 9250 section 4.2.1 for forwarding from DoQ to another transport. Defined for a protocol whose applicable rules have been identified. The lookup does not itself generate an ID."
+        },
+        {
+          "id": "MessageIdGenerated",
+          "kind": "fact",
+          "params": [
+            {
+              "name": "message",
+              "sort": "DnsMessage"
+            },
+            {
+              "name": "rules",
+              "sort": "MessageIdRules"
+            },
+            {
+              "name": "messageId",
+              "sort": "Int"
+            }
+          ],
+          "result": "Fact",
+          "key": [
+            "message"
+          ],
+          "equation": null,
+          "meaning": "Records that the generation procedure for this outbound occurrence followed the indicated rules and produced the recorded ID. The record is read at forwarding; a matching outgoing header value alone does not establish it."
+        }
+      ],
+      "rules": [
+        {
+          "id": "ObserveQuerySend",
+          "P": [
+            {
+              "name": "query",
+              "sort": "DnsMessage",
+              "source": "input"
+            },
+            {
+              "name": "connection",
+              "sort": "QuicConnection",
+              "source": "input"
+            },
+            {
+              "name": "messageId",
+              "sort": "Int",
+              "source": "match"
+            }
+          ],
+          "M": [
+            [
+              "DnsHeader",
+              "$query",
+              "$messageId"
+            ]
+          ],
+          "G": true,
+          "L": [
+            [
+              "SendDnsQuery",
+              "$query",
+              "$connection"
+            ]
+          ],
+          "E": {
+            "consume": [],
+            "produce": []
+          },
+          "basis": [
+            "u0.e0",
+            {
+              "node": "u0.n2",
+              "location": "/L/0",
+              "variables": [
+                {
+                  "declaration": "u0.v0",
+                  "parameter": "query"
+                },
+                {
+                  "declaration": "u0.v1",
+                  "parameter": "connection"
+                }
+              ]
+            }
+          ],
+          "executable": true,
+          "execution_gaps": {}
+        },
+        {
+          "id": "ObserveForwardFromDoQ",
+          "P": [
+            {
+              "name": "message",
+              "sort": "DnsMessage",
+              "source": "input"
+            },
+            {
+              "name": "destinationTransport",
+              "sort": "Transport",
+              "source": "input"
+            },
+            {
+              "name": "messageId",
+              "sort": "Int",
+              "source": "match"
+            }
+          ],
+          "M": [
+            [
+              "DnsHeader",
+              "$message",
+              "$messageId"
+            ]
+          ],
+          "G": [
+            "not",
+            [
+              "eq",
+              "$destinationTransport",
+              [
+                "DoQ"
+              ]
+            ]
+          ],
+          "L": [
+            [
+              "ForwardDnsMessage",
+              "$message",
+              [
+                "DoQ"
+              ],
+              "$destinationTransport"
+            ]
+          ],
+          "E": {
+            "consume": [],
+            "produce": []
+          },
+          "basis": [
+            "u1.e0",
+            {
+              "node": "u1.n1",
+              "location": "/G",
+              "variables": [
+                {
+                  "declaration": "u1.v1",
+                  "parameter": "destinationTransport"
+                }
+              ]
+            },
+            {
+              "node": "u1.n5",
+              "location": "/L/0",
+              "variables": [
+                {
+                  "declaration": "u1.v0",
+                  "parameter": "message"
+                },
+                {
+                  "declaration": "u1.v1",
+                  "parameter": "destinationTransport"
+                }
+              ]
+            }
+          ],
+          "executable": true,
+          "execution_gaps": {}
+        },
+        {
+          "id": "ObserveForwardToDoQ",
+          "P": [
+            {
+              "name": "message",
+              "sort": "DnsMessage",
+              "source": "input"
+            },
+            {
+              "name": "sourceTransport",
+              "sort": "Transport",
+              "source": "input"
+            },
+            {
+              "name": "messageId",
+              "sort": "Int",
+              "source": "match"
+            }
+          ],
+          "M": [
+            [
+              "DnsHeader",
+              "$message",
+              "$messageId"
+            ]
+          ],
+          "G": [
+            "not",
+            [
+              "eq",
+              "$sourceTransport",
+              [
+                "DoQ"
+              ]
+            ]
+          ],
+          "L": [
+            [
+              "ForwardDnsMessage",
+              "$message",
+              "$sourceTransport",
+              [
+                "DoQ"
+              ]
+            ]
+          ],
+          "E": {
+            "consume": [],
+            "produce": []
+          },
+          "basis": [
+            "u2.e0",
+            {
+              "node": "u2.n1",
+              "location": "/G",
+              "variables": [
+                {
+                  "declaration": "u2.v1",
+                  "parameter": "sourceTransport"
+                }
+              ]
+            },
+            {
+              "node": "u2.n5",
+              "location": "/L/0",
+              "variables": [
+                {
+                  "declaration": "u2.v0",
+                  "parameter": "message"
+                },
+                {
+                  "declaration": "u2.v1",
+                  "parameter": "sourceTransport"
+                }
+              ]
+            }
+          ],
+          "executable": true,
+          "execution_gaps": {}
+        }
+      ]
+    },
+    "bindings": [
+      {
+        "node": "u0.v0",
+        "symbol": "DnsMessage",
+        "roles": []
+      },
+      {
+        "node": "u0.v1",
+        "symbol": "QuicConnection",
+        "roles": []
+      },
+      {
+        "node": "u0.n2",
+        "symbol": "SendDnsQuery",
+        "roles": [
+          {
+            "role": "message",
+            "node": "u0.n3"
+          },
+          {
+            "role": "connection",
+            "node": "u0.n4"
+          }
+        ]
+      },
+      {
+        "node": "u0.n6",
+        "inline": [
+          "eq",
+          [
+            "get",
+            "DnsHeader",
+            "messageId",
+            "$query"
+          ],
+          0
+        ]
+      },
+      {
+        "node": "u0.n7",
+        "inline": [
+          "get",
+          "DnsHeader",
+          "messageId",
+          "$query"
+        ]
+      },
+      {
+        "node": "u0.n9",
+        "inline": 0
+      },
+      {
+        "node": "u1.v0",
+        "symbol": "DnsMessage",
+        "roles": []
+      },
+      {
+        "node": "u1.v1",
+        "symbol": "Transport",
+        "roles": []
+      },
+      {
+        "node": "u1.n1",
+        "inline": [
+          "not",
+          [
+            "eq",
+            "$destination_transport",
+            [
+              "DoQ"
+            ]
+          ]
+        ]
+      },
+      {
+        "node": "u1.n3",
+        "inline": [
+          "DoQ"
+        ]
+      },
+      {
+        "node": "u1.n5",
+        "symbol": "ForwardDnsMessage",
+        "roles": [
+          {
+            "role": "message",
+            "node": "u1.n6"
+          },
+          {
+            "role": "sourceTransport",
+            "node": "u1.n7"
+          },
+          {
+            "role": "destinationTransport",
+            "node": "u1.n8"
+          }
+        ]
+      },
+      {
+        "node": "u1.n7",
+        "inline": [
+          "DoQ"
+        ]
+      },
+      {
+        "node": "u1.n10",
+        "inline": [
+          "has",
+          [
+            "MessageIdGenerated",
+            "$message",
+            [
+              "RulesOfProtocol",
+              [
+                "get",
+                "TransportProtocol",
+                "protocol",
+                "$destination_transport"
+              ]
+            ],
+            [
+              "get",
+              "DnsHeader",
+              "messageId",
+              "$message"
+            ]
+          ]
+        ]
+      },
+      {
+        "node": "u1.n11",
+        "inline": [
+          "get",
+          "DnsHeader",
+          "messageId",
+          "$message"
+        ]
+      },
+      {
+        "node": "u1.n13",
+        "symbol": "RulesOfProtocol",
+        "roles": [
+          {
+            "role": "protocol",
+            "node": "u1.n14"
+          }
+        ]
+      },
+      {
+        "node": "u1.n14",
+        "inline": [
+          "get",
+          "TransportProtocol",
+          "protocol",
+          "$destination_transport"
+        ]
+      },
+      {
+        "node": "u2.v0",
+        "symbol": "DnsMessage",
+        "roles": []
+      },
+      {
+        "node": "u2.v1",
+        "symbol": "Transport",
+        "roles": []
+      },
+      {
+        "node": "u2.n1",
+        "inline": [
+          "not",
+          [
+            "eq",
+            "$source_transport",
+            [
+              "DoQ"
+            ]
+          ]
+        ]
+      },
+      {
+        "node": "u2.n3",
+        "inline": [
+          "DoQ"
+        ]
+      },
+      {
+        "node": "u2.n5",
+        "symbol": "ForwardDnsMessage",
+        "roles": [
+          {
+            "role": "message",
+            "node": "u2.n6"
+          },
+          {
+            "role": "sourceTransport",
+            "node": "u2.n7"
+          },
+          {
+            "role": "destinationTransport",
+            "node": "u2.n8"
+          }
+        ]
+      },
+      {
+        "node": "u2.n8",
+        "inline": [
+          "DoQ"
+        ]
+      },
+      {
+        "node": "u2.n10",
+        "inline": [
+          "eq",
+          [
+            "get",
+            "DnsHeader",
+            "messageId",
+            "$message"
+          ],
+          0
+        ]
+      },
+      {
+        "node": "u2.n11",
+        "inline": [
+          "get",
+          "DnsHeader",
+          "messageId",
+          "$message"
+        ]
+      },
+      {
+        "node": "u2.n13",
+        "inline": 0
+      }
+    ],
+    "C": [
+      {
+        "T": "u0.n0",
+        "unit": "u0",
+        "over": "steps",
+        "beta": [
+          {
+            "id": "querySend",
+            "node": "u0.n2",
+            "at": "event",
+            "term": [
+              "on",
+              [
+                "SendDnsQuery",
+                "$query",
+                "$connection"
+              ]
+            ]
+          },
+          {
+            "id": "queryIdIsZero",
+            "node": "u0.n6",
+            "at": "pre",
+            "term": [
+              "eq",
+              [
+                "get",
+                "DnsHeader",
+                "messageId",
+                "$query"
+              ],
+              0
+            ]
+          }
+        ],
+        "phi": [
+          {
+            "node": "u0.n2",
+            "kinds": [
+              "Transition"
+            ],
+            "test": [
+              "obs",
+              "querySend"
+            ]
+          },
+          {
+            "node": "u0.n6",
+            "kinds": [
+              "Transition"
+            ],
+            "test": [
+              "obs",
+              "queryIdIsZero"
+            ]
+          }
+        ],
+        "anchors": [
+          {
+            "anchor": "RFC9250:section-4.2.1-1:A1",
+            "strength": "MUST",
+            "norm": "u0.n5",
+            "context": [
+              "u0.n0",
+              "u0.n1",
+              "u0.n2",
+              "u0.n3",
+              "u0.n4",
+              "u0.n5",
+              "u0.n6",
+              "u0.n7",
+              "u0.n8",
+              "u0.n9",
+              "u0.v0",
+              "u0.v1"
+            ]
+          }
+        ]
+      },
+      {
+        "T": "u1.n0",
+        "unit": "u1",
+        "over": "steps",
+        "beta": [
+          {
+            "id": "destinationIsOther",
+            "node": "u1.n1",
+            "at": "pre",
+            "term": [
+              "not",
+              [
+                "eq",
+                "$destination_transport",
+                [
+                  "DoQ"
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "forwardFromDoQ",
+            "node": "u1.n5",
+            "at": "event",
+            "term": [
+              "on",
+              [
+                "ForwardDnsMessage",
+                "$message",
+                [
+                  "DoQ"
+                ],
+                "$destination_transport"
+              ]
+            ]
+          },
+          {
+            "id": "generationMatchesOutboundId",
+            "node": "u1.n10",
+            "at": "pre",
+            "term": [
+              "has",
+              [
+                "MessageIdGenerated",
+                "$message",
+                [
+                  "RulesOfProtocol",
+                  [
+                    "get",
+                    "TransportProtocol",
+                    "protocol",
+                    "$destination_transport"
+                  ]
+                ],
+                [
+                  "get",
+                  "DnsHeader",
+                  "messageId",
+                  "$message"
+                ]
+              ]
+            ]
+          }
+        ],
+        "phi": [
+          {
+            "node": "u1.n1",
+            "kinds": [
+              "Transition"
+            ],
+            "test": [
+              "obs",
+              "destinationIsOther"
+            ]
+          },
+          {
+            "node": "u1.n5",
+            "kinds": [
+              "Transition"
+            ],
+            "test": [
+              "obs",
+              "forwardFromDoQ"
+            ]
+          },
+          {
+            "node": "u1.n10",
+            "kinds": [
+              "Transition"
+            ],
+            "test": [
+              "obs",
+              "generationMatchesOutboundId"
+            ]
+          }
+        ],
+        "anchors": [
+          {
+            "anchor": "RFC9250:section-4.2.1-3:A1",
+            "strength": "MUST",
+            "norm": "u1.n9",
+            "context": [
+              "u1.n0",
+              "u1.n1",
+              "u1.n10",
+              "u1.n11",
+              "u1.n12",
+              "u1.n13",
+              "u1.n14",
+              "u1.n15",
+              "u1.n2",
+              "u1.n3",
+              "u1.n4",
+              "u1.n5",
+              "u1.n6",
+              "u1.n7",
+              "u1.n8",
+              "u1.n9",
+              "u1.v0",
+              "u1.v1"
+            ]
+          }
+        ]
+      },
+      {
+        "T": "u2.n0",
+        "unit": "u2",
+        "over": "steps",
+        "beta": [
+          {
+            "id": "sourceIsOther",
+            "node": "u2.n1",
+            "at": "pre",
+            "term": [
+              "not",
+              [
+                "eq",
+                "$source_transport",
+                [
+                  "DoQ"
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "forwardToDoQ",
+            "node": "u2.n5",
+            "at": "event",
+            "term": [
+              "on",
+              [
+                "ForwardDnsMessage",
+                "$message",
+                "$source_transport",
+                [
+                  "DoQ"
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "forwardedIdIsZero",
+            "node": "u2.n10",
+            "at": "pre",
+            "term": [
+              "eq",
+              [
+                "get",
+                "DnsHeader",
+                "messageId",
+                "$message"
+              ],
+              0
+            ]
+          }
+        ],
+        "phi": [
+          {
+            "node": "u2.n1",
+            "kinds": [
+              "Transition"
+            ],
+            "test": [
+              "obs",
+              "sourceIsOther"
+            ]
+          },
+          {
+            "node": "u2.n5",
+            "kinds": [
+              "Transition"
+            ],
+            "test": [
+              "obs",
+              "forwardToDoQ"
+            ]
+          },
+          {
+            "node": "u2.n10",
+            "kinds": [
+              "Transition"
+            ],
+            "test": [
+              "obs",
+              "forwardedIdIsZero"
+            ]
+          }
+        ],
+        "anchors": [
+          {
+            "anchor": "RFC9250:section-4.2.1-3:A2",
+            "strength": "MUST",
+            "norm": "u2.n9",
+            "context": [
+              "u2.n0",
+              "u2.n1",
+              "u2.n10",
+              "u2.n11",
+              "u2.n12",
+              "u2.n13",
+              "u2.n2",
+              "u2.n3",
+              "u2.n4",
+              "u2.n5",
+              "u2.n6",
+              "u2.n7",
+              "u2.n8",
+              "u2.n9",
+              "u2.v0",
+              "u2.v1"
+            ]
+          }
+        ]
+      }
+    ],
+    "assumptions": {
+      "DnsMessage": [
+        "A query declaration ranges over query occurrences only, even though it uses the shared DNS message sort. In each unit, the trigger and its body refer to the same outbound occurrence. Sharing the sort does not equate independent declarations across units or the incoming and outgoing occurrences of a forward.",
+        "The query binding ranges over query occurrences only. Each trigger and its test refer to the same outbound occurrence; the shared sort does not identify incoming and outgoing occurrences or equate bindings across units."
+      ],
+      "DnsHeader": [
+        "At a send or forward observation, the header record for the observed occurrence is available and reflects the ID after outbound preparation. A missing header record is missing observation data, not an ID of zero.",
+        "At each observed send or forward, the step pre-state already contains the prepared outbound header. The boundary rule leaves it unchanged. An unavailable header is missing observation data, not a zero ID."
+      ],
+      "u0": [
+        "The MUST to set the ID to zero is checked on the query as sent; it does not require a separately observed write or a change from a previous value.",
+        "The zero-ID test reads the query as sent; it does not require evidence of a separate write or a change from an earlier value."
+      ],
+      "u2": [
+        "The MUST to set the ID to zero is checked on the message as forwarded onto DoQ, not on the incoming header. A separate write or change of value is not required.",
+        "The zero-ID test reads the outbound DoQ header, not the incoming header, and requires no separate write observation."
+      ],
+      "TransportProtocol": [
+        "Each destination transport kind has one protocol mapping throughout the modeled execution. Scenarios in which legs of the same transport kind use different applicable protocols require a refined binding.",
+        "Each transport kind used as a destination has one protocol mapping throughout a modeled execution. If different legs can use different applicable protocols, the model must distinguish those transport kinds or refine the mapping to be leg-specific."
+      ],
+      "ObserveQuerySend": [
+        "The environment supplies an outbound query transmission occurrence and its QUIC connection; the shared DnsMessage sort alone does not establish the query role. This rule observes the boundary after outbound preparation. The matched header represents the actual outgoing ID, regardless of its value. The observation does not modify modeled state or implement transmission scheduling."
+      ],
+      "ObserveForwardFromDoQ": [
+        "The environment supplies a prepared outbound forwarding occurrence from DoQ and its destination transport. The guard limits this observation rule to the DoQ-to-other slice; it does not prohibit other forwarding behavior. The observation reads the actual outgoing header without changing modeled state and does not require a protocol mapping or generation record to fire."
+      ],
+      "ObserveForwardToDoQ": [
+        "The environment supplies a prepared outbound forwarding occurrence onto DoQ and its source transport. The guard limits this observation rule to the other-to-DoQ slice; it does not prohibit other forwarding behavior. The observation reads the actual outgoing header without changing modeled state or requiring ID zero."
+      ]
+    },
+    "gaps": {
+      "u1.n1": [
+        "u1.n1: background applicability or defining fact is unresolved"
+      ],
+      "u2.n1": [
+        "u2.n1: background applicability or defining fact is unresolved"
+      ],
+      "u1": [
+        "No destination-protocol ID generation procedure or evidence-to-record mechanism is specified. Verification needs the actual destination protocol mapping, applicable rules, and independent evidence that the procedure produced the outgoing ID for this occurrence. The forwarding observation does not create MessageIdGenerated, and the outgoing numeric ID alone does not establish generation.",
+        "No destination-protocol generation procedure or evidence-to-record mechanism is modeled. The forwarding rule neither requires nor produces a generation record. An unavailable protocol mapping, rule set, or generation evidence cannot be replaced by a check of the outgoing numeric ID.",
+        "The indexed unit does not specify the destination protocol's generation procedure or how its execution is observed. The forwarding model must establish the generation record from evidence of the procedure and its result before the outbound observation. If the destination mapping, applicable rules, or generation evidence is unavailable, compliance cannot be established from the numeric ID alone."
+      ],
+      "u0": [
+        "Outbound header preparation is not modeled. The boundary observation accepts the prepared header regardless of its ID, so the zero-ID condition can be checked independently.",
+        "The evidence does not specify the outbound header preparation mechanism. The observation rule takes the prepared header as given; the zero-ID obligation is checked independently."
+      ],
+      "u2": [
+        "Outbound header preparation is not modeled. For a scenario that represents the same forwarded query as both a forwarding event and a QUIC query send on one step, the forwarding inputs also lack the query-role and connection association needed to bind both observations to that occurrence.",
+        "The evidence does not specify how the outgoing header is prepared. An execution covering a forwarded query that is also observed as a QUIC query send needs the query role and connection associated with that forwarding occurrence so both events can share one commit; the forwarding inputs here do not supply that association."
+      ]
+    },
+    "dependencies": {
+      "DoQ": [
+        "Transport"
+      ],
+      "TransportProtocol": [
+        "Protocol",
+        "Transport"
+      ],
+      "DnsHeader": [
+        "DnsMessage"
+      ],
+      "SendDnsQuery": [
+        "DnsMessage",
+        "ObserveQuerySend",
+        "QuicConnection"
+      ],
+      "ForwardDnsMessage": [
+        "DnsMessage",
+        "ObserveForwardFromDoQ",
+        "ObserveForwardToDoQ",
+        "Transport"
+      ],
+      "RulesOfProtocol": [
+        "MessageIdRules",
+        "Protocol"
+      ],
+      "MessageIdGenerated": [
+        "DnsMessage",
+        "MessageIdRules"
+      ],
+      "u0.v0": [
+        "DnsMessage"
+      ],
+      "u0.v1": [
+        "QuicConnection"
+      ],
+      "u0.n2": [
+        "SendDnsQuery"
+      ],
+      "u0.n6": [
+        "DnsHeader"
+      ],
+      "u0.n7": [
+        "DnsHeader"
+      ],
+      "u1.v0": [
+        "DnsMessage"
+      ],
+      "u1.v1": [
+        "Transport"
+      ],
+      "u1.n1": [
+        "DoQ"
+      ],
+      "u1.n3": [
+        "DoQ"
+      ],
+      "u1.n5": [
+        "DoQ",
+        "ForwardDnsMessage"
+      ],
+      "u1.n7": [
+        "DoQ"
+      ],
+      "u1.n10": [
+        "DnsHeader",
+        "MessageIdGenerated",
+        "RulesOfProtocol",
+        "TransportProtocol"
+      ],
+      "u1.n11": [
+        "DnsHeader"
+      ],
+      "u1.n13": [
+        "RulesOfProtocol",
+        "TransportProtocol"
+      ],
+      "u1.n14": [
+        "TransportProtocol"
+      ],
+      "u2.v0": [
+        "DnsMessage"
+      ],
+      "u2.v1": [
+        "Transport"
+      ],
+      "u2.n1": [
+        "DoQ"
+      ],
+      "u2.n3": [
+        "DoQ"
+      ],
+      "u2.n5": [
+        "DoQ",
+        "ForwardDnsMessage"
+      ],
+      "u2.n8": [
+        "DoQ"
+      ],
+      "u2.n10": [
+        "DnsHeader"
+      ],
+      "u2.n11": [
+        "DnsHeader"
+      ],
+      "ObserveQuerySend": [
+        "DnsHeader",
+        "DnsMessage",
+        "QuicConnection",
+        "SendDnsQuery"
+      ],
+      "ObserveForwardFromDoQ": [
+        "DnsHeader",
+        "DnsMessage",
+        "DoQ",
+        "ForwardDnsMessage",
+        "Transport"
+      ],
+      "ObserveForwardToDoQ": [
+        "DnsHeader",
+        "DnsMessage",
+        "DoQ",
+        "ForwardDnsMessage",
+        "Transport"
+      ],
+      "u0": [
+        "ObserveQuerySend"
+      ],
+      "u1": [
+        "ObserveForwardFromDoQ"
+      ],
+      "u2": [
+        "ObserveForwardToDoQ"
+      ]
+    },
+    "verification_inputs": {
+      "ObserveQuerySend": [
+        "input:ObserveQuerySend.connection",
+        "input:ObserveQuerySend.query"
+      ],
+      "ObserveForwardFromDoQ": [
+        "input:ObserveForwardFromDoQ.destinationTransport",
+        "input:ObserveForwardFromDoQ.message"
+      ],
+      "ObserveForwardToDoQ": [
+        "input:ObserveForwardToDoQ.message",
+        "input:ObserveForwardToDoQ.sourceTransport"
+      ],
+      "RulesOfProtocol": [
+        "For each exercised non-DoQ destination, supply the protocol actually in use, its applicable DNS Message ID generation rules, and the conditions for selecting and applying them.",
+        "For each exercised non-DoQ destination, supply the protocol actually in use, its applicable specification and DNS Message ID generation rules, and the conditions needed to select and apply those rules."
+      ],
+      "u1": [
+        "Supply independent evidence that the applicable destination-protocol procedure produced the actual outgoing ID for the bound occurrence, to support its MessageIdGenerated record before forwarding."
+      ]
+    },
+    "closed_events": {}
+  },
+  "readiness": {
+    "section_status": [
+      {
+        "run_index": 0,
+        "section_id": "RFC9250:section-4.2.1",
+        "status": "accepted"
+      }
+    ],
+    "targets": [
+      {
+        "unit": "u0",
+        "modeling_ready": false,
+        "verification_ready": false,
+        "verification_status": "incomplete",
+        "verification_conditions_declared": false,
+        "anchors": [
+          {
+            "anchor": "RFC9250:section-4.2.1-1:A1",
+            "norm": "u0.n5",
+            "strength": "MUST",
+            "modeling_ready": false,
+            "gaps": {
+              "u0": [
+                "Outbound header preparation is not modeled. The boundary observation accepts the prepared header regardless of its ID, so the zero-ID condition can be checked independently.",
+                "The evidence does not specify the outbound header preparation mechanism. The observation rule takes the prepared header as given; the zero-ID obligation is checked independently."
+              ]
+            },
+            "criteria": [
+              {
+                "node": "u0.n2",
+                "locally_ready": false,
+                "local_gaps": [
+                  "u0"
+                ]
+              },
+              {
+                "node": "u0.n6",
+                "locally_ready": false,
+                "local_gaps": [
+                  "u0"
+                ]
+              }
+            ]
+          }
+        ],
+        "dependencies": [
+          "DnsHeader",
+          "DnsMessage",
+          "ObserveQuerySend",
+          "QuicConnection",
+          "SendDnsQuery",
+          "u0.e0",
+          "u0.n0",
+          "u0.n1",
+          "u0.n2",
+          "u0.n3",
+          "u0.n4",
+          "u0.n5",
+          "u0.n6",
+          "u0.n7",
+          "u0.n8",
+          "u0.n9",
+          "u0.v0",
+          "u0.v1"
+        ],
+        "assumptions": {
+          "DnsHeader": [
+            "At a send or forward observation, the header record for the observed occurrence is available and reflects the ID after outbound preparation. A missing header record is missing observation data, not an ID of zero.",
+            "At each observed send or forward, the step pre-state already contains the prepared outbound header. The boundary rule leaves it unchanged. An unavailable header is missing observation data, not a zero ID."
+          ],
+          "DnsMessage": [
+            "A query declaration ranges over query occurrences only, even though it uses the shared DNS message sort. In each unit, the trigger and its body refer to the same outbound occurrence. Sharing the sort does not equate independent declarations across units or the incoming and outgoing occurrences of a forward.",
+            "The query binding ranges over query occurrences only. Each trigger and its test refer to the same outbound occurrence; the shared sort does not identify incoming and outgoing occurrences or equate bindings across units."
+          ],
+          "ObserveQuerySend": [
+            "The environment supplies an outbound query transmission occurrence and its QUIC connection; the shared DnsMessage sort alone does not establish the query role. This rule observes the boundary after outbound preparation. The matched header represents the actual outgoing ID, regardless of its value. The observation does not modify modeled state or implement transmission scheduling."
+          ],
+          "u0": [
+            "The MUST to set the ID to zero is checked on the query as sent; it does not require a separately observed write or a change from a previous value.",
+            "The zero-ID test reads the query as sent; it does not require evidence of a separate write or a change from an earlier value."
+          ]
+        },
+        "gaps": {
+          "u0": [
+            "Outbound header preparation is not modeled. The boundary observation accepts the prepared header regardless of its ID, so the zero-ID condition can be checked independently.",
+            "The evidence does not specify the outbound header preparation mechanism. The observation rule takes the prepared header as given; the zero-ID obligation is checked independently."
+          ]
+        },
+        "missing_verification_inputs": [
+          "input:ObserveQuerySend.connection",
+          "input:ObserveQuerySend.query",
+          "concrete scenario or configuration",
+          "check method covering Transition"
+        ],
+        "plan": {}
+      },
+      {
+        "unit": "u1",
+        "modeling_ready": false,
+        "verification_ready": false,
+        "verification_status": "incomplete",
+        "verification_conditions_declared": false,
+        "anchors": [
+          {
+            "anchor": "RFC9250:section-4.2.1-3:A1",
+            "norm": "u1.n9",
+            "strength": "MUST",
+            "modeling_ready": false,
+            "gaps": {
+              "u1": [
+                "No destination-protocol ID generation procedure or evidence-to-record mechanism is specified. Verification needs the actual destination protocol mapping, applicable rules, and independent evidence that the procedure produced the outgoing ID for this occurrence. The forwarding observation does not create MessageIdGenerated, and the outgoing numeric ID alone does not establish generation.",
+                "No destination-protocol generation procedure or evidence-to-record mechanism is modeled. The forwarding rule neither requires nor produces a generation record. An unavailable protocol mapping, rule set, or generation evidence cannot be replaced by a check of the outgoing numeric ID.",
+                "The indexed unit does not specify the destination protocol's generation procedure or how its execution is observed. The forwarding model must establish the generation record from evidence of the procedure and its result before the outbound observation. If the destination mapping, applicable rules, or generation evidence is unavailable, compliance cannot be established from the numeric ID alone."
+              ],
+              "u1.n1": [
+                "u1.n1: background applicability or defining fact is unresolved"
+              ]
+            },
+            "criteria": [
+              {
+                "node": "u1.n1",
+                "locally_ready": false,
+                "local_gaps": [
+                  "u1",
+                  "u1.n1"
+                ]
+              },
+              {
+                "node": "u1.n5",
+                "locally_ready": false,
+                "local_gaps": [
+                  "u1"
+                ]
+              },
+              {
+                "node": "u1.n10",
+                "locally_ready": false,
+                "local_gaps": [
+                  "u1"
+                ]
+              }
+            ]
+          }
+        ],
+        "dependencies": [
+          "DnsHeader",
+          "DnsMessage",
+          "DoQ",
+          "ForwardDnsMessage",
+          "MessageIdGenerated",
+          "MessageIdRules",
+          "ObserveForwardFromDoQ",
+          "ObserveForwardToDoQ",
+          "Protocol",
+          "RulesOfProtocol",
+          "Transport",
+          "TransportProtocol",
+          "u1.e0",
+          "u1.n0",
+          "u1.n1",
+          "u1.n10",
+          "u1.n11",
+          "u1.n12",
+          "u1.n13",
+          "u1.n14",
+          "u1.n15",
+          "u1.n2",
+          "u1.n3",
+          "u1.n4",
+          "u1.n5",
+          "u1.n6",
+          "u1.n7",
+          "u1.n8",
+          "u1.n9",
+          "u1.v0",
+          "u1.v1"
+        ],
+        "assumptions": {
+          "DnsHeader": [
+            "At a send or forward observation, the header record for the observed occurrence is available and reflects the ID after outbound preparation. A missing header record is missing observation data, not an ID of zero.",
+            "At each observed send or forward, the step pre-state already contains the prepared outbound header. The boundary rule leaves it unchanged. An unavailable header is missing observation data, not a zero ID."
+          ],
+          "DnsMessage": [
+            "A query declaration ranges over query occurrences only, even though it uses the shared DNS message sort. In each unit, the trigger and its body refer to the same outbound occurrence. Sharing the sort does not equate independent declarations across units or the incoming and outgoing occurrences of a forward.",
+            "The query binding ranges over query occurrences only. Each trigger and its test refer to the same outbound occurrence; the shared sort does not identify incoming and outgoing occurrences or equate bindings across units."
+          ],
+          "ObserveForwardFromDoQ": [
+            "The environment supplies a prepared outbound forwarding occurrence from DoQ and its destination transport. The guard limits this observation rule to the DoQ-to-other slice; it does not prohibit other forwarding behavior. The observation reads the actual outgoing header without changing modeled state and does not require a protocol mapping or generation record to fire."
+          ],
+          "ObserveForwardToDoQ": [
+            "The environment supplies a prepared outbound forwarding occurrence onto DoQ and its source transport. The guard limits this observation rule to the other-to-DoQ slice; it does not prohibit other forwarding behavior. The observation reads the actual outgoing header without changing modeled state or requiring ID zero."
+          ],
+          "TransportProtocol": [
+            "Each destination transport kind has one protocol mapping throughout the modeled execution. Scenarios in which legs of the same transport kind use different applicable protocols require a refined binding.",
+            "Each transport kind used as a destination has one protocol mapping throughout a modeled execution. If different legs can use different applicable protocols, the model must distinguish those transport kinds or refine the mapping to be leg-specific."
+          ]
+        },
+        "gaps": {
+          "u1": [
+            "No destination-protocol ID generation procedure or evidence-to-record mechanism is specified. Verification needs the actual destination protocol mapping, applicable rules, and independent evidence that the procedure produced the outgoing ID for this occurrence. The forwarding observation does not create MessageIdGenerated, and the outgoing numeric ID alone does not establish generation.",
+            "No destination-protocol generation procedure or evidence-to-record mechanism is modeled. The forwarding rule neither requires nor produces a generation record. An unavailable protocol mapping, rule set, or generation evidence cannot be replaced by a check of the outgoing numeric ID.",
+            "The indexed unit does not specify the destination protocol's generation procedure or how its execution is observed. The forwarding model must establish the generation record from evidence of the procedure and its result before the outbound observation. If the destination mapping, applicable rules, or generation evidence is unavailable, compliance cannot be established from the numeric ID alone."
+          ],
+          "u1.n1": [
+            "u1.n1: background applicability or defining fact is unresolved"
+          ]
+        },
+        "missing_verification_inputs": [
+          "For each exercised non-DoQ destination, supply the protocol actually in use, its applicable DNS Message ID generation rules, and the conditions for selecting and applying them.",
+          "For each exercised non-DoQ destination, supply the protocol actually in use, its applicable specification and DNS Message ID generation rules, and the conditions needed to select and apply those rules.",
+          "Supply independent evidence that the applicable destination-protocol procedure produced the actual outgoing ID for the bound occurrence, to support its MessageIdGenerated record before forwarding.",
+          "input:ObserveForwardFromDoQ.destinationTransport",
+          "input:ObserveForwardFromDoQ.message",
+          "input:ObserveForwardToDoQ.message",
+          "input:ObserveForwardToDoQ.sourceTransport",
+          "concrete scenario or configuration",
+          "check method covering Transition"
+        ],
+        "plan": {}
+      },
+      {
+        "unit": "u2",
+        "modeling_ready": false,
+        "verification_ready": false,
+        "verification_status": "incomplete",
+        "verification_conditions_declared": false,
+        "anchors": [
+          {
+            "anchor": "RFC9250:section-4.2.1-3:A2",
+            "norm": "u2.n9",
+            "strength": "MUST",
+            "modeling_ready": false,
+            "gaps": {
+              "u2": [
+                "Outbound header preparation is not modeled. For a scenario that represents the same forwarded query as both a forwarding event and a QUIC query send on one step, the forwarding inputs also lack the query-role and connection association needed to bind both observations to that occurrence.",
+                "The evidence does not specify how the outgoing header is prepared. An execution covering a forwarded query that is also observed as a QUIC query send needs the query role and connection associated with that forwarding occurrence so both events can share one commit; the forwarding inputs here do not supply that association."
+              ],
+              "u2.n1": [
+                "u2.n1: background applicability or defining fact is unresolved"
+              ]
+            },
+            "criteria": [
+              {
+                "node": "u2.n1",
+                "locally_ready": false,
+                "local_gaps": [
+                  "u2",
+                  "u2.n1"
+                ]
+              },
+              {
+                "node": "u2.n5",
+                "locally_ready": false,
+                "local_gaps": [
+                  "u2"
+                ]
+              },
+              {
+                "node": "u2.n10",
+                "locally_ready": false,
+                "local_gaps": [
+                  "u2"
+                ]
+              }
+            ]
+          }
+        ],
+        "dependencies": [
+          "DnsHeader",
+          "DnsMessage",
+          "DoQ",
+          "ForwardDnsMessage",
+          "ObserveForwardFromDoQ",
+          "ObserveForwardToDoQ",
+          "Transport",
+          "u2.e0",
+          "u2.n0",
+          "u2.n1",
+          "u2.n10",
+          "u2.n11",
+          "u2.n12",
+          "u2.n13",
+          "u2.n2",
+          "u2.n3",
+          "u2.n4",
+          "u2.n5",
+          "u2.n6",
+          "u2.n7",
+          "u2.n8",
+          "u2.n9",
+          "u2.v0",
+          "u2.v1"
+        ],
+        "assumptions": {
+          "DnsHeader": [
+            "At a send or forward observation, the header record for the observed occurrence is available and reflects the ID after outbound preparation. A missing header record is missing observation data, not an ID of zero.",
+            "At each observed send or forward, the step pre-state already contains the prepared outbound header. The boundary rule leaves it unchanged. An unavailable header is missing observation data, not a zero ID."
+          ],
+          "DnsMessage": [
+            "A query declaration ranges over query occurrences only, even though it uses the shared DNS message sort. In each unit, the trigger and its body refer to the same outbound occurrence. Sharing the sort does not equate independent declarations across units or the incoming and outgoing occurrences of a forward.",
+            "The query binding ranges over query occurrences only. Each trigger and its test refer to the same outbound occurrence; the shared sort does not identify incoming and outgoing occurrences or equate bindings across units."
+          ],
+          "ObserveForwardFromDoQ": [
+            "The environment supplies a prepared outbound forwarding occurrence from DoQ and its destination transport. The guard limits this observation rule to the DoQ-to-other slice; it does not prohibit other forwarding behavior. The observation reads the actual outgoing header without changing modeled state and does not require a protocol mapping or generation record to fire."
+          ],
+          "ObserveForwardToDoQ": [
+            "The environment supplies a prepared outbound forwarding occurrence onto DoQ and its source transport. The guard limits this observation rule to the other-to-DoQ slice; it does not prohibit other forwarding behavior. The observation reads the actual outgoing header without changing modeled state or requiring ID zero."
+          ],
+          "u2": [
+            "The MUST to set the ID to zero is checked on the message as forwarded onto DoQ, not on the incoming header. A separate write or change of value is not required.",
+            "The zero-ID test reads the outbound DoQ header, not the incoming header, and requires no separate write observation."
+          ]
+        },
+        "gaps": {
+          "u2": [
+            "Outbound header preparation is not modeled. For a scenario that represents the same forwarded query as both a forwarding event and a QUIC query send on one step, the forwarding inputs also lack the query-role and connection association needed to bind both observations to that occurrence.",
+            "The evidence does not specify how the outgoing header is prepared. An execution covering a forwarded query that is also observed as a QUIC query send needs the query role and connection associated with that forwarding occurrence so both events can share one commit; the forwarding inputs here do not supply that association."
+          ],
+          "u2.n1": [
+            "u2.n1: background applicability or defining fact is unresolved"
+          ]
+        },
+        "missing_verification_inputs": [
+          "input:ObserveForwardFromDoQ.destinationTransport",
+          "input:ObserveForwardFromDoQ.message",
+          "input:ObserveForwardToDoQ.message",
+          "input:ObserveForwardToDoQ.sourceTransport",
+          "concrete scenario or configuration",
+          "check method covering Transition"
+        ],
+        "plan": {}
+      }
+    ]
+  }
+}

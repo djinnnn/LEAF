@@ -1,0 +1,120 @@
+{
+  "schema_version": "s4-scenario/v1",
+  "domains": {
+    "Endpoint": [
+      {
+        "atom": "client"
+      },
+      {
+        "atom": "server"
+      }
+    ],
+    "Connection": [
+      {
+        "atom": "c1"
+      },
+      {
+        "atom": "c2"
+      }
+    ],
+    "Query": [
+      {
+        "atom": "q1"
+      }
+    ],
+    "Transaction": [
+      {
+        "atom": "t1"
+      },
+      {
+        "atom": "t2"
+      },
+      {
+        "atom": "t3"
+      }
+    ],
+    "ClosureReason": [
+      {
+        "atom": "error"
+      }
+    ]
+  },
+  "initial": [
+    [
+      "ConnectionPeers",
+      {
+        "atom": "c1"
+      },
+      {
+        "atom": "client"
+      },
+      {
+        "atom": "server"
+      }
+    ],
+    [
+      "ObservationClock",
+      4
+    ],
+    [
+      "LastPacketReceipt",
+      {
+        "atom": "client"
+      },
+      {
+        "atom": "server"
+      },
+      {
+        "atom": "c1"
+      },
+      2
+    ],
+    [
+      "IdleTimeoutAdvertisement",
+      {
+        "atom": "client"
+      },
+      {
+        "atom": "c1"
+      },
+      10
+    ],
+    [
+      "IdleTimeoutAdvertisement",
+      {
+        "atom": "server"
+      },
+      {
+        "atom": "c1"
+      },
+      8
+    ],
+    [
+      "InProgressOn",
+      {
+        "atom": "t1"
+      },
+      {
+        "atom": "c1"
+      }
+    ],
+    [
+      "InProgressOn",
+      {
+        "atom": "t2"
+      },
+      {
+        "atom": "c1"
+      }
+    ],
+    [
+      "InProgressOn",
+      {
+        "atom": "t3"
+      },
+      {
+        "atom": "c2"
+      }
+    ]
+  ]
+}

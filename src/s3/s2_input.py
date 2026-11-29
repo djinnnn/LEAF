@@ -10,6 +10,7 @@ for _directory in (_SRC / "rfc-preprocessor", _SRC / "requirement-extraction"):
 
 from data_models import BCP14Keyword
 from json_output import read_json
+from structured_requirement import OPERATOR_ARGUMENTS
 
 
 def _field(record, key, expected, path):

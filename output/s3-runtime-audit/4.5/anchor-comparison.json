@@ -1,0 +1,1630 @@
+[
+  {
+    "anchor": "RFC9250:section-4.5-1:A1",
+    "source_unit": "/runs/0/candidate/semantic_units/0",
+    "strength": "MAY",
+    "hand_model": {
+      "section": "RFC9250:section-4.5",
+      "anchor": "RFC9250:section-4.5-1:A1",
+      "normative_strength": "MAY",
+      "handling": "permission",
+      "observation": "Policy/Capability",
+      "unit_pointer": "/runs/8/candidate/semantic_units/0",
+      "norm_pointer": "/requirement/body/args/items/0/args/body",
+      "interpretation": "服务器支持会话恢复与 0-RTT 时，客户端可使用这两个 QUIC/TLS 机制。",
+      "maude_check_ids": "",
+      "limit": "RFC9000/9001 提供机制。发送一个早期请求不足以认证底层完整实现。"
+    },
+    "observations": [
+      {
+        "id": "assessment_content",
+        "node": "u0.n1",
+        "at": "config",
+        "term": [
+          "has",
+          [
+            "AssessmentContent",
+            "$privacy_assessment",
+            [
+              "ConsiderPrivacyRisks",
+              "$client",
+              [
+                "ResumptionRiskTopic",
+                "session resumption and 0-RTT",
+                [
+                  "PossibleQueryNameDisclosure",
+                  [
+                    "ReplayAndObserveResolverQueries"
+                  ]
+                ],
+                [
+                  "PossibleClientTracking",
+                  [
+                    "DescribeObserverRole",
+                    "on-path attacker"
+                  ],
+                  [
+                    "ObserveRepeatedTokenUse",
+                    "$client"
+                  ]
+                ],
+                [
+                  "PossibleClientTracking",
+                  [
+                    "IdentifyServerObserver",
+                    "$server"
+                  ],
+                  [
+                    "CorrelateInitialAndResumedSessions",
+                    "$client",
+                    true
+                  ]
+                ]
+              ]
+            ],
+            [
+              "EvaluatePrivacyTradeoffs",
+              "$client",
+              [
+                "ResumptionTradeoffTopic",
+                "session resumption and 0-RTT",
+                "replay-related query disclosure and client linkability",
+                [
+                  "ReducedConnectionAndQueryLatency"
+                ],
+                [
+                  "ReducedServerConnectionManagementLoad"
+                ],
+                "the various sections of this document, including Sections 7.1, 7.2, and 5.5.3"
+              ]
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "peer_support",
+        "node": "u0.n29",
+        "at": "config",
+        "term": [
+          "and",
+          [
+            "has",
+            [
+              "ServerResumptionSupport",
+              "$server",
+              "RFC9001"
+            ]
+          ],
+          [
+            "has",
+            [
+              "ServerEarlyDataSupport",
+              "$server"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "use",
+        "node": "u0.n34",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "UseQuicResumptionAndEarlyData",
+            "$client",
+            "$server",
+            "QUIC session resumption",
+            "QUIC 0-RTT",
+            "RFC9000",
+            "RFC9001"
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u0.n1",
+        "kinds": [
+          "Policy"
+        ],
+        "test": [
+          "obs",
+          "assessment_content"
+        ]
+      },
+      {
+        "node": "u0.n28",
+        "kinds": [
+          "Path",
+          "Policy"
+        ],
+        "test": [
+          "always",
+          [
+            "body"
+          ]
+        ]
+      },
+      {
+        "node": "u0.n29",
+        "kinds": [
+          "Policy"
+        ],
+        "test": [
+          "obs",
+          "peer_support"
+        ]
+      },
+      {
+        "node": "u0.n34",
+        "kinds": [
+          "Policy",
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "use"
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "ClientSendEarlyDnsRequest": [
+        "E is unknown",
+        "G is unknown",
+        "The supplied model does not specify transport readiness, the binding of the sender and transaction to a selected connection and stream, or production of an in-flight message with the actual sent payload. The known request match is not sufficient to enable a send. The MUST NOT is a separate check, not an OPCODE filter on the base send.",
+        "The two event views give a checkable send boundary, but the draft rule does not establish transport readiness, sender/connection/stream binding, or the actual in-flight payload. The replayability test must not be added to the base rule as a send guard merely to satisfy the prohibition."
+      ],
+      "CloseOnReceivedNonReplayableEarlyRequest": [
+        "A pending arrival must bind the server to the received transaction, and connection state must establish that the server can close the carrying connection. The model lacks consumption of the arrival, the connection state transition, and any associated close signaling and pending-work lifecycle effects.",
+        "E is unknown",
+        "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+        "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+      ],
+      "ProcessQueuedEarlyRequestAfterServerTlsReport": [
+        "E is unknown",
+        "G is unknown",
+        "The known matches do not identify a queued work item or establish dispatch eligibility. The rule needs a queue match correlated to the same server, transaction, and connection, a dispatch condition, and effects for removing the queued item and starting processing."
+      ],
+      "QueueReceivedNonReplayableEarlyRequest": [
+        "E is unknown",
+        "The displayed matches and classification are only the known part of enabling. A pending arrival must bind this server, connection, and transaction. No queue entry or pending-arrival representation is supplied, so the rule cannot yet consume the arrival and insert a deferred-work item.",
+        "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+        "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+      ],
+      "RefuseReceivedNonReplayableEarlyRequest": [
+        "A pending arrival must bind the server to the received transaction, and the response path must bind the reply to the corresponding stream. The model lacks consumption of that arrival and production of an in-flight reply carrying the indicated RCODE and EDE. The event alone does not implement sending.",
+        "E is unknown",
+        "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+        "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+      ],
+      "u0": [
+        "The supplied protocol rules do not produce UseQuicResumptionAndEarlyData, CompletePrivacyAssessment, or DecideToUseMechanism. Their observations are specified at the external evidence boundary; absence from the internal rule list is not evidence that the client did not use, assess, or decide."
+      ],
+      "u0.n1": [
+        "u0.n1: nested S2 structure at u0.n3 needs a child interpretation"
+      ],
+      "u0.n34": [
+        "UseQuicResumptionAndEarlyData: event boundary has no established producer"
+      ]
+    }
+  },
+  {
+    "anchor": "RFC9250:section-4.5-1:A2",
+    "source_unit": "/runs/0/candidate/semantic_units/0",
+    "strength": "SHOULD",
+    "hand_model": {
+      "section": "RFC9250:section-4.5",
+      "anchor": "RFC9250:section-4.5-1:A2",
+      "normative_strength": "SHOULD",
+      "handling": "open",
+      "observation": "Policy/Path",
+      "unit_pointer": "/runs/8/candidate/semantic_units/0",
+      "norm_pointer": "/requirement/body/args/items/1",
+      "interpretation": "建议执行含原文所述隐私风险与上下文性能权衡的评估，并且在决定使用会话恢复之前进行。",
+      "maude_check_ids": "",
+      "limit": "需评估工件、决定记录、时间关系和内容判据；不能从一次成功握手推算。"
+    },
+    "observations": [
+      {
+        "id": "assessment_content",
+        "node": "u0.n1",
+        "at": "config",
+        "term": [
+          "has",
+          [
+            "AssessmentContent",
+            "$privacy_assessment",
+            [
+              "ConsiderPrivacyRisks",
+              "$client",
+              [
+                "ResumptionRiskTopic",
+                "session resumption and 0-RTT",
+                [
+                  "PossibleQueryNameDisclosure",
+                  [
+                    "ReplayAndObserveResolverQueries"
+                  ]
+                ],
+                [
+                  "PossibleClientTracking",
+                  [
+                    "DescribeObserverRole",
+                    "on-path attacker"
+                  ],
+                  [
+                    "ObserveRepeatedTokenUse",
+                    "$client"
+                  ]
+                ],
+                [
+                  "PossibleClientTracking",
+                  [
+                    "IdentifyServerObserver",
+                    "$server"
+                  ],
+                  [
+                    "CorrelateInitialAndResumedSessions",
+                    "$client",
+                    true
+                  ]
+                ]
+              ]
+            ],
+            [
+              "EvaluatePrivacyTradeoffs",
+              "$client",
+              [
+                "ResumptionTradeoffTopic",
+                "session resumption and 0-RTT",
+                "replay-related query disclosure and client linkability",
+                [
+                  "ReducedConnectionAndQueryLatency"
+                ],
+                [
+                  "ReducedServerConnectionManagementLoad"
+                ],
+                "the various sections of this document, including Sections 7.1, 7.2, and 5.5.3"
+              ]
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "assessment_completion",
+        "node": "u0.n43",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "CompletePrivacyAssessment",
+            "$client",
+            "$privacy_assessment"
+          ]
+        ]
+      },
+      {
+        "id": "ordered_assessment_completion",
+        "node": "u0.n47",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "CompletePrivacyAssessment",
+            "$client",
+            "$privacy_assessment"
+          ]
+        ]
+      },
+      {
+        "id": "decision",
+        "node": "u0.n50",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "DecideToUseMechanism",
+            "$client",
+            "session resumption"
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u0.n1",
+        "kinds": [
+          "Policy"
+        ],
+        "test": [
+          "obs",
+          "assessment_content"
+        ]
+      },
+      {
+        "node": "u0.n43",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "eventually",
+          [
+            "obs",
+            "assessment_completion"
+          ]
+        ]
+      },
+      {
+        "node": "u0.n47",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "obs",
+          "ordered_assessment_completion"
+        ]
+      },
+      {
+        "node": "u0.n50",
+        "kinds": [
+          "Path",
+          "Policy"
+        ],
+        "test": [
+          "obs",
+          "decision"
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "ClientSendEarlyDnsRequest": [
+        "E is unknown",
+        "G is unknown",
+        "The supplied model does not specify transport readiness, the binding of the sender and transaction to a selected connection and stream, or production of an in-flight message with the actual sent payload. The known request match is not sufficient to enable a send. The MUST NOT is a separate check, not an OPCODE filter on the base send.",
+        "The two event views give a checkable send boundary, but the draft rule does not establish transport readiness, sender/connection/stream binding, or the actual in-flight payload. The replayability test must not be added to the base rule as a send guard merely to satisfy the prohibition."
+      ],
+      "CloseOnReceivedNonReplayableEarlyRequest": [
+        "A pending arrival must bind the server to the received transaction, and connection state must establish that the server can close the carrying connection. The model lacks consumption of the arrival, the connection state transition, and any associated close signaling and pending-work lifecycle effects.",
+        "E is unknown",
+        "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+        "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+      ],
+      "ProcessQueuedEarlyRequestAfterServerTlsReport": [
+        "E is unknown",
+        "G is unknown",
+        "The known matches do not identify a queued work item or establish dispatch eligibility. The rule needs a queue match correlated to the same server, transaction, and connection, a dispatch condition, and effects for removing the queued item and starting processing."
+      ],
+      "QueueReceivedNonReplayableEarlyRequest": [
+        "E is unknown",
+        "The displayed matches and classification are only the known part of enabling. A pending arrival must bind this server, connection, and transaction. No queue entry or pending-arrival representation is supplied, so the rule cannot yet consume the arrival and insert a deferred-work item.",
+        "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+        "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+      ],
+      "RefuseReceivedNonReplayableEarlyRequest": [
+        "A pending arrival must bind the server to the received transaction, and the response path must bind the reply to the corresponding stream. The model lacks consumption of that arrival and production of an in-flight reply carrying the indicated RCODE and EDE. The event alone does not implement sending.",
+        "E is unknown",
+        "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+        "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+      ],
+      "u0": [
+        "The supplied protocol rules do not produce UseQuicResumptionAndEarlyData, CompletePrivacyAssessment, or DecideToUseMechanism. Their observations are specified at the external evidence boundary; absence from the internal rule list is not evidence that the client did not use, assess, or decide."
+      ],
+      "u0.n1": [
+        "u0.n1: nested S2 structure at u0.n3 needs a child interpretation"
+      ],
+      "u0.n43": [
+        "CompletePrivacyAssessment: event boundary has no established producer"
+      ],
+      "u0.n47": [
+        "CompletePrivacyAssessment: event boundary has no established producer"
+      ],
+      "u0.n50": [
+        "DecideToUseMechanism: event boundary has no established producer"
+      ]
+    }
+  },
+  {
+    "anchor": "RFC9250:section-4.5-2:A1",
+    "source_unit": "/runs/0/candidate/semantic_units/1",
+    "strength": "MUST_NOT",
+    "hand_model": {
+      "section": "RFC9250:section-4.5",
+      "anchor": "RFC9250:section-4.5-2:A1",
+      "normative_strength": "MUST_NOT",
+      "handling": "finite",
+      "observation": "Transition",
+      "unit_pointer": "/runs/8/candidate/semantic_units/1",
+      "norm_pointer": "/requirement/body/args/body/args/items/0",
+      "interpretation": "事务不可重放时，禁止客户端使用 0-RTT 发送属于这笔事务的请求。",
+      "maude_check_ids": "sender-tx-bad sender-tx-good early-arrival",
+      "limit": "事务与请求通过显式身份关联。"
+    },
+    "observations": [
+      {
+        "id": "defined_replayability",
+        "node": "u1.n2",
+        "at": "pre",
+        "term": [
+          "IsReplayableOpcode",
+          [
+            "get",
+            "TransactionRequest",
+            "opcode",
+            "$transaction"
+          ]
+        ]
+      },
+      {
+        "id": "definition_query",
+        "node": "u1.n5",
+        "at": "pre",
+        "term": [
+          "eq",
+          [
+            "get",
+            "TransactionRequest",
+            "opcode",
+            "$transaction"
+          ],
+          "QUERY"
+        ]
+      },
+      {
+        "id": "definition_notify",
+        "node": "u1.n9",
+        "at": "pre",
+        "term": [
+          "eq",
+          [
+            "get",
+            "TransactionRequest",
+            "opcode",
+            "$transaction"
+          ],
+          "NOTIFY"
+        ]
+      },
+      {
+        "id": "replayable_at_send",
+        "node": "u1.n15",
+        "at": "pre",
+        "term": [
+          "IsReplayableOpcode",
+          [
+            "get",
+            "TransactionRequest",
+            "opcode",
+            "$transaction"
+          ]
+        ]
+      },
+      {
+        "id": "early_request_send",
+        "node": "u1.n19",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "SendDnsRequest",
+            "$client",
+            [
+              "get",
+              "TransactionRequest",
+              "request",
+              "$transaction"
+            ],
+            "0-RTT"
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u1.n1",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "eq",
+          [
+            "obs",
+            "defined_replayability"
+          ],
+          [
+            "child",
+            "u1.n4"
+          ]
+        ]
+      },
+      {
+        "node": "u1.n5",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "definition_query"
+        ]
+      },
+      {
+        "node": "u1.n9",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "definition_notify"
+        ]
+      },
+      {
+        "node": "u1.n15",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "replayable_at_send"
+        ]
+      },
+      {
+        "node": "u1.n19",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "early_request_send"
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "ClientSendEarlyDnsRequest": [
+        "E is unknown",
+        "G is unknown",
+        "The supplied model does not specify transport readiness, the binding of the sender and transaction to a selected connection and stream, or production of an in-flight message with the actual sent payload. The known request match is not sufficient to enable a send. The MUST NOT is a separate check, not an OPCODE filter on the base send.",
+        "The two event views give a checkable send boundary, but the draft rule does not establish transport readiness, sender/connection/stream binding, or the actual in-flight payload. The replayability test must not be added to the base rule as a send guard merely to satisfy the prohibition."
+      ],
+      "CloseOnReceivedNonReplayableEarlyRequest": [
+        "A pending arrival must bind the server to the received transaction, and connection state must establish that the server can close the carrying connection. The model lacks consumption of the arrival, the connection state transition, and any associated close signaling and pending-work lifecycle effects.",
+        "E is unknown",
+        "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+        "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+      ],
+      "ProcessQueuedEarlyRequestAfterServerTlsReport": [
+        "E is unknown",
+        "G is unknown",
+        "The known matches do not identify a queued work item or establish dispatch eligibility. The rule needs a queue match correlated to the same server, transaction, and connection, a dispatch condition, and effects for removing the queued item and starting processing."
+      ],
+      "QueueReceivedNonReplayableEarlyRequest": [
+        "E is unknown",
+        "The displayed matches and classification are only the known part of enabling. A pending arrival must bind this server, connection, and transaction. No queue entry or pending-arrival representation is supplied, so the rule cannot yet consume the arrival and insert a deferred-work item.",
+        "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+        "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+      ],
+      "RefuseReceivedNonReplayableEarlyRequest": [
+        "A pending arrival must bind the server to the received transaction, and the response path must bind the reply to the corresponding stream. The model lacks consumption of that arrival and production of an in-flight reply carrying the indicated RCODE and EDE. The event alone does not implement sending.",
+        "E is unknown",
+        "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+        "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+      ],
+      "u1.n1": [
+        "u1.n1: background applicability or defining fact is unresolved"
+      ]
+    }
+  },
+  {
+    "anchor": "RFC9250:section-4.5-2:A2",
+    "source_unit": "/runs/0/candidate/semantic_units/1",
+    "strength": "MUST_NOT",
+    "hand_model": {
+      "section": "RFC9250:section-4.5",
+      "anchor": "RFC9250:section-4.5-2:A2",
+      "normative_strength": "MUST_NOT",
+      "handling": "finite",
+      "observation": "Transition",
+      "unit_pointer": "/runs/8/candidate/semantic_units/1",
+      "norm_pointer": "/requirement/body/args/body/args/items/1",
+      "interpretation": "保留源树的不可重放事务前提，判断早期发送操作上实际携带的不允许 OPCODE。",
+      "maude_check_ids": "wire-op-prohibited wire-op-diff",
+      "limit": "有限域 QUERY、NOTIFY、其余一类；这里观察的是随请求发出的值。"
+    },
+    "observations": [
+      {
+        "id": "defined_replayability",
+        "node": "u1.n2",
+        "at": "pre",
+        "term": [
+          "IsReplayableOpcode",
+          [
+            "get",
+            "TransactionRequest",
+            "opcode",
+            "$transaction"
+          ]
+        ]
+      },
+      {
+        "id": "definition_query",
+        "node": "u1.n5",
+        "at": "pre",
+        "term": [
+          "eq",
+          [
+            "get",
+            "TransactionRequest",
+            "opcode",
+            "$transaction"
+          ],
+          "QUERY"
+        ]
+      },
+      {
+        "id": "definition_notify",
+        "node": "u1.n9",
+        "at": "pre",
+        "term": [
+          "eq",
+          [
+            "get",
+            "TransactionRequest",
+            "opcode",
+            "$transaction"
+          ],
+          "NOTIFY"
+        ]
+      },
+      {
+        "id": "replayable_at_send",
+        "node": "u1.n15",
+        "at": "pre",
+        "term": [
+          "IsReplayableOpcode",
+          [
+            "get",
+            "TransactionRequest",
+            "opcode",
+            "$transaction"
+          ]
+        ]
+      },
+      {
+        "id": "early_opcode_send",
+        "node": "u1.n25",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "SendOpcodeInEarlyData",
+            "$client",
+            "$transaction",
+            [
+              "get",
+              "TransactionRequest",
+              "opcode",
+              "$transaction"
+            ]
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u1.n1",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "eq",
+          [
+            "obs",
+            "defined_replayability"
+          ],
+          [
+            "child",
+            "u1.n4"
+          ]
+        ]
+      },
+      {
+        "node": "u1.n5",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "definition_query"
+        ]
+      },
+      {
+        "node": "u1.n9",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "definition_notify"
+        ]
+      },
+      {
+        "node": "u1.n15",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "replayable_at_send"
+        ]
+      },
+      {
+        "node": "u1.n25",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "early_opcode_send"
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "ClientSendEarlyDnsRequest": [
+        "E is unknown",
+        "G is unknown",
+        "The supplied model does not specify transport readiness, the binding of the sender and transaction to a selected connection and stream, or production of an in-flight message with the actual sent payload. The known request match is not sufficient to enable a send. The MUST NOT is a separate check, not an OPCODE filter on the base send.",
+        "The two event views give a checkable send boundary, but the draft rule does not establish transport readiness, sender/connection/stream binding, or the actual in-flight payload. The replayability test must not be added to the base rule as a send guard merely to satisfy the prohibition."
+      ],
+      "CloseOnReceivedNonReplayableEarlyRequest": [
+        "A pending arrival must bind the server to the received transaction, and connection state must establish that the server can close the carrying connection. The model lacks consumption of the arrival, the connection state transition, and any associated close signaling and pending-work lifecycle effects.",
+        "E is unknown",
+        "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+        "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+      ],
+      "ProcessQueuedEarlyRequestAfterServerTlsReport": [
+        "E is unknown",
+        "G is unknown",
+        "The known matches do not identify a queued work item or establish dispatch eligibility. The rule needs a queue match correlated to the same server, transaction, and connection, a dispatch condition, and effects for removing the queued item and starting processing."
+      ],
+      "QueueReceivedNonReplayableEarlyRequest": [
+        "E is unknown",
+        "The displayed matches and classification are only the known part of enabling. A pending arrival must bind this server, connection, and transaction. No queue entry or pending-arrival representation is supplied, so the rule cannot yet consume the arrival and insert a deferred-work item.",
+        "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+        "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+      ],
+      "RefuseReceivedNonReplayableEarlyRequest": [
+        "A pending arrival must bind the server to the received transaction, and the response path must bind the reply to the corresponding stream. The model lacks consumption of that arrival and production of an in-flight reply carrying the indicated RCODE and EDE. The event alone does not implement sending.",
+        "E is unknown",
+        "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+        "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+      ],
+      "u1.n1": [
+        "u1.n1: background applicability or defining fact is unresolved"
+      ]
+    }
+  },
+  {
+    "anchor": "RFC9250:section-4.5-3:A1",
+    "source_unit": "/runs/0/candidate/semantic_units/2",
+    "strength": "MAY",
+    "hand_model": {
+      "section": "RFC9250:section-4.5",
+      "anchor": "RFC9250:section-4.5-3:A1",
+      "normative_strength": "MAY",
+      "handling": "permission",
+      "observation": "Policy/Capability",
+      "unit_pointer": "/runs/8/candidate/semantic_units/2",
+      "norm_pointer": "/requirement/body/args/items/0",
+      "interpretation": "服务端可以支持 RFC9001 的会话恢复。",
+      "maude_check_ids": "",
+      "limit": "保留选择及底层接口，不据此要求出现恢复。"
+    },
+    "observations": [
+      {
+        "id": "resumption_support",
+        "node": "u2.n3",
+        "at": "config",
+        "term": [
+          "has",
+          [
+            "ServerResumptionSupport",
+            "$server",
+            "RFC9001"
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u2.n3",
+        "kinds": [
+          "Policy"
+        ],
+        "test": [
+          "obs",
+          "resumption_support"
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "ClientSendEarlyDnsRequest": [
+        "E is unknown",
+        "G is unknown",
+        "The supplied model does not specify transport readiness, the binding of the sender and transaction to a selected connection and stream, or production of an in-flight message with the actual sent payload. The known request match is not sufficient to enable a send. The MUST NOT is a separate check, not an OPCODE filter on the base send.",
+        "The two event views give a checkable send boundary, but the draft rule does not establish transport readiness, sender/connection/stream binding, or the actual in-flight payload. The replayability test must not be added to the base rule as a send guard merely to satisfy the prohibition."
+      ],
+      "CloseOnReceivedNonReplayableEarlyRequest": [
+        "A pending arrival must bind the server to the received transaction, and connection state must establish that the server can close the carrying connection. The model lacks consumption of the arrival, the connection state transition, and any associated close signaling and pending-work lifecycle effects.",
+        "E is unknown",
+        "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+        "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+      ],
+      "ProcessQueuedEarlyRequestAfterServerTlsReport": [
+        "E is unknown",
+        "G is unknown",
+        "The known matches do not identify a queued work item or establish dispatch eligibility. The rule needs a queue match correlated to the same server, transaction, and connection, a dispatch condition, and effects for removing the queued item and starting processing."
+      ],
+      "QueueReceivedNonReplayableEarlyRequest": [
+        "E is unknown",
+        "The displayed matches and classification are only the known part of enabling. A pending arrival must bind this server, connection, and transaction. No queue entry or pending-arrival representation is supplied, so the rule cannot yet consume the arrival and insert a deferred-work item.",
+        "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+        "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+      ],
+      "RefuseReceivedNonReplayableEarlyRequest": [
+        "A pending arrival must bind the server to the received transaction, and the response path must bind the reply to the corresponding stream. The model lacks consumption of that arrival and production of an in-flight reply carrying the indicated RCODE and EDE. The event alone does not implement sending.",
+        "E is unknown",
+        "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+        "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+      ],
+      "u2": [
+        "Ordinary and immediate processing boundaries are not fully modeled. The C1 immediate-processing observation specifies what to check, but no supplied rule or closed-world evidence establishes that it is absent. The draft ingress is server-side only and does not establish an end-to-end client-to-server transport path.",
+        "The draft disposition rules lack a pending-arrival item and the operational effects needed to establish queueing, sending the refusal, and closing the connection. The deferred-processing rule does not match or consume a queue entry. For a concrete check, a close must be attributable to handling the receipt on that connection, not merely be an unrelated later close. The inherited any is not rewritten as exclusive-or.",
+        "There is no composed transport path from client send through in-flight data to server delivery in this slice, nor a stream binding or explicit correspondence between client-local and server-local transaction identities. Server ingress inputs are not evidence that a modeled client send occurred. Ordinary and immediate processing mechanisms are also not supplied; absence of an immediate-processing rule does not establish the prohibition."
+      ]
+    }
+  },
+  {
+    "anchor": "RFC9250:section-4.5-3:A2",
+    "source_unit": "/runs/0/candidate/semantic_units/2",
+    "strength": "MAY",
+    "hand_model": {
+      "section": "RFC9250:section-4.5",
+      "anchor": "RFC9250:section-4.5-3:A2",
+      "normative_strength": "MAY",
+      "handling": "permission",
+      "observation": "Policy/Capability",
+      "unit_pointer": "/runs/8/candidate/semantic_units/2",
+      "norm_pointer": "/requirement/body/args/items/1",
+      "interpretation": "在支持恢复的实例内，保留支持 0-RTT 与仅支持恢复两种组合。",
+      "maude_check_ids": "",
+      "limit": "试验选取支持 0-RTT 的实例以触发服务端规范。"
+    },
+    "observations": [
+      {
+        "id": "resumption_with_early_data",
+        "node": "u2.n10",
+        "at": "config",
+        "term": [
+          "has",
+          [
+            "ServerResumptionSupport",
+            "$server",
+            "RFC9001"
+          ]
+        ]
+      },
+      {
+        "id": "early_data_supported",
+        "node": "u2.n14",
+        "at": "config",
+        "term": [
+          "has",
+          [
+            "ServerEarlyDataSupport",
+            "$server"
+          ]
+        ]
+      },
+      {
+        "id": "resumption_without_early_data",
+        "node": "u2.n18",
+        "at": "config",
+        "term": [
+          "has",
+          [
+            "ServerResumptionSupport",
+            "$server",
+            "RFC9001"
+          ]
+        ]
+      },
+      {
+        "id": "early_data_support_in_negative_branch",
+        "node": "u2.n23",
+        "at": "config",
+        "term": [
+          "has",
+          [
+            "ServerEarlyDataSupport",
+            "$server"
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u2.n10",
+        "kinds": [
+          "Policy"
+        ],
+        "test": [
+          "obs",
+          "resumption_with_early_data"
+        ]
+      },
+      {
+        "node": "u2.n14",
+        "kinds": [
+          "Policy"
+        ],
+        "test": [
+          "obs",
+          "early_data_supported"
+        ]
+      },
+      {
+        "node": "u2.n18",
+        "kinds": [
+          "Policy"
+        ],
+        "test": [
+          "obs",
+          "resumption_without_early_data"
+        ]
+      },
+      {
+        "node": "u2.n23",
+        "kinds": [
+          "Policy"
+        ],
+        "test": [
+          "obs",
+          "early_data_support_in_negative_branch"
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "ClientSendEarlyDnsRequest": [
+        "E is unknown",
+        "G is unknown",
+        "The supplied model does not specify transport readiness, the binding of the sender and transaction to a selected connection and stream, or production of an in-flight message with the actual sent payload. The known request match is not sufficient to enable a send. The MUST NOT is a separate check, not an OPCODE filter on the base send.",
+        "The two event views give a checkable send boundary, but the draft rule does not establish transport readiness, sender/connection/stream binding, or the actual in-flight payload. The replayability test must not be added to the base rule as a send guard merely to satisfy the prohibition."
+      ],
+      "CloseOnReceivedNonReplayableEarlyRequest": [
+        "A pending arrival must bind the server to the received transaction, and connection state must establish that the server can close the carrying connection. The model lacks consumption of the arrival, the connection state transition, and any associated close signaling and pending-work lifecycle effects.",
+        "E is unknown",
+        "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+        "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+      ],
+      "ProcessQueuedEarlyRequestAfterServerTlsReport": [
+        "E is unknown",
+        "G is unknown",
+        "The known matches do not identify a queued work item or establish dispatch eligibility. The rule needs a queue match correlated to the same server, transaction, and connection, a dispatch condition, and effects for removing the queued item and starting processing."
+      ],
+      "QueueReceivedNonReplayableEarlyRequest": [
+        "E is unknown",
+        "The displayed matches and classification are only the known part of enabling. A pending arrival must bind this server, connection, and transaction. No queue entry or pending-arrival representation is supplied, so the rule cannot yet consume the arrival and insert a deferred-work item.",
+        "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+        "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+      ],
+      "RefuseReceivedNonReplayableEarlyRequest": [
+        "A pending arrival must bind the server to the received transaction, and the response path must bind the reply to the corresponding stream. The model lacks consumption of that arrival and production of an in-flight reply carrying the indicated RCODE and EDE. The event alone does not implement sending.",
+        "E is unknown",
+        "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+        "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+      ],
+      "u2": [
+        "Ordinary and immediate processing boundaries are not fully modeled. The C1 immediate-processing observation specifies what to check, but no supplied rule or closed-world evidence establishes that it is absent. The draft ingress is server-side only and does not establish an end-to-end client-to-server transport path.",
+        "The draft disposition rules lack a pending-arrival item and the operational effects needed to establish queueing, sending the refusal, and closing the connection. The deferred-processing rule does not match or consume a queue entry. For a concrete check, a close must be attributable to handling the receipt on that connection, not merely be an unrelated later close. The inherited any is not rewritten as exclusive-or.",
+        "There is no composed transport path from client send through in-flight data to server delivery in this slice, nor a stream binding or explicit correspondence between client-local and server-local transaction identities. Server ingress inputs are not evidence that a modeled client send occurred. Ordinary and immediate processing mechanisms are also not supplied; absence of an immediate-processing rule does not establish the prohibition."
+      ]
+    }
+  },
+  {
+    "anchor": "RFC9250:section-4.5-3:A3",
+    "source_unit": "/runs/0/candidate/semantic_units/2",
+    "strength": "MUST_NOT",
+    "hand_model": {
+      "section": "RFC9250:section-4.5",
+      "anchor": "RFC9250:section-4.5-3:A3",
+      "normative_strength": "MUST_NOT",
+      "handling": "finite",
+      "observation": "Transition",
+      "unit_pointer": "/runs/8/candidate/semantic_units/2",
+      "norm_pointer": "/requirement/body/args/items/2/body/args/body/args/items/0",
+      "interpretation": "支持 0-RTT 的服务端收到本连接不可重放早期事务后，禁止立即处理。",
+      "maude_check_ids": "early-arrival early-no-immediate",
+      "limit": "本有限模型以从刚收到的阶段开始处理解释 immediately。服务端用本次接收载荷构造本地事务。"
+    },
+    "observations": [
+      {
+        "id": "receipt_carrier",
+        "node": "u2.n27",
+        "at": "post",
+        "term": [
+          "has",
+          [
+            "TransactionCarrier",
+            "$transaction",
+            "$connection"
+          ]
+        ]
+      },
+      {
+        "id": "support_at_receipt",
+        "node": "u2.n32",
+        "at": "pre",
+        "term": [
+          "has",
+          [
+            "ServerEarlyDataSupport",
+            "$server"
+          ]
+        ]
+      },
+      {
+        "id": "early_receipt",
+        "node": "u2.n35",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "ReceiveTransactionInEarlyData",
+            "$server",
+            "$transaction",
+            "$connection"
+          ]
+        ]
+      },
+      {
+        "id": "received_query",
+        "node": "u2.n41",
+        "at": "post",
+        "term": [
+          "eq",
+          [
+            "get",
+            "TransactionRequest",
+            "opcode",
+            "$transaction"
+          ],
+          "QUERY"
+        ]
+      },
+      {
+        "id": "received_notify",
+        "node": "u2.n45",
+        "at": "post",
+        "term": [
+          "eq",
+          [
+            "get",
+            "TransactionRequest",
+            "opcode",
+            "$transaction"
+          ],
+          "NOTIFY"
+        ]
+      },
+      {
+        "id": "immediate_processing",
+        "node": "u2.n51",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "ProcessImmediatelyOnEarlyReceipt",
+            "$server",
+            "$transaction"
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u2.n26",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "always",
+          [
+            "body"
+          ]
+        ]
+      },
+      {
+        "node": "u2.n27",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "receipt_carrier"
+        ]
+      },
+      {
+        "node": "u2.n32",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "support_at_receipt"
+        ]
+      },
+      {
+        "node": "u2.n35",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "early_receipt"
+        ]
+      },
+      {
+        "node": "u2.n41",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "received_query"
+        ]
+      },
+      {
+        "node": "u2.n45",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "received_notify"
+        ]
+      },
+      {
+        "node": "u2.n51",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "immediate_processing"
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "ClientSendEarlyDnsRequest": [
+        "E is unknown",
+        "G is unknown",
+        "The supplied model does not specify transport readiness, the binding of the sender and transaction to a selected connection and stream, or production of an in-flight message with the actual sent payload. The known request match is not sufficient to enable a send. The MUST NOT is a separate check, not an OPCODE filter on the base send.",
+        "The two event views give a checkable send boundary, but the draft rule does not establish transport readiness, sender/connection/stream binding, or the actual in-flight payload. The replayability test must not be added to the base rule as a send guard merely to satisfy the prohibition."
+      ],
+      "CloseOnReceivedNonReplayableEarlyRequest": [
+        "A pending arrival must bind the server to the received transaction, and connection state must establish that the server can close the carrying connection. The model lacks consumption of the arrival, the connection state transition, and any associated close signaling and pending-work lifecycle effects.",
+        "E is unknown",
+        "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+        "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+      ],
+      "ProcessQueuedEarlyRequestAfterServerTlsReport": [
+        "E is unknown",
+        "G is unknown",
+        "The known matches do not identify a queued work item or establish dispatch eligibility. The rule needs a queue match correlated to the same server, transaction, and connection, a dispatch condition, and effects for removing the queued item and starting processing."
+      ],
+      "QueueReceivedNonReplayableEarlyRequest": [
+        "E is unknown",
+        "The displayed matches and classification are only the known part of enabling. A pending arrival must bind this server, connection, and transaction. No queue entry or pending-arrival representation is supplied, so the rule cannot yet consume the arrival and insert a deferred-work item.",
+        "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+        "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+      ],
+      "RefuseReceivedNonReplayableEarlyRequest": [
+        "A pending arrival must bind the server to the received transaction, and the response path must bind the reply to the corresponding stream. The model lacks consumption of that arrival and production of an in-flight reply carrying the indicated RCODE and EDE. The event alone does not implement sending.",
+        "E is unknown",
+        "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+        "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+      ],
+      "u2": [
+        "Ordinary and immediate processing boundaries are not fully modeled. The C1 immediate-processing observation specifies what to check, but no supplied rule or closed-world evidence establishes that it is absent. The draft ingress is server-side only and does not establish an end-to-end client-to-server transport path.",
+        "The draft disposition rules lack a pending-arrival item and the operational effects needed to establish queueing, sending the refusal, and closing the connection. The deferred-processing rule does not match or consume a queue entry. For a concrete check, a close must be attributable to handling the receipt on that connection, not merely be an unrelated later close. The inherited any is not rewritten as exclusive-or.",
+        "There is no composed transport path from client send through in-flight data to server delivery in this slice, nor a stream binding or explicit correspondence between client-local and server-local transaction identities. Server ingress inputs are not evidence that a modeled client send occurred. Ordinary and immediate processing mechanisms are also not supplied; absence of an immediate-processing rule does not establish the prohibition."
+      ],
+      "u2.n51": [
+        "ProcessImmediatelyOnEarlyReceipt: event boundary has no established producer"
+      ]
+    }
+  },
+  {
+    "anchor": "RFC9250:section-4.5-3:A4",
+    "source_unit": "/runs/0/candidate/semantic_units/2",
+    "strength": "MUST",
+    "hand_model": {
+      "section": "RFC9250:section-4.5",
+      "anchor": "RFC9250:section-4.5-3:A4",
+      "normative_strength": "MUST",
+      "handling": "finite",
+      "observation": "Path/Transition",
+      "unit_pointer": "/runs/8/candidate/semantic_units/2",
+      "norm_pointer": "/requirement/body/args/items/2/body/args/body/args/items/1",
+      "interpretation": "上述范围内须采用排队且处理仅在本端本连接握手完成之后、按规定回 REFUSED+EDE(15,26)、以 DOQ_PROTOCOL_ERROR 关闭中的一种。",
+      "maude_check_ids": "early-arrival early-queue early-refuse early-close early-choice early-order early-rush early-not-forced combined-journey early-processed",
+      "limit": "一次早期事务、三分支在本候选实现互斥；义务取最终选择。握手完成报告来自接口。"
+    },
+    "observations": [
+      {
+        "id": "receipt_carrier",
+        "node": "u2.n27",
+        "at": "post",
+        "term": [
+          "has",
+          [
+            "TransactionCarrier",
+            "$transaction",
+            "$connection"
+          ]
+        ]
+      },
+      {
+        "id": "support_at_receipt",
+        "node": "u2.n32",
+        "at": "pre",
+        "term": [
+          "has",
+          [
+            "ServerEarlyDataSupport",
+            "$server"
+          ]
+        ]
+      },
+      {
+        "id": "early_receipt",
+        "node": "u2.n35",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "ReceiveTransactionInEarlyData",
+            "$server",
+            "$transaction",
+            "$connection"
+          ]
+        ]
+      },
+      {
+        "id": "received_query",
+        "node": "u2.n41",
+        "at": "post",
+        "term": [
+          "eq",
+          [
+            "get",
+            "TransactionRequest",
+            "opcode",
+            "$transaction"
+          ],
+          "QUERY"
+        ]
+      },
+      {
+        "id": "received_notify",
+        "node": "u2.n45",
+        "at": "post",
+        "term": [
+          "eq",
+          [
+            "get",
+            "TransactionRequest",
+            "opcode",
+            "$transaction"
+          ],
+          "NOTIFY"
+        ]
+      },
+      {
+        "id": "queue",
+        "node": "u2.n57",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "QueueDnsTransaction",
+            "$server",
+            "$transaction"
+          ]
+        ]
+      },
+      {
+        "id": "processing",
+        "node": "u2.n61",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "ProcessDnsTransaction",
+            "$server",
+            "$transaction"
+          ]
+        ]
+      },
+      {
+        "id": "local_tls_report",
+        "node": "u2.n64",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "TlsHandshakeCompleteReport",
+            "$server",
+            "$connection"
+          ]
+        ]
+      },
+      {
+        "id": "local_finished_at_report",
+        "node": "u2.n68",
+        "at": "post",
+        "term": [
+          "has",
+          [
+            "LocalFinishedSent",
+            "$server",
+            "$connection"
+          ]
+        ]
+      },
+      {
+        "id": "peer_finished_verified_at_report",
+        "node": "u2.n71",
+        "at": "post",
+        "term": [
+          "has",
+          [
+            "PeerFinishedVerified",
+            "$server",
+            "$connection"
+          ]
+        ]
+      },
+      {
+        "id": "refusal",
+        "node": "u2.n74",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "ReplyToDnsTransaction",
+            "$server",
+            "$transaction",
+            "REFUSED",
+            "RFC6891 extended RCODE",
+            [
+              "EdeOption",
+              "RFC8914 EDNS0 option",
+              15,
+              26,
+              "Too Early"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "protocol_error_close",
+        "node": "u2.n84",
+        "at": "event",
+        "term": [
+          "on",
+          [
+            "CloseQuicConnection",
+            "$server",
+            "$connection",
+            "DOQ_PROTOCOL_ERROR"
+          ]
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "node": "u2.n26",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "always",
+          [
+            "body"
+          ]
+        ]
+      },
+      {
+        "node": "u2.n27",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "receipt_carrier"
+        ]
+      },
+      {
+        "node": "u2.n32",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "support_at_receipt"
+        ]
+      },
+      {
+        "node": "u2.n35",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "early_receipt"
+        ]
+      },
+      {
+        "node": "u2.n41",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "received_query"
+        ]
+      },
+      {
+        "node": "u2.n45",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "received_notify"
+        ]
+      },
+      {
+        "node": "u2.n57",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "eventually",
+          [
+            "obs",
+            "queue"
+          ]
+        ]
+      },
+      {
+        "node": "u2.n61",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "obs",
+          "processing"
+        ]
+      },
+      {
+        "node": "u2.n64",
+        "kinds": [
+          "Path",
+          "Transition"
+        ],
+        "test": [
+          "and",
+          [
+            "obs",
+            "local_tls_report"
+          ],
+          [
+            "child",
+            "u2.n67"
+          ]
+        ]
+      },
+      {
+        "node": "u2.n68",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "local_finished_at_report"
+        ]
+      },
+      {
+        "node": "u2.n71",
+        "kinds": [
+          "Transition"
+        ],
+        "test": [
+          "obs",
+          "peer_finished_verified_at_report"
+        ]
+      },
+      {
+        "node": "u2.n74",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "eventually",
+          [
+            "obs",
+            "refusal"
+          ]
+        ]
+      },
+      {
+        "node": "u2.n84",
+        "kinds": [
+          "Path"
+        ],
+        "test": [
+          "eventually",
+          [
+            "obs",
+            "protocol_error_close"
+          ]
+        ]
+      }
+    ],
+    "modeling_ready": false,
+    "gaps": {
+      "ClientSendEarlyDnsRequest": [
+        "E is unknown",
+        "G is unknown",
+        "The supplied model does not specify transport readiness, the binding of the sender and transaction to a selected connection and stream, or production of an in-flight message with the actual sent payload. The known request match is not sufficient to enable a send. The MUST NOT is a separate check, not an OPCODE filter on the base send.",
+        "The two event views give a checkable send boundary, but the draft rule does not establish transport readiness, sender/connection/stream binding, or the actual in-flight payload. The replayability test must not be added to the base rule as a send guard merely to satisfy the prohibition."
+      ],
+      "CloseOnReceivedNonReplayableEarlyRequest": [
+        "A pending arrival must bind the server to the received transaction, and connection state must establish that the server can close the carrying connection. The model lacks consumption of the arrival, the connection state transition, and any associated close signaling and pending-work lifecycle effects.",
+        "E is unknown",
+        "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+        "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+      ],
+      "ProcessQueuedEarlyRequestAfterServerTlsReport": [
+        "E is unknown",
+        "G is unknown",
+        "The known matches do not identify a queued work item or establish dispatch eligibility. The rule needs a queue match correlated to the same server, transaction, and connection, a dispatch condition, and effects for removing the queued item and starting processing."
+      ],
+      "QueueReceivedNonReplayableEarlyRequest": [
+        "E is unknown",
+        "The displayed matches and classification are only the known part of enabling. A pending arrival must bind this server, connection, and transaction. No queue entry or pending-arrival representation is supplied, so the rule cannot yet consume the arrival and insert a deferred-work item.",
+        "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+        "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+      ],
+      "RefuseReceivedNonReplayableEarlyRequest": [
+        "A pending arrival must bind the server to the received transaction, and the response path must bind the reply to the corresponding stream. The model lacks consumption of that arrival and production of an in-flight reply carrying the indicated RCODE and EDE. The event alone does not implement sending.",
+        "E is unknown",
+        "u2.n41: invalid rule use: u2.n41: term at /G differs from its C1 interpretation",
+        "u2.n45: invalid rule use: u2.n45: term at /G differs from its C1 interpretation"
+      ],
+      "u2": [
+        "Ordinary and immediate processing boundaries are not fully modeled. The C1 immediate-processing observation specifies what to check, but no supplied rule or closed-world evidence establishes that it is absent. The draft ingress is server-side only and does not establish an end-to-end client-to-server transport path.",
+        "The draft disposition rules lack a pending-arrival item and the operational effects needed to establish queueing, sending the refusal, and closing the connection. The deferred-processing rule does not match or consume a queue entry. For a concrete check, a close must be attributable to handling the receipt on that connection, not merely be an unrelated later close. The inherited any is not rewritten as exclusive-or.",
+        "There is no composed transport path from client send through in-flight data to server delivery in this slice, nor a stream binding or explicit correspondence between client-local and server-local transaction identities. Server ingress inputs are not evidence that a modeled client send occurred. Ordinary and immediate processing mechanisms are also not supplied; absence of an immediate-processing rule does not establish the prohibition."
+      ]
+    }
+  }
+]

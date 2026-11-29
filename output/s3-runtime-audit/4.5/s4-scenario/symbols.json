@@ -1,0 +1,94 @@
+{
+  "symbols": {
+    "DoqClient": "f0",
+    "DoqServer": "f1",
+    "PrivacyAssessment": "f2",
+    "DnsTransaction": "f3",
+    "DnsRequest": "f4",
+    "QuicConnection": "f5",
+    "PrivacyMeans": "f6",
+    "PrivacyObserver": "f7",
+    "PrivacyRisk": "f8",
+    "PrivacyRiskTopic": "f9",
+    "PerformanceBenefit": "f10",
+    "PrivacyTradeoffTopic": "f11",
+    "AssessmentTask": "f12",
+    "DescribeObserverRole": "f13",
+    "IdentifyServerObserver": "f14",
+    "ReplayAndObserveResolverQueries": "f15",
+    "ObserveRepeatedTokenUse": "f16",
+    "CorrelateInitialAndResumedSessions": "f17",
+    "PossibleQueryNameDisclosure": "f18",
+    "PossibleClientTracking": "f19",
+    "ResumptionRiskTopic": "f20",
+    "ReducedConnectionAndQueryLatency": "f21",
+    "ReducedServerConnectionManagementLoad": "f22",
+    "ResumptionTradeoffTopic": "f23",
+    "ConsiderPrivacyRisks": "f24",
+    "EvaluatePrivacyTradeoffs": "f25",
+    "AssessmentContent": "f26",
+    "ServerResumptionSupport": "f27",
+    "ServerEarlyDataSupport": "f28",
+    "UseQuicResumptionAndEarlyData": "f29",
+    "CompletePrivacyAssessment": "f30",
+    "DecideToUseMechanism": "f31",
+    "TransactionRequest": "f32",
+    "IsReplayableOpcode": "f33",
+    "SendDnsRequest": "f34",
+    "SendOpcodeInEarlyData": "f35",
+    "TransactionCarrier": "f36",
+    "ReceiveTransactionInEarlyData": "f37",
+    "ProcessDnsTransaction": "f38",
+    "ProcessImmediatelyOnEarlyReceipt": "f39",
+    "QueueDnsTransaction": "f40",
+    "LocalFinishedSent": "f41",
+    "PeerFinishedVerified": "f42",
+    "TlsHandshakeCompleteReport": "f43",
+    "ExtendedDnsError": "f44",
+    "EdeOption": "f45",
+    "ReplyToDnsTransaction": "f46",
+    "CloseQuicConnection": "f47"
+  },
+  "atoms": [
+    {
+      "sort": "DoqServer",
+      "value": "server",
+      "maude": "a0"
+    },
+    {
+      "sort": "DoqClient",
+      "value": "client",
+      "maude": "a1"
+    },
+    {
+      "sort": "QuicConnection",
+      "value": "c1",
+      "maude": "a2"
+    },
+    {
+      "sort": "DnsRequest",
+      "value": "q1",
+      "maude": "a3"
+    },
+    {
+      "sort": "DnsTransaction",
+      "value": "t1",
+      "maude": "a4"
+    },
+    {
+      "sort": "PrivacyAssessment",
+      "value": "assessment",
+      "maude": "a5"
+    }
+  ],
+  "rules": {
+    "r0": "ClientSendEarlyDnsRequest",
+    "r1": "ServerReceiveDeliveredEarlyDnsRequest",
+    "r2": "QueueReceivedNonReplayableEarlyRequest",
+    "r3": "RefuseReceivedNonReplayableEarlyRequest",
+    "r4": "CloseOnReceivedNonReplayableEarlyRequest",
+    "r5": "ReportServerTlsCompleteAfterLocalFinished",
+    "r6": "ReportServerTlsCompleteAfterPeerVerification",
+    "r7": "ProcessQueuedEarlyRequestAfterServerTlsReport"
+  }
+}

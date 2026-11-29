@@ -1,0 +1,167 @@
+[
+  {
+    "case": "repeated-failure-open-prefix",
+    "source": "supplied observation trace",
+    "expected": null,
+    "agrees": true,
+    "mandatory_on_path": null,
+    "judgements": [
+      {
+        "norm": "u4.n4",
+        "strength": "MUST",
+        "entry": 0,
+        "objects": {
+          "connection": "c"
+        },
+        "content": true,
+        "permission": false
+      },
+      {
+        "norm": "u4.n4",
+        "strength": "MUST",
+        "entry": 2,
+        "objects": {
+          "connection": "c"
+        },
+        "content": null,
+        "permission": false
+      }
+    ],
+    "instances": [
+      {
+        "norm": "u4.n4",
+        "criterion": "u4.n9",
+        "entry": 0,
+        "objects": {
+          "connection": "c",
+          "transaction": "first"
+        },
+        "fulfilled": true,
+        "fulfilled_at": 1
+      },
+      {
+        "norm": "u4.n4",
+        "criterion": "u4.n9",
+        "entry": 2,
+        "objects": {
+          "connection": "c",
+          "transaction": "second"
+        },
+        "fulfilled": null,
+        "fulfilled_at": null
+      }
+    ],
+    "gaps": [],
+    "complete": false
+  },
+  {
+    "case": "repeated-failure-complete",
+    "source": "supplied observation trace",
+    "expected": false,
+    "agrees": true,
+    "mandatory_on_path": false,
+    "judgements": [
+      {
+        "norm": "u4.n4",
+        "strength": "MUST",
+        "entry": 0,
+        "objects": {
+          "connection": "c"
+        },
+        "content": true,
+        "permission": false
+      },
+      {
+        "norm": "u4.n4",
+        "strength": "MUST",
+        "entry": 2,
+        "objects": {
+          "connection": "c"
+        },
+        "content": false,
+        "permission": false
+      }
+    ],
+    "instances": [
+      {
+        "norm": "u4.n4",
+        "criterion": "u4.n9",
+        "entry": 0,
+        "objects": {
+          "connection": "c",
+          "transaction": "first"
+        },
+        "fulfilled": true,
+        "fulfilled_at": 1
+      },
+      {
+        "norm": "u4.n4",
+        "criterion": "u4.n9",
+        "entry": 2,
+        "objects": {
+          "connection": "c",
+          "transaction": "second"
+        },
+        "fulfilled": false,
+        "fulfilled_at": null
+      }
+    ],
+    "gaps": [],
+    "complete": true
+  },
+  {
+    "case": "distinct-snapshots-fulfilled",
+    "source": "supplied observation trace",
+    "expected": true,
+    "agrees": true,
+    "mandatory_on_path": true,
+    "judgements": [
+      {
+        "norm": "u4.n4",
+        "strength": "MUST",
+        "entry": 0,
+        "objects": {
+          "connection": "c"
+        },
+        "content": true,
+        "permission": false
+      },
+      {
+        "norm": "u4.n4",
+        "strength": "MUST",
+        "entry": 2,
+        "objects": {
+          "connection": "c"
+        },
+        "content": true,
+        "permission": false
+      }
+    ],
+    "instances": [
+      {
+        "norm": "u4.n4",
+        "criterion": "u4.n9",
+        "entry": 0,
+        "objects": {
+          "connection": "c",
+          "transaction": "first"
+        },
+        "fulfilled": true,
+        "fulfilled_at": 1
+      },
+      {
+        "norm": "u4.n4",
+        "criterion": "u4.n9",
+        "entry": 2,
+        "objects": {
+          "connection": "c",
+          "transaction": "second"
+        },
+        "fulfilled": true,
+        "fulfilled_at": 3
+      }
+    ],
+    "gaps": [],
+    "complete": true
+  }
+]

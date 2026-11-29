@@ -1,0 +1,182 @@
+{
+  "schema_version": "s4-verification/v1",
+  "status": "unsupported",
+  "rule_gaps": {
+    "enqueue_transfer_request": "{'enqueue_transfer_request': ['E is unknown', 'G is unknown', 'L is unknown', 'M is unknown', 'producer marks rule incomplete']}",
+    "send_transfer_request": "{'send_transfer_request': ['E is unknown', 'G is unknown', 'M is unknown', 'producer marks rule incomplete']}",
+    "make_transfer_response_available": "{'make_transfer_response_available': ['E is unknown', 'G is unknown', 'M is unknown', 'producer marks rule incomplete']}",
+    "send_transfer_response": "{'send_transfer_response': ['E is unknown', 'G is unknown', 'M is unknown', 'producer marks rule incomplete']}",
+    "receive_transfer_response": "{'receive_transfer_response': ['E is unknown', 'G is unknown', 'M is unknown', 'producer marks rule incomplete']}"
+  },
+  "targets": {
+    "u0": {
+      "model_gaps": {
+        "enqueue_transfer_request": [
+          "E is unknown",
+          "G is unknown",
+          "L is unknown",
+          "M is unknown",
+          "Supply the local queue representation, admission conditions, enqueue update, and an observation of successful enqueue. The scenario membership and successor facts do not describe current queue contents or prescribe a tie-breaker.",
+          "producer marks rule incomplete"
+        ],
+        "make_transfer_response_available": [
+          "E is unknown",
+          "G is unknown",
+          "M is unknown",
+          "Supply how producer readiness is accepted and recorded locally, including how the response identity is associated with the originating request, stream, and payload. No readiness-state update or guard is specified by the recommendation.",
+          "producer marks rule incomplete"
+        ],
+        "receive_transfer_response": [
+          "E is unknown",
+          "G is unknown",
+          "M is unknown",
+          "Supply the transport-to-DoQ receive mechanism and a match that correlates the actual sent response and payload to the initiating endpoint, connection, and stream. Specify consumption or buffering and any separate delivery step; the receive event is neither the outbound send nor evidence of transfer completion.",
+          "producer marks rule incomplete"
+        ],
+        "send_transfer_request": [
+          "E is unknown",
+          "G is unknown",
+          "M is unknown",
+          "Supply the queued-entry and connection/stream matches, actual route selection, transport eligibility, and any implementation scheduling prerequisites. Specify the queue update and production of an in-flight request correlated by connection and stream and carrying the actual sent payload. Do not infer a same-connection guard or the presence or absence of a response-dependent gate from the SHOULD.",
+          "producer marks rule incomplete"
+        ],
+        "send_transfer_response": [
+          "E is unknown",
+          "G is unknown",
+          "M is unknown",
+          "Supply the ready-response, connection, and stream matches, transport eligibility and scheduling conditions, and effects that update pending output and produce the actual in-flight response. The SHOULD does not force first-opportunity scheduling in the base model, and the MAY does not force interleaving.",
+          "producer marks rule incomplete"
+        ],
+        "u0": [
+          "The IXFR MUST is a capability constraint, not a protocol action or a guard. The server model needs per-request active-service start and end boundaries on the same connection, distinct from time spent queued.",
+          "The base model lacks IXFR active-service start and end boundaries keyed by server, connection, and request occurrence. The external capability test is bound, but its witness cannot yet be derived from B. Queue residence does not count as active handling.",
+          "The server behavior model still needs start and end boundaries for IXFR handling and a way to distinguish active service from merely queueing a second request."
+        ],
+        "u0.n2": [
+          "u0.n2: external capability assertion needs a behavioral witness or its evidence"
+        ]
+      },
+      "external_inputs_unconfirmed": [
+        "Ground each capability test in an allowed execution from the applicable bound server and connection context. For each request type separately, show at least two distinct valid requests serviced on that connection with overlapping active-service intervals. A static support flag or a trace without a concurrent workload does not settle the test.",
+        "Provide server capability evidence separately for IXFR and AXFR: at least two valid distinct requests of the selected type on one QUIC connection, with overlapping periods of active handling and evidence that both are serviced. Record the workload and connection conditions."
+      ],
+      "verification_confirmed": false,
+      "status": "unsupported",
+      "reason": "u0: missing executable rules or scenario inputs: enqueue_transfer_request, make_transfer_response_available, receive_transfer_response, send_transfer_request, send_transfer_response"
+    },
+    "u1": {
+      "model_gaps": {
+        "enqueue_transfer_request": [
+          "E is unknown",
+          "G is unknown",
+          "L is unknown",
+          "M is unknown",
+          "Supply the local queue representation, admission conditions, enqueue update, and an observation of successful enqueue. The scenario membership and successor facts do not describe current queue contents or prescribe a tie-breaker.",
+          "producer marks rule incomplete"
+        ],
+        "make_transfer_response_available": [
+          "E is unknown",
+          "G is unknown",
+          "M is unknown",
+          "Supply how producer readiness is accepted and recorded locally, including how the response identity is associated with the originating request, stream, and payload. No readiness-state update or guard is specified by the recommendation.",
+          "producer marks rule incomplete"
+        ],
+        "receive_transfer_response": [
+          "E is unknown",
+          "G is unknown",
+          "M is unknown",
+          "Supply the transport-to-DoQ receive mechanism and a match that correlates the actual sent response and payload to the initiating endpoint, connection, and stream. Specify consumption or buffering and any separate delivery step; the receive event is neither the outbound send nor evidence of transfer completion.",
+          "producer marks rule incomplete"
+        ],
+        "send_transfer_request": [
+          "E is unknown",
+          "G is unknown",
+          "M is unknown",
+          "Supply the queued-entry and connection/stream matches, actual route selection, transport eligibility, and any implementation scheduling prerequisites. Specify the queue update and production of an in-flight request correlated by connection and stream and carrying the actual sent payload. Do not infer a same-connection guard or the presence or absence of a response-dependent gate from the SHOULD.",
+          "producer marks rule incomplete"
+        ],
+        "send_transfer_response": [
+          "E is unknown",
+          "G is unknown",
+          "M is unknown",
+          "Supply the ready-response, connection, and stream matches, transport eligibility and scheduling conditions, and effects that update pending output and produce the actual in-flight response. The SHOULD does not force first-opportunity scheduling in the base model, and the MAY does not force interleaving.",
+          "producer marks rule incomplete"
+        ],
+        "u1": [
+          "The AXFR MUST is a capability constraint, not a protocol action or a guard. The server model needs per-request active-service start and end boundaries on the same connection, distinct from time spent queued.",
+          "The base model lacks AXFR active-service start and end boundaries keyed by server, connection, and request occurrence. The external capability test is bound, but its witness cannot yet be derived from B. Queue residence does not count as active handling.",
+          "The server behavior model still needs start and end boundaries for AXFR handling and a way to distinguish active service from merely queueing a second request."
+        ],
+        "u1.n2": [
+          "u1.n2: external capability assertion needs a behavioral witness or its evidence"
+        ]
+      },
+      "external_inputs_unconfirmed": [
+        "Ground each capability test in an allowed execution from the applicable bound server and connection context. For each request type separately, show at least two distinct valid requests serviced on that connection with overlapping active-service intervals. A static support flag or a trace without a concurrent workload does not settle the test.",
+        "Provide server capability evidence separately for IXFR and AXFR: at least two valid distinct requests of the selected type on one QUIC connection, with overlapping periods of active handling and evidence that both are serviced. Record the workload and connection conditions."
+      ],
+      "verification_confirmed": false,
+      "status": "unsupported",
+      "reason": "u1: missing executable rules or scenario inputs: enqueue_transfer_request, make_transfer_response_available, receive_transfer_response, send_transfer_request, send_transfer_response"
+    },
+    "u2": {
+      "model_gaps": {
+        "enqueue_transfer_request": [
+          "E is unknown",
+          "G is unknown",
+          "L is unknown",
+          "M is unknown",
+          "Supply the local queue representation, admission conditions, enqueue update, and an observation of successful enqueue. The scenario membership and successor facts do not describe current queue contents or prescribe a tie-breaker.",
+          "producer marks rule incomplete"
+        ],
+        "make_transfer_response_available": [
+          "E is unknown",
+          "G is unknown",
+          "M is unknown",
+          "Supply how producer readiness is accepted and recorded locally, including how the response identity is associated with the originating request, stream, and payload. No readiness-state update or guard is specified by the recommendation.",
+          "producer marks rule incomplete"
+        ],
+        "receive_transfer_response": [
+          "E is unknown",
+          "G is unknown",
+          "M is unknown",
+          "Supply the transport-to-DoQ receive mechanism and a match that correlates the actual sent response and payload to the initiating endpoint, connection, and stream. Specify consumption or buffering and any separate delivery step; the receive event is neither the outbound send nor evidence of transfer completion.",
+          "producer marks rule incomplete"
+        ],
+        "send_transfer_request": [
+          "E is unknown",
+          "G is unknown",
+          "M is unknown",
+          "Supply the queued-entry and connection/stream matches, actual route selection, transport eligibility, and any implementation scheduling prerequisites. Specify the queue update and production of an in-flight request correlated by connection and stream and carrying the actual sent payload. Do not infer a same-connection guard or the presence or absence of a response-dependent gate from the SHOULD.",
+          "producer marks rule incomplete"
+        ],
+        "send_transfer_response": [
+          "E is unknown",
+          "G is unknown",
+          "M is unknown",
+          "Supply the ready-response, connection, and stream matches, transport eligibility and scheduling conditions, and effects that update pending output and produce the actual in-flight response. The SHOULD does not force first-opportunity scheduling in the base model, and the MAY does not force interleaving.",
+          "producer marks rule incomplete"
+        ],
+        "u2": [
+          "C2 still needs to supply the queue, readiness, receive, and send steps, including the transport conditions that determine eligible send opportunities and the stream-level observations used to classify interleaving.",
+          "Request-side tests still need a successful enqueue boundary, actual outbound route selection, and otherwise-eligible send opportunities with any response-dependent guard exposed. The send and receive labels alone cannot distinguish receipt gating from receipt that happens to occur first.",
+          "Response-side tests still need executable producer-readiness and outbound-send rules, correlation by response occurrence, and transport eligibility. Compare each response with its own availability at the producing endpoint and its first eligible outbound opportunity. Classifying interleaving additionally requires ordered outbound observations carrying connection and stream identity.",
+          "The send event for an individual response does not by itself expose the stream identity or the order of outbound traffic within and across streams. To assess interleaving, supply ordered stream-level observations correlated to the scoped requests. The MAY permits interleaving without requiring a witness."
+        ]
+      },
+      "external_inputs_unconfirmed": [
+        "Provide per-request enqueue and send observations, the relevant transport or scheduling eligibility conditions, and an exercise with a successor queued while an earlier response is outstanding.",
+        "Provide per-response readiness observations, eligible send opportunities under the scenario's transport conditions, and correlated outbound response observations.",
+        "Provide the scoped collection, its primary, and per-request outbound observations identifying the implementation, destination, and QUIC connection.",
+        "Provide the send guard or a controlled observation in which the earlier response is withheld while the next query is otherwise eligible. Send and receive ordering alone is insufficient.",
+        "Supply scenario termination and scheduling semantics, scoped request and response associations, successful enqueue and producer-readiness observations, and correlated outbound observations. To distinguish receipt gating from mere event order, supply the send guard or a controlled observation that withholds the earlier response while the successor is otherwise eligible.",
+        "To assess a concrete schedule, provide ordered outbound observations identifying the connection and response streams and their associations to requests. A non-interleaved schedule is not by itself a violation of the MAY."
+      ],
+      "verification_confirmed": false,
+      "status": "unsupported",
+      "reason": "u2: missing executable rules or scenario inputs: enqueue_transfer_request, make_transfer_response_available, receive_transfer_response, send_transfer_request, send_transfer_response"
+    }
+  },
+  "model_sha256": "667ea95226101e6f0784a5ac90593627949a03c155d6453875c949e607fa8172",
+  "scenario_sha256": "e71a1d09463df7bd30b789023d8b4b7bb2e0262280e38f78d00f37bc1c80d5e3"
+}

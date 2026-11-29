@@ -1,0 +1,252 @@
+{
+  "schema_version": "s4-verification/v1",
+  "status": "unsupported",
+  "rule_gaps": {
+    "issue_stop_sending": "{'issue_stop_sending': ['E is unknown', 'G is unknown', 'producer marks rule incomplete']}",
+    "receive_stop_sending": "{'receive_stop_sending': ['E is unknown', 'G is unknown', 'producer marks rule incomplete']}",
+    "impose_total_cancellation_limit": "{'impose_total_cancellation_limit': ['L/0: event mapped by C1 needs a source and parameter correspondence', 'producer marks rule incomplete', 'u1.n10: invalid rule use: u1.n10: expected a rule term pointer']}",
+    "impose_rate_cancellation_limit": "{'impose_rate_cancellation_limit': ['L/0: event mapped by C1 needs a source and parameter correspondence', 'producer marks rule incomplete', 'u1.n10: invalid rule use: u1.n10: expected a rule term pointer']}",
+    "impose_total_and_rate_cancellation_limits": "{'impose_total_and_rate_cancellation_limits': ['L/0: event mapped by C1 needs a source and parameter correspondence', 'producer marks rule incomplete', 'u1.n10: invalid rule use: u1.n10: expected a rule term pointer']}",
+    "close_for_cancellation_limits_with_excessive_load": "{'close_for_cancellation_limits_with_excessive_load': ['producer marks rule incomplete', 'u1.n40: invalid rule use: u1.n40: expected a rule term pointer']}",
+    "receive_client_reset": "{'receive_client_reset': ['E is unknown', 'G is unknown', 'L/0: event mapped by C1 needs a source and parameter correspondence', 'producer marks rule incomplete', 'u2.n15: invalid rule use: u2.n15: missing source/parameter correspondence']}",
+    "issue_server_abandonment_reset": "{'issue_server_abandonment_reset': ['E is unknown', 'G is unknown', 'producer marks rule incomplete']}"
+  },
+  "targets": {
+    "u0": {
+      "model_gaps": {
+        "close_for_cancellation_limits_with_excessive_load": [
+          "producer marks rule incomplete",
+          "u1.n40: invalid rule use: u1.n40: expected a rule term pointer"
+        ],
+        "impose_rate_cancellation_limit": [
+          "L/0: event mapped by C1 needs a source and parameter correspondence",
+          "producer marks rule incomplete",
+          "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+        ],
+        "impose_total_and_rate_cancellation_limits": [
+          "L/0: event mapped by C1 needs a source and parameter correspondence",
+          "producer marks rule incomplete",
+          "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+        ],
+        "impose_total_cancellation_limit": [
+          "L/0: event mapped by C1 needs a source and parameter correspondence",
+          "producer marks rule incomplete",
+          "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+        ],
+        "issue_server_abandonment_reset": [
+          "E is unknown",
+          "G is unknown",
+          "The purpose in L is a model-level indication, not a wire field or a processing-state update. The model lacks the server's response-to-reset decision state and scheduling, send-direction eligibility, and the outgoing reset representation. The known update includes creation of the target association for the new issuance. The fresh identity is for an actual new issuance only; the pre-trigger exceptions do not create a new reset.",
+          "producer marks rule incomplete"
+        ],
+        "issue_stop_sending": [
+          "E is unknown",
+          "G is unknown",
+          "The supplied vocabulary has no in-flight STOP_SENDING message or local QUIC send state. The known effects are creation of StopSendingTarget(request,client,server,stream) and IssuedStopSendingCode(client,request,code) at issuance, together with transmission carrying the same request, stream, and code. Send eligibility and the full atomic update are unresolved. Do not infer an OutstandingQuery or WantsCancellation guard from the obligation.",
+          "producer marks rule incomplete"
+        ],
+        "receive_client_reset": [
+          "E is unknown",
+          "G is unknown",
+          "L/0: event mapped by C1 needs a source and parameter correspondence",
+          "producer marks rule incomplete",
+          "u2.n15 contributes only its receipt event here. Add client RESET_STREAM issuance and pending transport delivery with request identity and actual wire fields, and specify receipt eligibility, consumption and receiver transport updates. ResetStreamTarget alone is not delivery. Client FIN history is not a receipt guard.",
+          "u2.n15: invalid rule use: u2.n15: missing source/parameter correspondence"
+        ],
+        "receive_stop_sending": [
+          "E is unknown",
+          "G is unknown",
+          "The match lists correlation records only; persistent issuance and target records cannot enable receipt. Add a pending transport delivery with the actual sent code and specify consumption, duplicate handling, and receiver-side transport effects. No DNS processing stop is implied by receipt alone.",
+          "producer marks rule incomplete"
+        ],
+        "u0": [
+          "Receipt requires an actual pending transport delivery, not just retained target and code records. Server DNS processing after receipt is not modeled; the lack of processing observations is not evidence of compliance. Client receipt and discard of an already-sent late response is also outside the supplied behavior.",
+          "The indexed requirement does not model how the client handles an incoming response after abandonment. u0.e5 says that a response already sent by the server is discarded by the client; STOP_SENDING does not retroactively suppress it.",
+          "The supplied rules do not identify entry to a cancellation attempt or distinguish a new attempt from retained WantsCancellation. Confirm the sampling boundary before treating repeated pre-state matches as distinct triggers. The issuance rule allocates the request fresh and does not yet produce its target or actual code record. The scope must correlate the intended logical request without requiring prior issuance or dropping a client obligation on an execution that never issues it.",
+          "u0.e5 supports client receipt followed by discard of an already-sent late answer, with no application delivery. Executing this path requires a response send and transport representation carrying the actual payload, a client receipt boundary, and a way to distinguish cancellation from ordinary completion after OutstandingQuery is gone. Server DNS continuation and cessation also lack local processing rules; the SHOULD NOT is not a guard."
+        ],
+        "u0.n32": [
+          "u0.n32: compound observation lacks a C1-equivalent interpretation",
+          "u0.n32: observation default_issuance has no equivalent C1 binding"
+        ],
+        "u0.n46": [
+          "u0.n46: compound observation lacks a C1-equivalent interpretation",
+          "u0.n46: observation alternative_issuance has no equivalent C1 binding"
+        ],
+        "u0.n61": [
+          "TransactionProcessingContinued: event boundary has no established producer"
+        ]
+      },
+      "external_inputs_unconfirmed": [
+        "A scenario-time IANA DNS-over-QUIC Error Codes registry snapshot and the applicable RFC 9250 Section 8.4 registration evidence.",
+        "RFC 9250 and registry mappings from application error-code wire values to canonical model strings, when checking a wire trace.",
+        "Supply complete-execution termination and scheduling semantics, cancellation-attempt and logical-request correlation, canonical wire-code mappings, and scenario-time registry and semantic-specificity evidence for candidate alternative codes.",
+        "The registered code's description or referenced specification and evidence that its meaning narrows DOQ_REQUEST_CANCELLED for the cancellation under consideration."
+      ],
+      "verification_confirmed": false,
+      "status": "unsupported",
+      "reason": "u0: missing executable rules or scenario inputs: close_for_cancellation_limits_with_excessive_load, impose_rate_cancellation_limit, impose_total_and_rate_cancellation_limits, impose_total_cancellation_limit, issue_server_abandonment_reset, issue_stop_sending, receive_client_reset, receive_stop_sending"
+    },
+    "u1": {
+      "model_gaps": {
+        "close_for_cancellation_limits_with_excessive_load": [
+          "producer marks rule incomplete",
+          "u1.n40: invalid rule use: u1.n40: expected a rule term pointer"
+        ],
+        "impose_rate_cancellation_limit": [
+          "L/0: event mapped by C1 needs a source and parameter correspondence",
+          "producer marks rule incomplete",
+          "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+        ],
+        "impose_total_and_rate_cancellation_limits": [
+          "L/0: event mapped by C1 needs a source and parameter correspondence",
+          "producer marks rule incomplete",
+          "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+        ],
+        "impose_total_cancellation_limit": [
+          "L/0: event mapped by C1 needs a source and parameter correspondence",
+          "producer marks rule incomplete",
+          "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+        ],
+        "issue_server_abandonment_reset": [
+          "E is unknown",
+          "G is unknown",
+          "The purpose in L is a model-level indication, not a wire field or a processing-state update. The model lacks the server's response-to-reset decision state and scheduling, send-direction eligibility, and the outgoing reset representation. The known update includes creation of the target association for the new issuance. The fresh identity is for an actual new issuance only; the pre-trigger exceptions do not create a new reset.",
+          "producer marks rule incomplete"
+        ],
+        "issue_stop_sending": [
+          "E is unknown",
+          "G is unknown",
+          "The supplied vocabulary has no in-flight STOP_SENDING message or local QUIC send state. The known effects are creation of StopSendingTarget(request,client,server,stream) and IssuedStopSendingCode(client,request,code) at issuance, together with transmission carrying the same request, stream, and code. Send eligibility and the full atomic update are unresolved. Do not infer an OutstandingQuery or WantsCancellation guard from the obligation.",
+          "producer marks rule incomplete"
+        ],
+        "receive_client_reset": [
+          "E is unknown",
+          "G is unknown",
+          "L/0: event mapped by C1 needs a source and parameter correspondence",
+          "producer marks rule incomplete",
+          "u2.n15 contributes only its receipt event here. Add client RESET_STREAM issuance and pending transport delivery with request identity and actual wire fields, and specify receipt eligibility, consumption and receiver transport updates. ResetStreamTarget alone is not delivery. Client FIN history is not a receipt guard.",
+          "u2.n15: invalid rule use: u2.n15: missing source/parameter correspondence"
+        ],
+        "receive_stop_sending": [
+          "E is unknown",
+          "G is unknown",
+          "The match lists correlation records only; persistent issuance and target records cannot enable receipt. Add a pending transport delivery with the actual sent code and specify consumption, duplicate handling, and receiver-side transport effects. No DNS processing stop is implied by receipt alone.",
+          "producer marks rule incomplete"
+        ],
+        "u1": [
+          "Close initiation does not model transport delivery of a close, peer observation, connection teardown, or effects on ongoing transactions. The retained initiation records are used at the issuance boundary, not as evidence of those later effects.",
+          "The imposition rules do not measure requests or produce CancellationLimitsEncountered. Enforcement requires supplied, connection-attributed decision observations or additional rules for counted occurrences, time, thresholds, and applicability. No per-connection counting scope is inferred from the close decision.",
+          "The imposition rules select metrics but do not compute or attribute a limit outcome. Without supplied decision observations or an enforcement model, the applicability of the connection-close permission cannot be determined from cancellation traffic.",
+          "The indexed text does not specify the policy's counting, rate estimation, or enforcement mechanism. Computing the encountered condition requires the concrete policy and observations, or a supplied observation of the policy outcome."
+        ],
+        "u1.n10": [
+          "u1.n10: observation imposed_scope has no equivalent C1 binding",
+          "u1.n10: observation policy_imposed has no equivalent C1 binding"
+        ],
+        "u1.n14": [
+          "u1.n14: compound observation lacks a C1-equivalent interpretation",
+          "u1.n14: observation total_selected has no equivalent C1 binding"
+        ],
+        "u1.n16": [
+          "u1.n16: compound observation lacks a C1-equivalent interpretation",
+          "u1.n16: observation rate_selected has no equivalent C1 binding"
+        ],
+        "u1.n40": [
+          "u1.n40: observation close_code has no equivalent C1 binding"
+        ],
+        "u1.n42": [
+          "u1.n42: compound observation lacks a C1-equivalent interpretation",
+          "u1.n42: observation coded_close_issued has no equivalent C1 binding"
+        ]
+      },
+      "external_inputs_unconfirmed": [
+        "For an enforcing scenario, supply the counted cancellation observations and their scope, duplicate handling, count epoch, rate estimator and time basis, selected thresholds and boundary comparisons, and how a limit outcome is attributed to a connection.",
+        "RFC 9250 and registry mappings from application error-code wire values to canonical model strings, when checking a wire trace.",
+        "Supply connection-attributed limit outcomes or the concrete counting scope, duplicate accounting, count epoch, rate estimator and time basis, thresholds, and attribution rules. Supply the implementation-supported alternative close codes.",
+        "Supply the implementation-supported alternate connection close code or codes and the cancellation-limit outcome at the close decision, unless a concrete enforcement model produces that outcome."
+      ],
+      "verification_confirmed": false,
+      "status": "unsupported",
+      "reason": "u1: missing executable rules or scenario inputs: close_for_cancellation_limits_with_excessive_load, impose_rate_cancellation_limit, impose_total_and_rate_cancellation_limits, impose_total_cancellation_limit, issue_server_abandonment_reset, issue_stop_sending, receive_client_reset, receive_stop_sending"
+    },
+    "u2": {
+      "model_gaps": {
+        "close_for_cancellation_limits_with_excessive_load": [
+          "producer marks rule incomplete",
+          "u1.n40: invalid rule use: u1.n40: expected a rule term pointer"
+        ],
+        "impose_rate_cancellation_limit": [
+          "L/0: event mapped by C1 needs a source and parameter correspondence",
+          "producer marks rule incomplete",
+          "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+        ],
+        "impose_total_and_rate_cancellation_limits": [
+          "L/0: event mapped by C1 needs a source and parameter correspondence",
+          "producer marks rule incomplete",
+          "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+        ],
+        "impose_total_cancellation_limit": [
+          "L/0: event mapped by C1 needs a source and parameter correspondence",
+          "producer marks rule incomplete",
+          "u1.n10: invalid rule use: u1.n10: expected a rule term pointer"
+        ],
+        "issue_server_abandonment_reset": [
+          "E is unknown",
+          "G is unknown",
+          "The purpose in L is a model-level indication, not a wire field or a processing-state update. The model lacks the server's response-to-reset decision state and scheduling, send-direction eligibility, and the outgoing reset representation. The known update includes creation of the target association for the new issuance. The fresh identity is for an actual new issuance only; the pre-trigger exceptions do not create a new reset.",
+          "producer marks rule incomplete"
+        ],
+        "issue_stop_sending": [
+          "E is unknown",
+          "G is unknown",
+          "The supplied vocabulary has no in-flight STOP_SENDING message or local QUIC send state. The known effects are creation of StopSendingTarget(request,client,server,stream) and IssuedStopSendingCode(client,request,code) at issuance, together with transmission carrying the same request, stream, and code. Send eligibility and the full atomic update are unresolved. Do not infer an OutstandingQuery or WantsCancellation guard from the obligation.",
+          "producer marks rule incomplete"
+        ],
+        "receive_client_reset": [
+          "E is unknown",
+          "G is unknown",
+          "L/0: event mapped by C1 needs a source and parameter correspondence",
+          "producer marks rule incomplete",
+          "u2.n15 contributes only its receipt event here. Add client RESET_STREAM issuance and pending transport delivery with request identity and actual wire fields, and specify receipt eligibility, consumption and receiver transport updates. ResetStreamTarget alone is not delivery. Client FIN history is not a receipt guard.",
+          "u2.n15: invalid rule use: u2.n15: missing source/parameter correspondence"
+        ],
+        "receive_stop_sending": [
+          "E is unknown",
+          "G is unknown",
+          "The match lists correlation records only; persistent issuance and target records cannot enable receipt. Add a pending transport delivery with the actual sent code and specify consumption, duplicate handling, and receiver-side transport effects. No DNS processing stop is implied by receipt alone.",
+          "producer marks rule incomplete"
+        ],
+        "u2": [
+          "Add or supply directional FIN indication and history, prior server reset issuance with its cause, response completion, and server DNS processing observations. Evaluate the two exceptions in the pre-trigger state, including the conjunction of response sent and server FIN indicated. The strict pre-client-FIN trigger and the exceptions remain independent normative tests; they neither disable RESET_STREAM receipt nor establish an atomic receipt, abandonment, and reset-issuance mechanism.",
+          "Client reset delivery, directional FIN history, prior server reset cause, response completion, and continued DNS processing need rules or correlated observations. The missing history and processing mechanisms do not establish that their events are absent.",
+          "The server reset may be an already-issued reset for the first exception or a fresh reset for fulfillment. The new-issuance rule does not produce the target association or correlate issuance to a triggering receipt. Resolve scope binding so a missing server reset cannot exclude the receipt from the no-processing check or make the issuance obligation vacuous."
+        ],
+        "u2.n15": [
+          "StreamFinIndicated: event boundary has no established producer",
+          "u2.n15: observation client_fin_prior has no equivalent C1 binding",
+          "u2.n15: observation reset_received has no equivalent C1 binding"
+        ],
+        "u2.n19": [
+          "StreamFinIndicated: event boundary has no established producer"
+        ],
+        "u2.n24": [
+          "TransactionProcessingContinued: event boundary has no established producer"
+        ],
+        "u2.n39": [
+          "StreamFinIndicated: event boundary has no established producer"
+        ]
+      },
+      "external_inputs_unconfirmed": [
+        "A correlated trace of client FIN indication and server RESET_STREAM receipt, with ordering sufficient to decide strict precedence, plus the server's prior reset cause, response completion, and FIN indication for the two exceptions.",
+        "RFC 9250 and registry mappings from application error-code wire values to canonical model strings, when checking a wire trace.",
+        "Supply complete-execution termination and scheduling semantics and a correlated, direction-specific trace that establishes the ordering of FIN indication and reset receipt and the two exceptions at receipt."
+      ],
+      "verification_confirmed": false,
+      "status": "unsupported",
+      "reason": "u2: missing executable rules or scenario inputs: close_for_cancellation_limits_with_excessive_load, impose_rate_cancellation_limit, impose_total_and_rate_cancellation_limits, impose_total_cancellation_limit, issue_server_abandonment_reset, issue_stop_sending, receive_client_reset, receive_stop_sending"
+    }
+  },
+  "model_sha256": "3f764904d916d3ec9f5649b93a718d34bae2f6d92d714ca3b31bde5360dc6829",
+  "scenario_sha256": "ee2959dd0f0515658ce98f2f3f5d79fc2eb0bdf466686d51551cab11191e3765"
+}

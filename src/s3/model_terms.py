@@ -73,6 +73,19 @@ class Vocabulary:
         actual = self.infer(term, env, where, used, event=event, emission=emission)
         require(actual == expected, where, f"expected {expected}, got {actual} for {term!r}")
 
+    def normal(self, term, substitutions=None, active=()):
+        """Expand typed nonrecursive equations. Free constructors retain their identity."""
+        if not isinstance(term, list):
+            if isinstance(term, str) and term.startswith("$"):
+                return (substitutions or {}).get(term[1:], term)
+            return term
+        name, args = term[0], [self.normal(x, substitutions, active) for x in term[1:]]
+        symbol = self.symbols.get(name, {})
+        if symbol.get("equation") is not None and name not in active:
+            env = dict(zip((p["name"] for p in symbol["params"]), args))
+            return self.normal(symbol["equation"], env, (*active, name))
+        return [name, *args]
+
     def infer(self, term, env, where, used, *, event=False, emission=False):
         if type(term) is bool:
             return "Bool"

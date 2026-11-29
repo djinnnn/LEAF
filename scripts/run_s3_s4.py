@@ -29,6 +29,34 @@ def write(path, value):
 
 
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if "--scenario-file" in argv or any(a.startswith("--scenario-file=") for a in argv):
+        import run_s3
+        import run_s4
+        parser = argparse.ArgumentParser(description="Formal S2 section or saved S3 model to Maude")
+        parser.add_argument("input", type=Path)
+        parser.add_argument("--scenario-file", required=True)
+        parser.add_argument("--output-dir", required=True, type=Path)
+        parser.add_argument("--provider")
+        parser.add_argument("--config", type=Path)
+        parser.add_argument("--env-file", type=Path)
+        parser.add_argument("--maude", default="maude")
+        parser.add_argument("--timeout", default="60")
+        args = parser.parse_args(argv)
+        source = args.input
+        saved = json.loads(source.read_text())
+        if args.output_dir.exists():
+            parser.error("output directory already exists")
+        args.output_dir.mkdir(parents=True)
+        if saved.get("stage") == "S2" and saved.get("variant") == "section":
+            source = args.output_dir / "s3.json"
+            options = [item for k in ("provider","config","env_file") if getattr(args,k) is not None
+                       for item in ("--"+k.replace("_","-"),str(getattr(args,k)))]
+            status = run_s3.main([str(args.input), "--output", str(source), *options])
+            if status:
+                return status
+        return run_s4.main([str(source), "--scenario-file",args.scenario_file, "--output-dir",
+                            str(args.output_dir / "s4"), "--maude",args.maude,"--timeout",args.timeout])
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("s2_json", type=Path)
     parser.add_argument("--composition", type=Path, help="Optional saved structured S3 proposal")

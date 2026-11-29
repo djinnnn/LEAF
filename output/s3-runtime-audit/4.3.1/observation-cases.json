@@ -1,0 +1,100 @@
+[
+  {
+    "unit": "u0",
+    "referents": {
+      "u0.v0": "client",
+      "u0.v1": "server",
+      "u0.v2": "q",
+      "u0.v3": "t",
+      "u0.v4": "stream",
+      "u0.v5": "stop"
+    },
+    "domains": {
+      "u0.v6": [
+        "specific"
+      ]
+    },
+    "constant": {
+      "query_link": true,
+      "stream_link": true,
+      "stop_target": true
+    },
+    "closed_observations": [
+      "outstanding",
+      "cancel_intent",
+      "stop_issued",
+      "default_issuance",
+      "default_code",
+      "specificity",
+      "registration",
+      "alternative_issuance",
+      "alternative_code",
+      "client_abandonment",
+      "stop_received",
+      "server_processing"
+    ],
+    "complete": true,
+    "name": "cancel-without-optional-code",
+    "steps": [
+      {
+        "outstanding": true,
+        "cancel_intent": true
+      },
+      {
+        "stop_issued": true,
+        "client_abandonment": true
+      },
+      {
+        "stop_received": true
+      }
+    ],
+    "expected": true
+  },
+  {
+    "unit": "u0",
+    "referents": {
+      "u0.v0": "client",
+      "u0.v1": "server",
+      "u0.v2": "q",
+      "u0.v3": "t",
+      "u0.v4": "stream",
+      "u0.v5": "stop"
+    },
+    "domains": {
+      "u0.v6": [
+        "specific"
+      ]
+    },
+    "constant": {
+      "query_link": true,
+      "stream_link": true,
+      "stop_target": true
+    },
+    "closed_observations": [
+      "outstanding",
+      "cancel_intent",
+      "stop_issued",
+      "default_issuance",
+      "default_code",
+      "specificity",
+      "registration",
+      "alternative_issuance",
+      "alternative_code",
+      "client_abandonment",
+      "stop_received",
+      "server_processing"
+    ],
+    "complete": true,
+    "name": "send-without-abandon",
+    "steps": [
+      {
+        "outstanding": true,
+        "cancel_intent": true
+      },
+      {
+        "stop_issued": true
+      }
+    ],
+    "expected": false
+  }
+]

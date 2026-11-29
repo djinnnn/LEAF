@@ -1,0 +1,434 @@
+[
+  {
+    "case": "receive-then-refuse",
+    "source": "supplied observation trace",
+    "expected": true,
+    "agrees": true,
+    "mandatory_on_path": true,
+    "judgements": [
+      {
+        "norm": "u2.n2",
+        "strength": "MAY",
+        "entry": 0,
+        "objects": {
+          "server": "server"
+        },
+        "content": false,
+        "permission": true
+      },
+      {
+        "norm": "u2.n7",
+        "strength": "MAY",
+        "entry": 0,
+        "objects": {
+          "server": "server"
+        },
+        "content": false,
+        "permission": true
+      },
+      {
+        "norm": "u2.n50",
+        "strength": "MUST_NOT",
+        "entry": 0,
+        "objects": {
+          "server": "server",
+          "transaction": "t",
+          "connection": "c"
+        },
+        "content": true,
+        "permission": false
+      },
+      {
+        "norm": "u2.n54",
+        "strength": "MUST",
+        "entry": 0,
+        "objects": {
+          "server": "server",
+          "transaction": "t",
+          "connection": "c"
+        },
+        "content": true,
+        "permission": false
+      }
+    ],
+    "instances": [
+      {
+        "norm": "u2.n54",
+        "criterion": "u2.n57",
+        "entry": 0,
+        "objects": {
+          "server": "server",
+          "transaction": "t",
+          "connection": "c"
+        },
+        "fulfilled": false,
+        "fulfilled_at": null
+      },
+      {
+        "norm": "u2.n54",
+        "criterion": "u2.n74",
+        "entry": 0,
+        "objects": {
+          "server": "server",
+          "transaction": "t",
+          "connection": "c"
+        },
+        "fulfilled": true,
+        "fulfilled_at": 1
+      },
+      {
+        "norm": "u2.n54",
+        "criterion": "u2.n84",
+        "entry": 0,
+        "objects": {
+          "server": "server",
+          "transaction": "t",
+          "connection": "c"
+        },
+        "fulfilled": false,
+        "fulfilled_at": null
+      }
+    ],
+    "gaps": [],
+    "complete": true
+  },
+  {
+    "case": "queue-then-premature-processing",
+    "source": "supplied observation trace",
+    "expected": false,
+    "agrees": true,
+    "mandatory_on_path": false,
+    "judgements": [
+      {
+        "norm": "u2.n2",
+        "strength": "MAY",
+        "entry": 0,
+        "objects": {
+          "server": "server"
+        },
+        "content": false,
+        "permission": true
+      },
+      {
+        "norm": "u2.n7",
+        "strength": "MAY",
+        "entry": 0,
+        "objects": {
+          "server": "server"
+        },
+        "content": false,
+        "permission": true
+      },
+      {
+        "norm": "u2.n50",
+        "strength": "MUST_NOT",
+        "entry": 0,
+        "objects": {
+          "server": "server",
+          "transaction": "t",
+          "connection": "c"
+        },
+        "content": true,
+        "permission": false
+      },
+      {
+        "norm": "u2.n54",
+        "strength": "MUST",
+        "entry": 0,
+        "objects": {
+          "server": "server",
+          "transaction": "t",
+          "connection": "c"
+        },
+        "content": false,
+        "permission": false
+      }
+    ],
+    "instances": [
+      {
+        "norm": "u2.n54",
+        "criterion": "u2.n57",
+        "entry": 0,
+        "objects": {
+          "server": "server",
+          "transaction": "t",
+          "connection": "c"
+        },
+        "fulfilled": true,
+        "fulfilled_at": 0
+      },
+      {
+        "norm": "u2.n54",
+        "criterion": "u2.n74",
+        "entry": 0,
+        "objects": {
+          "server": "server",
+          "transaction": "t",
+          "connection": "c"
+        },
+        "fulfilled": false,
+        "fulfilled_at": null
+      },
+      {
+        "norm": "u2.n54",
+        "criterion": "u2.n84",
+        "entry": 0,
+        "objects": {
+          "server": "server",
+          "transaction": "t",
+          "connection": "c"
+        },
+        "fulfilled": false,
+        "fulfilled_at": null
+      }
+    ],
+    "gaps": [],
+    "complete": true
+  },
+  {
+    "case": "queue-report-then-process",
+    "source": "supplied observation trace",
+    "expected": true,
+    "agrees": true,
+    "mandatory_on_path": true,
+    "judgements": [
+      {
+        "norm": "u2.n2",
+        "strength": "MAY",
+        "entry": 0,
+        "objects": {
+          "server": "server"
+        },
+        "content": false,
+        "permission": true
+      },
+      {
+        "norm": "u2.n7",
+        "strength": "MAY",
+        "entry": 0,
+        "objects": {
+          "server": "server"
+        },
+        "content": false,
+        "permission": true
+      },
+      {
+        "norm": "u2.n50",
+        "strength": "MUST_NOT",
+        "entry": 0,
+        "objects": {
+          "server": "server",
+          "transaction": "t",
+          "connection": "c"
+        },
+        "content": true,
+        "permission": false
+      },
+      {
+        "norm": "u2.n54",
+        "strength": "MUST",
+        "entry": 0,
+        "objects": {
+          "server": "server",
+          "transaction": "t",
+          "connection": "c"
+        },
+        "content": true,
+        "permission": false
+      }
+    ],
+    "instances": [
+      {
+        "norm": "u2.n54",
+        "criterion": "u2.n57",
+        "entry": 0,
+        "objects": {
+          "server": "server",
+          "transaction": "t",
+          "connection": "c"
+        },
+        "fulfilled": true,
+        "fulfilled_at": 0
+      },
+      {
+        "norm": "u2.n54",
+        "criterion": "u2.n74",
+        "entry": 0,
+        "objects": {
+          "server": "server",
+          "transaction": "t",
+          "connection": "c"
+        },
+        "fulfilled": false,
+        "fulfilled_at": null
+      },
+      {
+        "norm": "u2.n54",
+        "criterion": "u2.n84",
+        "entry": 0,
+        "objects": {
+          "server": "server",
+          "transaction": "t",
+          "connection": "c"
+        },
+        "fulfilled": false,
+        "fulfilled_at": null
+      }
+    ],
+    "gaps": [],
+    "complete": true
+  },
+  {
+    "case": "per-receipt-alternative",
+    "source": "supplied observation trace",
+    "expected": true,
+    "agrees": true,
+    "mandatory_on_path": true,
+    "judgements": [
+      {
+        "norm": "u2.n2",
+        "strength": "MAY",
+        "entry": 0,
+        "objects": {
+          "server": "server"
+        },
+        "content": false,
+        "permission": true
+      },
+      {
+        "norm": "u2.n7",
+        "strength": "MAY",
+        "entry": 0,
+        "objects": {
+          "server": "server"
+        },
+        "content": false,
+        "permission": true
+      },
+      {
+        "norm": "u2.n50",
+        "strength": "MUST_NOT",
+        "entry": 0,
+        "objects": {
+          "server": "server",
+          "transaction": "t",
+          "connection": "c"
+        },
+        "content": true,
+        "permission": false
+      },
+      {
+        "norm": "u2.n54",
+        "strength": "MUST",
+        "entry": 0,
+        "objects": {
+          "server": "server",
+          "transaction": "t",
+          "connection": "c"
+        },
+        "content": true,
+        "permission": false
+      },
+      {
+        "norm": "u2.n50",
+        "strength": "MUST_NOT",
+        "entry": 1,
+        "objects": {
+          "server": "server",
+          "transaction": "t",
+          "connection": "c"
+        },
+        "content": true,
+        "permission": false
+      },
+      {
+        "norm": "u2.n54",
+        "strength": "MUST",
+        "entry": 1,
+        "objects": {
+          "server": "server",
+          "transaction": "t",
+          "connection": "c"
+        },
+        "content": true,
+        "permission": false
+      }
+    ],
+    "instances": [
+      {
+        "norm": "u2.n54",
+        "criterion": "u2.n57",
+        "entry": 0,
+        "objects": {
+          "server": "server",
+          "transaction": "t",
+          "connection": "c"
+        },
+        "fulfilled": false,
+        "fulfilled_at": null
+      },
+      {
+        "norm": "u2.n54",
+        "criterion": "u2.n74",
+        "entry": 0,
+        "objects": {
+          "server": "server",
+          "transaction": "t",
+          "connection": "c"
+        },
+        "fulfilled": true,
+        "fulfilled_at": 0
+      },
+      {
+        "norm": "u2.n54",
+        "criterion": "u2.n84",
+        "entry": 0,
+        "objects": {
+          "server": "server",
+          "transaction": "t",
+          "connection": "c"
+        },
+        "fulfilled": true,
+        "fulfilled_at": 1
+      },
+      {
+        "norm": "u2.n54",
+        "criterion": "u2.n57",
+        "entry": 1,
+        "objects": {
+          "server": "server",
+          "transaction": "t",
+          "connection": "c"
+        },
+        "fulfilled": false,
+        "fulfilled_at": null
+      },
+      {
+        "norm": "u2.n54",
+        "criterion": "u2.n74",
+        "entry": 1,
+        "objects": {
+          "server": "server",
+          "transaction": "t",
+          "connection": "c"
+        },
+        "fulfilled": false,
+        "fulfilled_at": null
+      },
+      {
+        "norm": "u2.n54",
+        "criterion": "u2.n84",
+        "entry": 1,
+        "objects": {
+          "server": "server",
+          "transaction": "t",
+          "connection": "c"
+        },
+        "fulfilled": true,
+        "fulfilled_at": 1
+      }
+    ],
+    "gaps": [],
+    "complete": true
+  }
+]

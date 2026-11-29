@@ -3,7 +3,7 @@
 面向加密 DNS 协议规范的自动形式化研究项目，当前主要使用 RFC 9250（DoQ）。
 处理流程为：RFC 文档图（S1）→ 结构化要求提取与复核（S2）→ 语义组合与配置转移（S3）→ Maude 编码与验证（S4）。
 
-当前可复现固定 DoQ 案例的有限模型生成与检查；新提取的 S2 要求进入可执行 S3 前，仍需核对要求解释和契约适配。
+正式 S2 section 结果经 S3 生成参数化模型。S4 可以从保存的模型与具体场景生成 Maude 并检查支持的状态和步骤判据。[新版运行说明](src/s3/readme.md)
 
 ## 脚本位置
 
@@ -13,8 +13,8 @@
 | --- | --- |
 | `scripts/run_s1.py` | 解析 RFC、扩展一层引用并导出文档图 |
 | `scripts/run_s2.py` | 提取要求树、复核并进行有界修正 |
-| `scripts/run_s3.py` | 关系提议、显式契约组合与有限图检查 |
-| `scripts/run_s4.py` | 校验保存的 S3 可执行 IR；当前为 S4 输入检查入口 |
+| `scripts/run_s3.py` | 从 S2 section 生成 s3-model/v1 与就绪记录 |
+| `scripts/run_s4.py` | 从保存的模型和场景运行 Maude，或校验历史有限 IR |
 | `scripts/run_s3_s4.py` | 串联 S3 有限组合与 S4 Maude 流程 |
 | `scripts/s1/` | anchor 检查、文档图重建审计、TXT 章节补充、导出与可视化工具 |
 | `scripts/s2/` | `review_requirements.py` 复核、`repair_requirements.py` 修正、`export_unit_files.py` 导出阅读副本 |
@@ -221,11 +221,11 @@ python3 -B scripts/run_s2.py "$LEAF_GRAPH" \
 
 ### 3. 将 S2 结果交给 S3
 
-统一入口为 `scripts/run_s3.py`。先选定本批交付文件；如已续跑，使用最新结果路径。可先离线校验全部已接受要求及上游失败记账：
+对于本节使用的历史 anchor 交付格式，运行显式契约基线。正式 section 交付使用[新版入口](src/s3/readme.md)。
 
 ```bash
 LEAF_S2="$LEAF_RUN/s2/result-resumed-1.json"
-python3 -B scripts/run_s3.py "$LEAF_S2" \
+python3 -B scripts/s3/run_s3_baseline.py "$LEAF_S2" \
   --graph "$LEAF_GRAPH" --prepare-only \
   --output-dir "$LEAF_RUN/s3/prepare-001"
 ```
@@ -233,7 +233,7 @@ python3 -B scripts/run_s3.py "$LEAF_S2" \
 随后运行统一链路，默认纳入全部导出要求：
 
 ```bash
-python3 -B scripts/run_s3.py "$LEAF_S2" \
+python3 -B scripts/s3/run_s3_baseline.py "$LEAF_S2" \
   --graph "$LEAF_GRAPH" \
   --strategy relations_first --max-repairs 1 \
   --config src/llm/llm.toml --env-file .env \

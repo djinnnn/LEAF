@@ -1,0 +1,5350 @@
+{
+  "baseline_commit": "c6148d8b64d2f4adbb228c41f7c36d05b0d76405",
+  "provider": "openai",
+  "model": "gpt-6.2-sol",
+  "schema_mode": "json_schema",
+  "timeout_seconds": 320,
+  "sections_per_process_in_parallel": 2,
+  "shared_definitions_at_start": [],
+  "replicates_per_arm": 2,
+  "generation_settings": "No explicit seed, temperature or max tokens. Each reached stage calls the same backend once.",
+  "system_and_schema_sha256": {
+    "baseline": {
+      "C1": {
+        "system": "58dc4fab230d247844e44a83680aaec16a99633db6fe5403fdce66d7cb298d64",
+        "schema": "c017bbf9033c9c9631cd7a3d5c3bab59cdf98585e25fba6f1c476e5ed3e98545"
+      },
+      "C2": {
+        "system": "3f7518eb957a76bc5bd3fe259dbae3e58b1b6f5f5a3428f34c56fad0fc7cf383",
+        "schema": "4e1a4df7517aa81555e2d9a2473e2841f64b91a4238aadf563b9ac7697fe2b98"
+      },
+      "C3": {
+        "system": "17f00c861f1bf1313f7ed2bffc5a93f84be03d2c0078d9fdc3e8905fb42f0755",
+        "schema": "6469c89ca42b5e70395a39a5e5f50ee0afe37afa563ecdf1a2bc813805088ef4"
+      }
+    },
+    "enhanced": {
+      "C1": {
+        "system": "0b6b01629ee57df018e163ed9de9637f9b21fa1ce668705da1bfd0487057b90e",
+        "schema": "c017bbf9033c9c9631cd7a3d5c3bab59cdf98585e25fba6f1c476e5ed3e98545"
+      },
+      "C2": {
+        "system": "3f7518eb957a76bc5bd3fe259dbae3e58b1b6f5f5a3428f34c56fad0fc7cf383",
+        "schema": "4e1a4df7517aa81555e2d9a2473e2841f64b91a4238aadf563b9ac7697fe2b98"
+      },
+      "C3": {
+        "system": "17f00c861f1bf1313f7ed2bffc5a93f84be03d2c0078d9fdc3e8905fb42f0755",
+        "schema": "6469c89ca42b5e70395a39a5e5f50ee0afe37afa563ecdf1a2bc813805088ef4"
+      }
+    }
+  },
+  "c1_guides": {
+    "baseline": "Construct one shared vocabulary for all indexed units. shared_definitions contains\nexisting declarations: reuse by id, output only additions and current source bindings.\nEach binding.node is a source handle from the unit's nodes/declarations. Bind each S2\nvariable declaration handle to its model sort with roles=[]. For an application bind its\nnamed signature roles to actual source expression/declaration handles in the same unit.\nkind sort has params=[], result=its own id; fact/message/event return Fact/Message/Event;\nkey is null except for keyed facts. A function has a typed equation over its parameters,\nor null plus a gap. Constructors are free data. Other kinds have equation=null.\nAn external symbol needs a verification_input or a model gap. Make every new symbol\ntraceable through a binding, its use by a bound definition, or an explicit assumption.\nCover every declaration and every indexed candidate. Distinct grounded uses of a\nsource may have separate bindings; document their modeling basis. Alternatives to a\nsymbol binding are {node,inline:typedTerm} and {node,gap:reason}. Primitive literal\nvalues have their own inline meaning unless explicitly rebound. Prefer inline eq,\nget, has and other typed terms for field reads or derived predicates. Map every role\nof a bound signature. Do not invent dummy roles for unmapped arguments.",
+    "enhanced": "Construct one vocabulary from all indexed units and shared_definitions (including\ntheir notes). Consider source mappings and modeling demands together in this one proposal.\n\nC1.1 Source-driven semantic mapping. Preserve identity, roles, fields, derived values\nand event boundaries in their original scopes. Return only new definitions, the current\nsource bindings and notes.\nEach binding.node is a source handle from the unit's nodes/declarations. Bind each S2\nvariable declaration handle to its model sort with roles=[]. For an application bind its\nnamed signature roles to actual source expression/declaration handles in the same unit.\nkind sort has params=[], result=its own id; fact/message/event return Fact/Message/Event;\nkey is null except for keyed facts. A function has a typed equation over its parameters,\nor null plus a gap. Constructors are free data. Other kinds have equation=null.\nAn external symbol needs a verification_input or a model gap.\nCover every declaration and every indexed candidate. Distinct grounded uses of a\nsource may have separate bindings; document their modeling basis. Alternatives to a\nsymbol binding are {node,inline:typedTerm} and {node,gap:reason}. Primitive literal\nvalues have their own inline meaning unless explicitly rebound. Prefer inline eq,\nget, has and other typed terms for field reads or derived predicates. Map every role\nof a bound signature. Do not invent dummy roles for unmapped arguments.\n\nC1.2.1 Local behavior demand. For each evidenced behavior, use the C2 tuple as\nquestions: which identities and data participate (P), which local facts, messages or\nrelations must be located (M), what is read or computed (G), what occurrence and\narguments are observable (L), and what can change, be created or consumed (E)?\nDetermine which distinctions must survive the step, from whose perspective and on\nwhich object. A read-only occurrence may need only an event and existing reads.\nLeave actual rules, guards, effects and execution order to C2.\n\nC1.2.2 Inter-behavior demand. Across related behaviors in this and other supplied\nunits, identify who supplies information, who uses it later, and what identity,\npayload or state must survive between them. Consider these optional patterns:\nCommunication — transfer between endpoints: an in-flight message carrying correlation and payload.\nDeferred Work — work set aside for later: a pending item with its owner and inputs.\nLifecycle — creation, use and end: existence or a distinguishable object phase.\nCorrelation — related interactions: a link identifying the same request, object or exchange.\nDecision — a later action needs an earlier choice: retain the choice and its subject.\nResource — allocation, use and release: available capacity or ownership of a resource.\nShared State — several behaviors depend on the same mutable information: one owned fact.\nUse a pattern only for a demonstrated need. Preserve distinctions such as an event at\nthe sender versus a message available to a receiver. Ordering, reliable delivery and\ncapacity bounds need their own basis.\n\nBefore returning, check the whole vocabulary against the source, local reads and\nupdates, inter-behavior handoffs, and the underlying facts/events the norms need to\ndistinguish. Reuse an existing declaration by id when meaning, types, identity,\nroles, value domain and state perspective agree. Prefer a derivation from existing\nfacts over independent storage when it preserves that meaning. Add only the missing\nsupport definitions to the same definitions list. For support without a direct S2\nexpression, explain its specific use and cite the relevant source/evidence handles\nin meaning; do not fabricate a source binding. Record abstraction choices as scoped\nassumptions and unresolved semantics as gaps on the affected element. A normative\noutcome alone does not justify a protocol mechanism. Leave applicability, sampling,\ntime windows, satisfaction formulas and verification-only memory to C3."
+  },
+  "summary": {
+    "baseline": {
+      "attempts": 8,
+      "returned_responses": 23,
+      "accepted_c1": 8,
+      "mapping_targets": 508,
+      "resolved_mapping_targets": 506,
+      "definitions": 288,
+      "facts_and_messages_outside_source_terms": 0,
+      "of_these_with_indexed_source_citation": 0,
+      "accepted_c2": 7,
+      "matched_c2_attempts": 7,
+      "rules_in_matched_attempts": 62,
+      "rules_with_clear_direct_checks_in_matched_attempts": 6,
+      "rules_with_unknown_components_in_matched_attempts": 55,
+      "carrier_handoffs_in_matched_attempts": 2,
+      "deliveries": 2,
+      "delivered_rules": 10,
+      "executable_rules": 0,
+      "ready_anchors": 0,
+      "anchors_in_deliveries": 14
+    },
+    "enhanced": {
+      "attempts": 8,
+      "returned_responses": 24,
+      "accepted_c1": 8,
+      "mapping_targets": 508,
+      "resolved_mapping_targets": 484,
+      "definitions": 344,
+      "facts_and_messages_outside_source_terms": 49,
+      "of_these_with_indexed_source_citation": 49,
+      "accepted_c2": 8,
+      "matched_c2_attempts": 7,
+      "rules_in_matched_attempts": 86,
+      "rules_with_clear_direct_checks_in_matched_attempts": 57,
+      "rules_with_unknown_components_in_matched_attempts": 4,
+      "carrier_handoffs_in_matched_attempts": 50,
+      "deliveries": 4,
+      "delivered_rules": 49,
+      "executable_rules": 26,
+      "ready_anchors": 0,
+      "anchors_in_deliveries": 36
+    }
+  },
+  "attempts": [
+    {
+      "arm": "baseline-1",
+      "section": "4.3.1",
+      "generation": {
+        "section": "4.3.1",
+        "source_run": 3,
+        "provider": "openai",
+        "model": "gpt-6.2-sol",
+        "status": "blocked",
+        "stage": "assembly",
+        "reason": "assembly: u1.n14: invalid satisfaction operator or operand types ImposeCancellationLimit['String', 'String', 'CancellationMetric']"
+      },
+      "returned_stages": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "prompt_sha256": {
+        "C1": "782b643dfb4a222f5459362d0af42ecaadeb99397ba812c59494efe64a5dc850",
+        "C2": "a79e95117d898327db608368e647efa2397eff29311dc1c9807fce7789b92ed4",
+        "C3": "8c43bee26dc1c6c85a9bf319bdd3fdb01301a11746a41dc3a423c496b885246e"
+      },
+      "s2_sha256": "5c8f21bd704b337bb4d95434aed095166a53329c662e869d7d366a107020d079",
+      "input": {
+        "units": 3,
+        "anchors": 10,
+        "mapping_targets": 60
+      },
+      "proposed_definition_kinds": {
+        "sort": 14,
+        "fact": 13,
+        "constructor": 6,
+        "event": 12,
+        "external": 2
+      },
+      "accepted_c1": {
+        "resolved_mapping_targets": 60,
+        "mapping_targets": 60,
+        "binding_gaps": {},
+        "definition_count": 47,
+        "declaration_count": 17,
+        "carriers": {
+          "TransactionQuery": "fact",
+          "TransactionStream": "fact",
+          "StopRoute": "fact",
+          "OutstandingQuery": "fact",
+          "WishesToCancel": "fact",
+          "ServerConnection": "fact",
+          "LimitsForPopulation": "fact",
+          "CancellationLimitEncountered": "fact",
+          "WantsToHelpDebug": "fact",
+          "ResetRoute": "fact",
+          "FinAlreadyIndicated": "fact",
+          "ResetAlreadyIssuedForOtherReason": "fact",
+          "ResponseAlreadySent": "fact"
+        },
+        "carriers_outside_source_terms": [],
+        "support_carrier_source_handles_in_meaning_or_assumption": {},
+        "notes": {
+          "assumption": 7,
+          "verification_input": 4,
+          "gap": 3,
+          "depends_on": 2
+        }
+      },
+      "accepted_c2": true,
+      "proposed_rules": {
+        "issueStopWithCancellationCode": {
+          "unknown_components": [
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "StopRoute",
+            "TransactionStream"
+          ],
+          "explicit_gap_notes": [
+            "The client issuance mechanism, availability or reservation of a not-yet-issued logical request, and in-flight message production are unspecified. Neither outstanding status nor cancellation intent is assumed to be a transport guard; u0.e5 allows issuance even when the response has already been sent."
+          ]
+        },
+        "issueStopWithSuppliedCode": {
+          "unknown_components": [
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "StopRoute",
+            "TransactionStream"
+          ],
+          "explicit_gap_notes": [
+            "The client issuance mechanism, request availability and in-flight message production are unspecified. The implementation's code-selection mechanism and wider transport code admissibility are not provided."
+          ]
+        },
+        "receiveStopAtServer": {
+          "unknown_components": [
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "StopRoute",
+            "TransactionStream"
+          ],
+          "explicit_gap_notes": [
+            "The shown matches are associations only. Completion requires a positive in-flight match and delivery conditions, consumption of the same logical request, and any transport-side updates. Preserve actual code in the message; do not infer it from the receiving endpoint or equate receipt with cessation."
+          ]
+        },
+        "abandonOutstandingTransactionAtClient": {
+          "unknown_components": [
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "OutstandingQuery",
+            "TransactionQuery",
+            "TransactionStream"
+          ],
+          "explicit_gap_notes": [
+            "The client decision mechanism, including its relation to cancellation intent, STOP_SENDING issuance and concurrent reply handling, and the representation of the resulting disposition are missing."
+          ]
+        },
+        "imposeCancellationCountLimit": {
+          "unknown_components": [
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "E is unknown",
+            "u1.n10: invalid rule use: u1.n10: term at /L/0 differs from its C1 interpretation",
+            "L/0: event mapped by C1 needs a source and parameter correspondence"
+          ],
+          "carrier_uses": [
+            "LimitsForPopulation"
+          ],
+          "explicit_gap_notes": [
+            "u1.n10 is cited for its count alternative. A policy configuration action, count threshold and scope, and the state update that enables the count metric are missing. LimitsForPopulation alone is not an enabled limit."
+          ]
+        },
+        "imposeCancellationRateLimit": {
+          "unknown_components": [
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "E is unknown",
+            "u1.n10: invalid rule use: u1.n10: term at /L/0 differs from its C1 interpretation",
+            "L/0: event mapped by C1 needs a source and parameter correspondence"
+          ],
+          "carrier_uses": [
+            "LimitsForPopulation"
+          ],
+          "explicit_gap_notes": [
+            "u1.n10 is cited for its rate alternative. A policy configuration action, rate threshold and time basis, and the state update that enables the rate metric are missing. The alternatives do not establish mutual exclusion."
+          ]
+        },
+        "closeForCancellationLimitWithExcessiveLoad": {
+          "unknown_components": [
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "CancellationLimitEncountered",
+            "ServerConnection"
+          ],
+          "explicit_gap_notes": [
+            "Server selection to close, connection lifecycle eligibility, transition to closing, and transport signaling effects are unspecified. The three observations shown belong to one close initiation."
+          ]
+        },
+        "closeForCancellationLimitWithoutSpecifiedCode": {
+          "unknown_components": [
+            "G",
+            "L",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "L is unknown",
+            "E is unknown",
+            "u1.n25: invalid rule use: u1.n25: term at /L differs from its C1 interpretation",
+            "u1.n30: invalid rule use: u1.n30: term at /L differs from its C1 interpretation"
+          ],
+          "carrier_uses": [
+            "CancellationLimitEncountered",
+            "ServerConnection"
+          ],
+          "explicit_gap_notes": [
+            "The other close alternative retains CloseConnection and ClosingForLimits at one initiation. Its actual code or absence of a code is unresolved, so L is incomplete rather than asserting a code-free wire close. Server selection, lifecycle eligibility and close effects are also missing."
+          ]
+        },
+        "indicateClientFin": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "FinAlreadyIndicated",
+            "TransactionStream"
+          ],
+          "explicit_gap_notes": []
+        },
+        "indicateServerFin": {
+          "unknown_components": [],
+          "direct_checks": [
+            "L/0: event mapped by C1 needs a source and parameter correspondence"
+          ],
+          "carrier_uses": [
+            "FinAlreadyIndicated",
+            "TransactionStream"
+          ],
+          "explicit_gap_notes": []
+        },
+        "receiveClientResetAtServer": {
+          "unknown_components": [
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "E is unknown",
+            "u2.n15: invalid rule use: u2.n15: missing source/parameter correspondence",
+            "L/0: event mapped by C1 needs a source and parameter correspondence"
+          ],
+          "carrier_uses": [
+            "ResetRoute",
+            "TransactionStream"
+          ],
+          "explicit_gap_notes": [
+            "Client reset issuance, the corresponding in-flight message and its actual wire data, delivery eligibility and consumption, and any server receive-side effects are missing. ResetRoute alone establishes none of these."
+          ]
+        },
+        "issueServerResetForAbandonment": {
+          "unknown_components": [
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "TransactionStream"
+          ],
+          "explicit_gap_notes": [
+            "The server-local trigger and scheduling relative to receipt and cessation are unspecified. Completion requires allocation support, establishing ResetRoute for the new request, and producing the in-flight reset with its actual wire data. The receipt-time exception conditions are not used as an inferred issuance guard."
+          ]
+        }
+      },
+      "carrier_flow": {
+        "TransactionQuery": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "abandonOutstandingTransactionAtClient"
+          ]
+        },
+        "TransactionStream": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "issueStopWithCancellationCode",
+            "issueStopWithSuppliedCode",
+            "receiveStopAtServer",
+            "abandonOutstandingTransactionAtClient",
+            "indicateClientFin",
+            "indicateServerFin",
+            "receiveClientResetAtServer",
+            "issueServerResetForAbandonment"
+          ]
+        },
+        "StopRoute": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "issueStopWithCancellationCode",
+            "issueStopWithSuppliedCode",
+            "receiveStopAtServer"
+          ]
+        },
+        "OutstandingQuery": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "abandonOutstandingTransactionAtClient"
+          ]
+        },
+        "WishesToCancel": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "ServerConnection": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "closeForCancellationLimitWithExcessiveLoad",
+            "closeForCancellationLimitWithoutSpecifiedCode"
+          ]
+        },
+        "LimitsForPopulation": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "imposeCancellationCountLimit",
+            "imposeCancellationRateLimit"
+          ]
+        },
+        "CancellationLimitEncountered": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "closeForCancellationLimitWithExcessiveLoad",
+            "closeForCancellationLimitWithoutSpecifiedCode"
+          ]
+        },
+        "WantsToHelpDebug": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "ResetRoute": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "receiveClientResetAtServer"
+          ]
+        },
+        "FinAlreadyIndicated": {
+          "produce": [
+            "indicateClientFin",
+            "indicateServerFin"
+          ],
+          "consume": [],
+          "match": []
+        },
+        "ResetAlreadyIssuedForOtherReason": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "ResponseAlreadySent": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        }
+      },
+      "between_rule_handoffs": []
+    },
+    {
+      "arm": "baseline-1",
+      "section": "4.4",
+      "generation": {
+        "section": "4.4",
+        "source_run": 7,
+        "provider": "openai",
+        "model": "gpt-6.2-sol",
+        "status": "blocked",
+        "stage": "assembly",
+        "reason": "assembly: u1.n37: invalid satisfaction operator or operand types if['Bool', 'Bool', 'Bool']"
+      },
+      "returned_stages": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "prompt_sha256": {
+        "C1": "04c09a91ce9a8b0541bdcf9b13f52c660a59c2a223ed10ee3ee43aec9179434e",
+        "C2": "edbbbbcf41c83fb4faf49dea37b39fb8e1074acef95f743508d43b8212816dd3",
+        "C3": "b90822706ffe835843f33487435fe5300142e14cbcb1e43f986849004eceed6e"
+      },
+      "s2_sha256": "ac0eb297d3987349311bd39f95e5c4c99cd9f9dac9dcfdfab7d0f804f27ec488",
+      "input": {
+        "units": 5,
+        "anchors": 9,
+        "mapping_targets": 63
+      },
+      "proposed_definition_kinds": {
+        "sort": 5,
+        "fact": 7,
+        "function": 4,
+        "external": 2,
+        "event": 11
+      },
+      "accepted_c1": {
+        "resolved_mapping_targets": 63,
+        "mapping_targets": 63,
+        "binding_gaps": {},
+        "definition_count": 29,
+        "declaration_count": 16,
+        "carriers": {
+          "ConnectionEndpoints": "fact",
+          "AdvertisedIdleTimeout": "fact",
+          "ObservationClock": "fact",
+          "LastPacketReceipt": "fact",
+          "ClientIdleTimeoutExpired": "fact",
+          "ClientOutstandingQueryCount": "fact",
+          "InProgressOn": "fact"
+        },
+        "carriers_outside_source_terms": [],
+        "support_carrier_source_handles_in_meaning_or_assumption": {},
+        "notes": {
+          "assumption": 7,
+          "gap": 3,
+          "depends_on": 1,
+          "verification_input": 5
+        }
+      },
+      "accepted_c2": true,
+      "proposed_rules": {
+        "SampleClientIdleTime": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ConnectionEndpoints",
+            "LastPacketReceipt",
+            "ObservationClock"
+          ],
+          "explicit_gap_notes": []
+        },
+        "PrepareDnsQuery": {
+          "unknown_components": [
+            "E"
+          ],
+          "direct_checks": [
+            "E is unknown"
+          ],
+          "carrier_uses": [],
+          "explicit_gap_notes": [
+            "The shared definitions have no pending-preparation record to carry the fresh attempt into the check and eventual send. The preparation effects are incomplete."
+          ]
+        },
+        "CheckClientIdleTime": {
+          "unknown_components": [
+            "E"
+          ],
+          "direct_checks": [
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "AdvertisedIdleTimeout",
+            "ConnectionEndpoints",
+            "LastPacketReceipt",
+            "ObservationClock"
+          ],
+          "explicit_gap_notes": [
+            "The listed match and guard cover only the operands' domain. The rule still needs a binding to an actual pending preparation for this client and server, a usable existing-connection candidate, and state carrying the prestate Boolean result to subsequent steps. A query supplied as input does not establish that link."
+          ]
+        },
+        "SendQueryOnExistingConnection": {
+          "unknown_components": [
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "ConnectionEndpoints"
+          ],
+          "explicit_gap_notes": [
+            "ConnectionEndpoints does not establish usability or routing selection. The transport send eligibility and same-attempt selection mechanism are missing, as are the wire payload, stream binding, in-flight message, and outstanding-query update. Do not make the positive SHOULD condition a send guard solely from u1.e0."
+          ]
+        },
+        "EstablishReplacementConnection": {
+          "unknown_components": [
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [],
+          "explicit_gap_notes": [
+            "The shared model lacks a replacement request correlated with the preparing query and existing connection, a transport success input or handshake rule, and the full initialization effects. Completion must at least install ConnectionEndpoints for the fresh incarnation. The negative SHOULD condition alone does not enable establishment."
+          ]
+        },
+        "SendQueryOnReplacementConnection": {
+          "unknown_components": [
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "ConnectionEndpoints"
+          ],
+          "explicit_gap_notes": [
+            "The rule needs state linking this pending query to the same successfully established replacement incarnation, and transport send eligibility and effects, including stream, in-flight payload, and outstanding-query bookkeeping. A matching endpoint assignment alone cannot establish the sequence."
+          ]
+        },
+        "ChooseConnectionDiscard": {
+          "unknown_components": [
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "ConnectionEndpoints"
+          ],
+          "explicit_gap_notes": [
+            "The client decision trigger, lifecycle eligibility, and representation of a pending discard are missing. The before-expiration scope of the MAY is not by itself a lifecycle guard."
+          ]
+        },
+        "DiscardClientConnection": {
+          "unknown_components": [
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "ConnectionEndpoints"
+          ],
+          "explicit_gap_notes": [
+            "The causal link to the decision, the local state change that makes the connection unavailable for reuse, and the cleanup or preservation of associated state are unspecified."
+          ]
+        },
+        "IssueExplicitDiscardClose": {
+          "unknown_components": [
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "ConnectionEndpoints"
+          ],
+          "explicit_gap_notes": [
+            "The evidence identifies a signaling mechanism and code, not a close-issuance trigger or its effects. The model lacks decision correlation, a connection lifecycle update, and an in-flight close indication with distinct peer receipt. The positive outstanding count is a criterion at the decision, not a required send-time guard."
+          ]
+        },
+        "IssueCloseForOtherReason": {
+          "unknown_components": [
+            "E"
+          ],
+          "direct_checks": [
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "ConnectionEndpoints"
+          ],
+          "explicit_gap_notes": [
+            "Connection lifecycle eligibility, local close effects, and production and receipt of the corresponding wire indication are not specified. The local reason is not a wire encoding."
+          ]
+        },
+        "ObserveConnectionFailure": {
+          "unknown_components": [
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "ConnectionEndpoints"
+          ],
+          "explicit_gap_notes": [
+            "The shared definitions lack a failure-notification source and a connection phase to update. Stable endpoint metadata is not evidence of active state or failure, and neither discard nor explicit close is treated as a failure notification."
+          ]
+        },
+        "AbandonTransactionAfterFailure": {
+          "unknown_components": [
+            "G"
+          ],
+          "direct_checks": [
+            "G is unknown"
+          ],
+          "carrier_uses": [
+            "InProgressOn"
+          ],
+          "explicit_gap_notes": [
+            "The rule lacks failed-connection state or equivalent correlation to select work from the failure-time domain. Coordination with competing completion steps and disposition of in-flight replies are not specified. The universal MUST is checked against the failure-time snapshot rather than used as a batch effect or a scheduling constraint."
+          ]
+        }
+      },
+      "carrier_flow": {
+        "ConnectionEndpoints": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "SampleClientIdleTime",
+            "CheckClientIdleTime",
+            "SendQueryOnExistingConnection",
+            "SendQueryOnReplacementConnection",
+            "ChooseConnectionDiscard",
+            "DiscardClientConnection",
+            "IssueExplicitDiscardClose",
+            "IssueCloseForOtherReason",
+            "ObserveConnectionFailure"
+          ]
+        },
+        "AdvertisedIdleTimeout": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "CheckClientIdleTime"
+          ]
+        },
+        "ObservationClock": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "SampleClientIdleTime",
+            "CheckClientIdleTime"
+          ]
+        },
+        "LastPacketReceipt": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "SampleClientIdleTime",
+            "CheckClientIdleTime"
+          ]
+        },
+        "ClientIdleTimeoutExpired": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "ClientOutstandingQueryCount": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "InProgressOn": {
+          "produce": [],
+          "consume": [
+            "AbandonTransactionAfterFailure"
+          ],
+          "match": [
+            "AbandonTransactionAfterFailure"
+          ]
+        }
+      },
+      "between_rule_handoffs": []
+    },
+    {
+      "arm": "baseline-1",
+      "section": "4.5",
+      "generation": {
+        "section": "4.5",
+        "source_run": 8,
+        "provider": "openai",
+        "model": "gpt-6.2-sol",
+        "status": "blocked",
+        "stage": "C2",
+        "reason": "C2: SendEarlyRequest: expected a fact or a message"
+      },
+      "returned_stages": [
+        "C1",
+        "C2"
+      ],
+      "prompt_sha256": {
+        "C1": "564c594283ddbf51705161415231329396e834d4162510a6c884a71e33645533",
+        "C2": "38804e2cbe846b8791f94df380a0fdb4aee30f374b9744cf24ba45214f73e428"
+      },
+      "s2_sha256": "97764852cf9bb374871651dca2c59c0eea76a71ca1021b79fe2c91253867d208",
+      "input": {
+        "units": 3,
+        "anchors": 8,
+        "mapping_targets": 92
+      },
+      "proposed_definition_kinds": {
+        "sort": 13,
+        "constructor": 14,
+        "fact": 8,
+        "event": 10,
+        "function": 1
+      },
+      "accepted_c1": {
+        "resolved_mapping_targets": 92,
+        "mapping_targets": 92,
+        "binding_gaps": {},
+        "definition_count": 46,
+        "declaration_count": 8,
+        "carriers": {
+          "AssessmentSpecification": "fact",
+          "ServerResumptionSupport": "fact",
+          "ServerEarlyDataSupport": "fact",
+          "TransactionRequest": "fact",
+          "RequestHeader": "fact",
+          "TransactionConnection": "fact",
+          "TlsFinishedSent": "fact",
+          "TlsPeerFinishedVerified": "fact"
+        },
+        "carriers_outside_source_terms": [],
+        "support_carrier_source_handles_in_meaning_or_assumption": {},
+        "notes": {
+          "assumption": 6,
+          "verification_input": 7,
+          "gap": 1
+        }
+      },
+      "c2_rejection": "C2: SendEarlyRequest: expected a fact or a message",
+      "proposed_rules": {
+        "ObservePrivacyAssessment": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [],
+          "explicit_gap_notes": []
+        },
+        "ObserveResumptionDecision": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [],
+          "explicit_gap_notes": []
+        },
+        "ObserveResumptionAndEarlyDataUse": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [],
+          "explicit_gap_notes": []
+        },
+        "SendEarlyRequest": {
+          "unknown_components": [],
+          "invalid_rule": "SendEarlyRequest: expected a fact or a message",
+          "explicit_gap_notes": []
+        },
+        "ReceiveEarlyRequest": {
+          "unknown_components": [],
+          "invalid_rule": "ReceiveEarlyRequest: expected a fact or a message",
+          "explicit_gap_notes": []
+        },
+        "QueueNonReplayableEarlyRequest": {
+          "unknown_components": [],
+          "invalid_rule": "QueueNonReplayableEarlyRequest: expected a fact or a message",
+          "explicit_gap_notes": []
+        },
+        "ReportServerTlsHandshakeCompletion": {
+          "unknown_components": [],
+          "invalid_rule": "ReportServerTlsHandshakeCompletion: expected a fact or a message",
+          "explicit_gap_notes": []
+        },
+        "StartQueuedRequestProcessing": {
+          "unknown_components": [],
+          "invalid_rule": "StartQueuedRequestProcessing: expected a fact or a message",
+          "explicit_gap_notes": []
+        },
+        "SendTooEarlyRefusal": {
+          "unknown_components": [],
+          "invalid_rule": "SendTooEarlyRefusal: expected a fact or a message",
+          "explicit_gap_notes": []
+        },
+        "CloseForNonReplayableEarlyRequest": {
+          "unknown_components": [],
+          "invalid_rule": "CloseForNonReplayableEarlyRequest: expected a fact or a message",
+          "explicit_gap_notes": []
+        }
+      },
+      "carrier_flow": {
+        "AssessmentSpecification": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "ServerResumptionSupport": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "ServerEarlyDataSupport": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "ReceiveEarlyRequest"
+          ]
+        },
+        "TransactionRequest": {
+          "produce": [
+            "ReceiveEarlyRequest"
+          ],
+          "consume": [],
+          "match": [
+            "SendEarlyRequest",
+            "QueueNonReplayableEarlyRequest",
+            "SendTooEarlyRefusal",
+            "CloseForNonReplayableEarlyRequest"
+          ]
+        },
+        "RequestHeader": {
+          "produce": [
+            "ReceiveEarlyRequest"
+          ],
+          "consume": [],
+          "match": [
+            "SendEarlyRequest",
+            "QueueNonReplayableEarlyRequest",
+            "SendTooEarlyRefusal",
+            "CloseForNonReplayableEarlyRequest"
+          ]
+        },
+        "TransactionConnection": {
+          "produce": [
+            "ReceiveEarlyRequest"
+          ],
+          "consume": [],
+          "match": [
+            "SendEarlyRequest"
+          ]
+        },
+        "TlsFinishedSent": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "TlsPeerFinishedVerified": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        }
+      },
+      "between_rule_handoffs": [
+        "TransactionRequest",
+        "RequestHeader",
+        "TransactionConnection"
+      ]
+    },
+    {
+      "arm": "baseline-1",
+      "section": "5.7",
+      "generation": {
+        "section": "5.7",
+        "source_run": 18,
+        "provider": "openai",
+        "model": "gpt-6.2-sol",
+        "status": "blocked",
+        "stage": "assembly",
+        "reason": "assembly: u2: unreachable local criteria ['u2.n20', 'u2.n60']"
+      },
+      "returned_stages": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "prompt_sha256": {
+        "C1": "0502636695d17b64552be7d659586bb9a4223c2ac0b843ac08a368ce795bbf65",
+        "C2": "bd66724260c19e42d82708f8d238a7a411a0bc54dc229debb7f549f41aa2e304",
+        "C3": "e67a8a176d60ae6c250630445d57b57be94ef2102600eb4e747a4b49e6de439f"
+      },
+      "s2_sha256": "0586087d1f2e6e4f283b79fba670dcd8438e0686139e526a07c14395b0f6ff14",
+      "input": {
+        "units": 3,
+        "anchors": 4,
+        "mapping_targets": 39
+      },
+      "proposed_definition_kinds": {
+        "sort": 9,
+        "constructor": 1,
+        "external": 4,
+        "fact": 5,
+        "event": 5
+      },
+      "accepted_c1": {
+        "resolved_mapping_targets": 37,
+        "mapping_targets": 39,
+        "binding_gaps": {
+          "u2.n16": "The collection-level clause needs per-request enqueue and dispatch observations and an eligibility rule. Do not replace parallel dispatch with one atomic batch send or with an assertion of simultaneous sends.",
+          "u2.n20": "The source argument identifies a collection. Promptness needs each member's own queue observation and a definition of its first eligible send opportunity; no collection-wide enqueue instant is implied."
+        },
+        "definition_count": 24,
+        "declaration_count": 14,
+        "carriers": {
+          "RequestsToPrimary": "fact",
+          "StreamsForRequests": "fact",
+          "RequestMember": "fact",
+          "ResponseForRequest": "fact",
+          "NextTransferQuery": "fact"
+        },
+        "carriers_outside_source_terms": [],
+        "support_carrier_source_handles_in_meaning_or_assumption": {},
+        "notes": {
+          "assumption": 5,
+          "verification_input": 4,
+          "gap": 1
+        }
+      },
+      "accepted_c2": true,
+      "proposed_rules": {
+        "queueTransferQuery": {
+          "unknown_components": [
+            "M",
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "M is unknown",
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [],
+          "explicit_gap_notes": [
+            "Missing the client queue record, admission conditions, and insertion effect for an individual request."
+          ]
+        },
+        "sendTransferQuery": {
+          "unknown_components": [
+            "M",
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "M is unknown",
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [],
+          "explicit_gap_notes": [
+            "Missing the pending-query match, connection and stream selection, transport eligibility and dispatch policy, and queue and outbound-message effects carrying the actual query payload. Neither same-connection reuse nor absence of a wait for an earlier response is assumed as a base-rule restriction."
+          ]
+        },
+        "makeTransferResponseAvailable": {
+          "unknown_components": [
+            "M",
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "M is unknown",
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [],
+          "explicit_gap_notes": [
+            "Missing the server mechanism that makes an individual response ready, the state update recording readiness, and the mechanism establishing or retaining its request correlation and payload. Readiness does not establish transport eligibility."
+          ]
+        },
+        "sendTransferResponse": {
+          "unknown_components": [
+            "M",
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "M is unknown",
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [],
+          "explicit_gap_notes": [
+            "Missing the ready-response match, request-to-stream and connection binding, transport write eligibility, and dispatch effects that place the actual payload on the selected stream. The promptness SHOULD is not an execution guard."
+          ]
+        },
+        "receiveTransferResponse": {
+          "unknown_components": [
+            "M",
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "M is unknown",
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [],
+          "explicit_gap_notes": [
+            "Missing the inbound message or stream reassembly match that binds the actual payload and correlates the item with its request and connection, as well as the conditions and effects of client receipt. No application delivery is inferred from receipt."
+          ]
+        }
+      },
+      "carrier_flow": {
+        "RequestsToPrimary": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "StreamsForRequests": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "RequestMember": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "ResponseForRequest": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "NextTransferQuery": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        }
+      },
+      "between_rule_handoffs": []
+    },
+    {
+      "arm": "enhanced-1",
+      "section": "4.3.1",
+      "generation": {
+        "section": "4.3.1",
+        "source_run": 3,
+        "provider": "openai",
+        "model": "gpt-6.2-sol",
+        "status": "constructed",
+        "modeling_ready": 0
+      },
+      "returned_stages": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "prompt_sha256": {
+        "C1": "cce69dd37b7922bb1e1422ed855cafad0a67e35d7cc70efb6e48a20a6c952e2d",
+        "C2": "9ac1c2595e7351c667f349c170ec113fe071aba403c9256ef917a14b87a6707c",
+        "C3": "4df5bc6b089007f85c16b540cb05564028dfed2f953fabdd83afacd0a49cfa52"
+      },
+      "s2_sha256": "5c8f21bd704b337bb4d95434aed095166a53329c662e869d7d366a107020d079",
+      "input": {
+        "units": 3,
+        "anchors": 10,
+        "mapping_targets": 60
+      },
+      "proposed_definition_kinds": {
+        "sort": 16,
+        "constructor": 8,
+        "fact": 17,
+        "event": 14,
+        "message": 3,
+        "external": 5,
+        "function": 1
+      },
+      "accepted_c1": {
+        "resolved_mapping_targets": 60,
+        "mapping_targets": 60,
+        "binding_gaps": {},
+        "definition_count": 64,
+        "declaration_count": 17,
+        "carriers": {
+          "EndpointWants": "fact",
+          "TransactionQuery": "fact",
+          "TransactionStream": "fact",
+          "StreamConnection": "fact",
+          "ClientOutstanding": "fact",
+          "StopSendingTarget": "fact",
+          "StopSendingInFlight": "message",
+          "ClientAbandonedTransaction": "fact",
+          "ServerProcessing": "fact",
+          "DoQResponseInFlight": "message",
+          "ServerConnection": "fact",
+          "ServerConnectionOpen": "fact",
+          "LimitsOnCancellationRequests": "fact",
+          "ActiveCancellationLimits": "fact",
+          "CancellationTally": "fact",
+          "ResetRequestTarget": "fact",
+          "ResetStreamInFlight": "message",
+          "StreamFinWasIndicated": "fact",
+          "ServerResponseWasSent": "fact",
+          "ResetIssuanceRecord": "fact"
+        },
+        "carriers_outside_source_terms": [
+          "StreamConnection",
+          "StopSendingInFlight",
+          "ClientAbandonedTransaction",
+          "ServerProcessing",
+          "DoQResponseInFlight",
+          "ServerConnectionOpen",
+          "ActiveCancellationLimits",
+          "ResetStreamInFlight"
+        ],
+        "support_carrier_source_handles_in_meaning_or_assumption": {
+          "StreamConnection": [
+            "u0.n55",
+            "u1.n19"
+          ],
+          "StopSendingInFlight": [
+            "u0.n27",
+            "u0.n55"
+          ],
+          "ClientAbandonedTransaction": [
+            "u0.e5"
+          ],
+          "ServerProcessing": [
+            "u0.n61",
+            "u2.n24"
+          ],
+          "DoQResponseInFlight": [
+            "u0.e5"
+          ],
+          "ServerConnectionOpen": [
+            "u1.n25",
+            "u1.n42"
+          ],
+          "ActiveCancellationLimits": [
+            "u1.n10",
+            "u1.n19"
+          ],
+          "ResetStreamInFlight": [
+            "u2.n15",
+            "u2.n43"
+          ]
+        },
+        "notes": {
+          "assumption": 5,
+          "depends_on": 8,
+          "verification_input": 5,
+          "gap": 2
+        }
+      },
+      "accepted_c2": true,
+      "proposed_rules": {
+        "issue_stop_sending": {
+          "unknown_components": [],
+          "direct_checks": [
+            "L/1: event mapped by C1 needs a source and parameter correspondence"
+          ],
+          "carrier_uses": [
+            "EndpointWants",
+            "StopSendingInFlight",
+            "StopSendingTarget",
+            "TransactionQuery",
+            "TransactionStream"
+          ],
+          "explicit_gap_notes": []
+        },
+        "abandon_client_transaction": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ClientAbandonedTransaction",
+            "ClientOutstanding",
+            "EndpointWants",
+            "TransactionQuery"
+          ],
+          "explicit_gap_notes": []
+        },
+        "receive_stop_sending": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "StopSendingInFlight"
+          ],
+          "explicit_gap_notes": []
+        },
+        "receive_stop_sending_and_stop_work": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ServerProcessing",
+            "StopSendingInFlight",
+            "TransactionStream"
+          ],
+          "explicit_gap_notes": []
+        },
+        "continue_server_work": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ServerProcessing"
+          ],
+          "explicit_gap_notes": []
+        },
+        "send_server_response": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "DoQResponseInFlight",
+            "ServerProcessing",
+            "ServerResponseWasSent",
+            "StreamFinWasIndicated",
+            "TransactionStream"
+          ],
+          "explicit_gap_notes": []
+        },
+        "discard_late_response": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ClientAbandonedTransaction",
+            "DoQResponseInFlight"
+          ],
+          "explicit_gap_notes": []
+        },
+        "enable_cancellation_count_limit": {
+          "unknown_components": [],
+          "direct_checks": [
+            "u1.n14: rule use needs a term location and object correspondence"
+          ],
+          "carrier_uses": [
+            "ActiveCancellationLimits",
+            "LimitsOnCancellationRequests"
+          ],
+          "explicit_gap_notes": []
+        },
+        "enable_cancellation_rate_limit": {
+          "unknown_components": [],
+          "direct_checks": [
+            "u1.n16: rule use needs a term location and object correspondence"
+          ],
+          "carrier_uses": [
+            "ActiveCancellationLimits",
+            "LimitsOnCancellationRequests"
+          ],
+          "explicit_gap_notes": []
+        },
+        "enable_both_cancellation_limits": {
+          "unknown_components": [],
+          "direct_checks": [
+            "u1.n14: rule use needs a term location and object correspondence",
+            "u1.n16: rule use needs a term location and object correspondence"
+          ],
+          "carrier_uses": [
+            "ActiveCancellationLimits",
+            "LimitsOnCancellationRequests"
+          ],
+          "explicit_gap_notes": []
+        },
+        "close_for_limits_with_excessive_load": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ActiveCancellationLimits",
+            "EndpointWants",
+            "LimitsOnCancellationRequests",
+            "ServerConnection",
+            "ServerConnectionOpen"
+          ],
+          "explicit_gap_notes": []
+        },
+        "close_for_limits_with_other_code": {
+          "unknown_components": [],
+          "direct_checks": [
+            "L/2: event mapped by C1 needs a source and parameter correspondence"
+          ],
+          "carrier_uses": [
+            "ActiveCancellationLimits",
+            "LimitsOnCancellationRequests",
+            "ServerConnection",
+            "ServerConnectionOpen"
+          ],
+          "explicit_gap_notes": []
+        },
+        "indicate_client_fin": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "StreamFinWasIndicated",
+            "TransactionStream"
+          ],
+          "explicit_gap_notes": []
+        },
+        "indicate_server_fin": {
+          "unknown_components": [],
+          "direct_checks": [
+            "L/0: event mapped by C1 needs a source and parameter correspondence"
+          ],
+          "carrier_uses": [
+            "ServerResponseWasSent",
+            "StreamFinWasIndicated",
+            "TransactionStream"
+          ],
+          "explicit_gap_notes": []
+        },
+        "receive_reset_without_local_handling": {
+          "unknown_components": [],
+          "direct_checks": [
+            "L/0: event mapped by C1 needs a source and parameter correspondence"
+          ],
+          "carrier_uses": [
+            "ResetStreamInFlight"
+          ],
+          "explicit_gap_notes": []
+        },
+        "receive_early_client_reset_and_stop_work": {
+          "unknown_components": [],
+          "direct_checks": [
+            "u2.n15: invalid rule use: u2.n15: missing source/parameter correspondence",
+            "u2.n15: invalid rule use: u2.n15: term at /L/0 differs from its C1 interpretation",
+            "L/0: event mapped by C1 needs a source and parameter correspondence"
+          ],
+          "carrier_uses": [
+            "ResetStreamInFlight",
+            "ServerProcessing",
+            "StreamFinWasIndicated",
+            "TransactionStream"
+          ],
+          "explicit_gap_notes": []
+        },
+        "receive_early_client_reset_stop_work_and_issue_reset": {
+          "unknown_components": [],
+          "direct_checks": [
+            "u2.n15: invalid rule use: u2.n15: missing source/parameter correspondence",
+            "u2.n15: invalid rule use: u2.n15: term at /L/0 differs from its C1 interpretation",
+            "L/0: event mapped by C1 needs a source and parameter correspondence"
+          ],
+          "carrier_uses": [
+            "ResetIssuanceRecord",
+            "ResetRequestTarget",
+            "ResetStreamInFlight",
+            "ServerProcessing",
+            "ServerResponseWasSent",
+            "StreamFinWasIndicated",
+            "TransactionStream"
+          ],
+          "explicit_gap_notes": []
+        },
+        "receive_early_client_reset_and_issue_reset_when_idle": {
+          "unknown_components": [],
+          "direct_checks": [
+            "u2.n15: invalid rule use: u2.n15: missing source/parameter correspondence",
+            "u2.n15: invalid rule use: u2.n15: term at /L/0 differs from its C1 interpretation",
+            "L/0: event mapped by C1 needs a source and parameter correspondence"
+          ],
+          "carrier_uses": [
+            "ResetIssuanceRecord",
+            "ResetRequestTarget",
+            "ResetStreamInFlight",
+            "ServerProcessing",
+            "ServerResponseWasSent",
+            "StreamFinWasIndicated",
+            "TransactionStream"
+          ],
+          "explicit_gap_notes": []
+        }
+      },
+      "carrier_flow": {
+        "EndpointWants": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "issue_stop_sending",
+            "abandon_client_transaction",
+            "close_for_limits_with_excessive_load"
+          ]
+        },
+        "TransactionQuery": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "issue_stop_sending",
+            "abandon_client_transaction"
+          ]
+        },
+        "TransactionStream": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "issue_stop_sending",
+            "receive_stop_sending_and_stop_work",
+            "send_server_response",
+            "indicate_client_fin",
+            "indicate_server_fin",
+            "receive_early_client_reset_and_stop_work",
+            "receive_early_client_reset_stop_work_and_issue_reset",
+            "receive_early_client_reset_and_issue_reset_when_idle"
+          ]
+        },
+        "StreamConnection": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "ClientOutstanding": {
+          "produce": [],
+          "consume": [
+            "abandon_client_transaction"
+          ],
+          "match": [
+            "abandon_client_transaction"
+          ]
+        },
+        "StopSendingTarget": {
+          "produce": [
+            "issue_stop_sending"
+          ],
+          "consume": [],
+          "match": []
+        },
+        "StopSendingInFlight": {
+          "produce": [
+            "issue_stop_sending"
+          ],
+          "consume": [
+            "receive_stop_sending",
+            "receive_stop_sending_and_stop_work"
+          ],
+          "match": [
+            "receive_stop_sending",
+            "receive_stop_sending_and_stop_work"
+          ]
+        },
+        "ClientAbandonedTransaction": {
+          "produce": [
+            "abandon_client_transaction"
+          ],
+          "consume": [],
+          "match": [
+            "discard_late_response"
+          ]
+        },
+        "ServerProcessing": {
+          "produce": [],
+          "consume": [
+            "receive_stop_sending_and_stop_work",
+            "receive_early_client_reset_and_stop_work",
+            "receive_early_client_reset_stop_work_and_issue_reset"
+          ],
+          "match": [
+            "receive_stop_sending_and_stop_work",
+            "continue_server_work",
+            "send_server_response",
+            "receive_early_client_reset_and_stop_work",
+            "receive_early_client_reset_stop_work_and_issue_reset"
+          ]
+        },
+        "DoQResponseInFlight": {
+          "produce": [
+            "send_server_response"
+          ],
+          "consume": [
+            "discard_late_response"
+          ],
+          "match": [
+            "discard_late_response"
+          ]
+        },
+        "ServerConnection": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "close_for_limits_with_excessive_load",
+            "close_for_limits_with_other_code"
+          ]
+        },
+        "ServerConnectionOpen": {
+          "produce": [],
+          "consume": [
+            "close_for_limits_with_excessive_load",
+            "close_for_limits_with_other_code"
+          ],
+          "match": [
+            "close_for_limits_with_excessive_load",
+            "close_for_limits_with_other_code"
+          ]
+        },
+        "LimitsOnCancellationRequests": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "enable_cancellation_count_limit",
+            "enable_cancellation_rate_limit",
+            "enable_both_cancellation_limits",
+            "close_for_limits_with_excessive_load",
+            "close_for_limits_with_other_code"
+          ]
+        },
+        "ActiveCancellationLimits": {
+          "produce": [
+            "enable_cancellation_count_limit",
+            "enable_cancellation_rate_limit",
+            "enable_both_cancellation_limits"
+          ],
+          "consume": [],
+          "match": [
+            "close_for_limits_with_excessive_load",
+            "close_for_limits_with_other_code"
+          ]
+        },
+        "CancellationTally": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "ResetRequestTarget": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "receive_early_client_reset_stop_work_and_issue_reset",
+            "receive_early_client_reset_and_issue_reset_when_idle"
+          ]
+        },
+        "ResetStreamInFlight": {
+          "produce": [
+            "receive_early_client_reset_stop_work_and_issue_reset",
+            "receive_early_client_reset_and_issue_reset_when_idle"
+          ],
+          "consume": [
+            "receive_reset_without_local_handling",
+            "receive_early_client_reset_and_stop_work",
+            "receive_early_client_reset_stop_work_and_issue_reset",
+            "receive_early_client_reset_and_issue_reset_when_idle"
+          ],
+          "match": [
+            "receive_reset_without_local_handling",
+            "receive_early_client_reset_and_stop_work",
+            "receive_early_client_reset_stop_work_and_issue_reset",
+            "receive_early_client_reset_and_issue_reset_when_idle"
+          ]
+        },
+        "StreamFinWasIndicated": {
+          "produce": [
+            "indicate_client_fin",
+            "indicate_server_fin"
+          ],
+          "consume": [],
+          "match": []
+        },
+        "ServerResponseWasSent": {
+          "produce": [
+            "send_server_response"
+          ],
+          "consume": [],
+          "match": [
+            "indicate_server_fin"
+          ]
+        },
+        "ResetIssuanceRecord": {
+          "produce": [
+            "receive_early_client_reset_stop_work_and_issue_reset",
+            "receive_early_client_reset_and_issue_reset_when_idle"
+          ],
+          "consume": [],
+          "match": []
+        }
+      },
+      "between_rule_handoffs": [
+        "StopSendingInFlight",
+        "ClientAbandonedTransaction",
+        "DoQResponseInFlight",
+        "ActiveCancellationLimits",
+        "ResetStreamInFlight",
+        "ServerResponseWasSent"
+      ],
+      "delivered": {
+        "rules": 18,
+        "executable_rules": [
+          "abandon_client_transaction",
+          "receive_stop_sending",
+          "receive_stop_sending_and_stop_work",
+          "continue_server_work",
+          "send_server_response",
+          "discard_late_response",
+          "close_for_limits_with_excessive_load",
+          "indicate_client_fin"
+        ],
+        "carriers_with_executable_producer_and_matcher": [
+          "ClientAbandonedTransaction",
+          "DoQResponseInFlight"
+        ],
+        "ready_units": 0,
+        "ready_anchors": 0
+      }
+    },
+    {
+      "arm": "enhanced-1",
+      "section": "4.4",
+      "generation": {
+        "section": "4.4",
+        "source_run": 7,
+        "provider": "openai",
+        "model": "gpt-6.2-sol",
+        "status": "blocked",
+        "stage": "assembly",
+        "reason": "assembly: u1.n37: invalid satisfaction operator or operand types if['Bool', 'Bool', 'Bool']"
+      },
+      "returned_stages": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "prompt_sha256": {
+        "C1": "477a269f11485a306bde86b5262f67e0ad437f01eaf61688b479debfa244323b",
+        "C2": "9f63265eaed567441b26221189ed2869cdb5c3ec0526a6c5f185570ab40cc254",
+        "C3": "7fe053c441ad90e468d73965c672956f18c02fb34c007351800f1e9810425ec1"
+      },
+      "s2_sha256": "ac0eb297d3987349311bd39f95e5c4c99cd9f9dac9dcfdfab7d0f804f27ec488",
+      "input": {
+        "units": 5,
+        "anchors": 9,
+        "mapping_targets": 63
+      },
+      "proposed_definition_kinds": {
+        "sort": 5,
+        "fact": 12,
+        "event": 13,
+        "external": 1
+      },
+      "accepted_c1": {
+        "resolved_mapping_targets": 63,
+        "mapping_targets": 63,
+        "binding_gaps": {},
+        "definition_count": 31,
+        "declaration_count": 16,
+        "carriers": {
+          "ConnectionEndpoints": "fact",
+          "LocallyUsableConnection": "fact",
+          "IdleTimeoutAdvertisement": "fact",
+          "ModelClock": "fact",
+          "LastPacketReceipt": "fact",
+          "PendingQuery": "fact",
+          "QueryReuseAssessment": "fact",
+          "PendingQueryRoute": "fact",
+          "ClientIdleTimeoutStatus": "fact",
+          "InProgressOn": "fact",
+          "TransactionQuery": "fact",
+          "OutstandingQueryTally": "fact"
+        },
+        "carriers_outside_source_terms": [
+          "LocallyUsableConnection",
+          "PendingQuery",
+          "QueryReuseAssessment",
+          "PendingQueryRoute",
+          "TransactionQuery"
+        ],
+        "support_carrier_source_handles_in_meaning_or_assumption": {
+          "LocallyUsableConnection": [
+            "u1.n51",
+            "u1.n66",
+            "u1.n70",
+            "u2.n11",
+            "u2.n23",
+            "u3.n5",
+            "u4.n2"
+          ],
+          "PendingQuery": [
+            "u1.n31",
+            "u1.n37",
+            "u1.n51",
+            "u1.n70"
+          ],
+          "QueryReuseAssessment": [
+            "u1.n37",
+            "u1.n39",
+            "u1.n45",
+            "u1.n58"
+          ],
+          "PendingQueryRoute": [
+            "u1.n51",
+            "u1.n66",
+            "u1.n70",
+            "u1.v4"
+          ],
+          "TransactionQuery": [
+            "u1.n51",
+            "u1.n70",
+            "u2.n19",
+            "u4.n6",
+            "u4.n9"
+          ]
+        },
+        "notes": {
+          "assumption": 9,
+          "gap": 5,
+          "verification_input": 3,
+          "depends_on": 3
+        }
+      },
+      "accepted_c2": true,
+      "proposed_rules": {
+        "observe_idle_timeout_negotiation": {
+          "unknown_components": [
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "ConnectionEndpoints"
+          ],
+          "explicit_gap_notes": [
+            "The endpoint match and event are known. The transport condition identifying completed negotiation, the steps that obtain the advertisements, and the updates at the negotiation boundary are unspecified. The rule is not executable. The advertised minimum is a derived read, not evidence that negotiation occurred."
+          ]
+        },
+        "advance_model_clock": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ModelClock"
+          ],
+          "explicit_gap_notes": []
+        },
+        "record_first_server_packet_receipt": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ConnectionEndpoints",
+            "LastPacketReceipt",
+            "ModelClock"
+          ],
+          "explicit_gap_notes": []
+        },
+        "update_server_packet_receipt": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ConnectionEndpoints",
+            "LastPacketReceipt",
+            "ModelClock"
+          ],
+          "explicit_gap_notes": []
+        },
+        "monitor_client_idle_time": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ConnectionEndpoints",
+            "LastPacketReceipt",
+            "LocallyUsableConnection",
+            "ModelClock"
+          ],
+          "explicit_gap_notes": []
+        },
+        "prepare_query": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "PendingQuery"
+          ],
+          "explicit_gap_notes": []
+        },
+        "check_idle_for_pending_query": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ConnectionEndpoints",
+            "IdleTimeoutAdvertisement",
+            "LastPacketReceipt",
+            "LocallyUsableConnection",
+            "ModelClock",
+            "PendingQuery",
+            "PendingQueryRoute",
+            "QueryReuseAssessment"
+          ],
+          "explicit_gap_notes": []
+        },
+        "submit_query_on_existing_connection": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ConnectionEndpoints",
+            "InProgressOn",
+            "LocallyUsableConnection",
+            "OutstandingQueryTally",
+            "PendingQuery",
+            "PendingQueryRoute",
+            "QueryReuseAssessment",
+            "TransactionQuery"
+          ],
+          "explicit_gap_notes": []
+        },
+        "establish_replacement_for_query": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ConnectionEndpoints",
+            "LocallyUsableConnection",
+            "OutstandingQueryTally",
+            "PendingQuery",
+            "PendingQueryRoute",
+            "QueryReuseAssessment"
+          ],
+          "explicit_gap_notes": [
+            "Handshake initiation, failure, peer-side availability, and acquisition of advertisements and transport idle status are not modeled by this completion boundary."
+          ]
+        },
+        "submit_query_on_replacement_connection": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ConnectionEndpoints",
+            "InProgressOn",
+            "LocallyUsableConnection",
+            "OutstandingQueryTally",
+            "PendingQuery",
+            "PendingQueryRoute",
+            "QueryReuseAssessment",
+            "TransactionQuery"
+          ],
+          "explicit_gap_notes": []
+        },
+        "discard_early_locally": {
+          "unknown_components": [],
+          "direct_checks": [
+            "u2.n6: invalid rule use: u2.n6: missing source/parameter correspondence"
+          ],
+          "carrier_uses": [
+            "ClientIdleTimeoutStatus",
+            "ConnectionEndpoints",
+            "LocallyUsableConnection"
+          ],
+          "explicit_gap_notes": []
+        },
+        "discard_early_with_explicit_close": {
+          "unknown_components": [],
+          "direct_checks": [
+            "u2.n6: invalid rule use: u2.n6: missing source/parameter correspondence"
+          ],
+          "carrier_uses": [
+            "ClientIdleTimeoutStatus",
+            "ConnectionEndpoints",
+            "LocallyUsableConnection"
+          ],
+          "explicit_gap_notes": []
+        },
+        "close_for_other_reason": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ConnectionEndpoints",
+            "LocallyUsableConnection"
+          ],
+          "explicit_gap_notes": []
+        },
+        "report_connection_failure": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ConnectionEndpoints",
+            "LocallyUsableConnection"
+          ],
+          "explicit_gap_notes": []
+        },
+        "abandon_transaction_after_local_loss": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ConnectionEndpoints",
+            "InProgressOn",
+            "LocallyUsableConnection",
+            "OutstandingQueryTally",
+            "TransactionQuery"
+          ],
+          "explicit_gap_notes": []
+        }
+      },
+      "carrier_flow": {
+        "ConnectionEndpoints": {
+          "produce": [
+            "establish_replacement_for_query"
+          ],
+          "consume": [],
+          "match": [
+            "observe_idle_timeout_negotiation",
+            "record_first_server_packet_receipt",
+            "update_server_packet_receipt",
+            "monitor_client_idle_time",
+            "check_idle_for_pending_query",
+            "submit_query_on_existing_connection",
+            "establish_replacement_for_query",
+            "submit_query_on_replacement_connection",
+            "discard_early_locally",
+            "discard_early_with_explicit_close",
+            "close_for_other_reason",
+            "report_connection_failure",
+            "abandon_transaction_after_local_loss"
+          ]
+        },
+        "LocallyUsableConnection": {
+          "produce": [
+            "establish_replacement_for_query"
+          ],
+          "consume": [
+            "discard_early_locally",
+            "discard_early_with_explicit_close",
+            "close_for_other_reason",
+            "report_connection_failure"
+          ],
+          "match": [
+            "monitor_client_idle_time",
+            "check_idle_for_pending_query",
+            "submit_query_on_existing_connection",
+            "submit_query_on_replacement_connection",
+            "discard_early_locally",
+            "discard_early_with_explicit_close",
+            "close_for_other_reason",
+            "report_connection_failure"
+          ]
+        },
+        "IdleTimeoutAdvertisement": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "check_idle_for_pending_query"
+          ]
+        },
+        "ModelClock": {
+          "produce": [
+            "advance_model_clock"
+          ],
+          "consume": [
+            "advance_model_clock"
+          ],
+          "match": [
+            "advance_model_clock",
+            "record_first_server_packet_receipt",
+            "update_server_packet_receipt",
+            "monitor_client_idle_time",
+            "check_idle_for_pending_query"
+          ]
+        },
+        "LastPacketReceipt": {
+          "produce": [
+            "record_first_server_packet_receipt",
+            "update_server_packet_receipt"
+          ],
+          "consume": [
+            "update_server_packet_receipt"
+          ],
+          "match": [
+            "update_server_packet_receipt",
+            "monitor_client_idle_time",
+            "check_idle_for_pending_query"
+          ]
+        },
+        "PendingQuery": {
+          "produce": [
+            "prepare_query"
+          ],
+          "consume": [
+            "submit_query_on_existing_connection",
+            "submit_query_on_replacement_connection"
+          ],
+          "match": [
+            "check_idle_for_pending_query",
+            "submit_query_on_existing_connection",
+            "establish_replacement_for_query",
+            "submit_query_on_replacement_connection"
+          ]
+        },
+        "QueryReuseAssessment": {
+          "produce": [
+            "check_idle_for_pending_query"
+          ],
+          "consume": [
+            "submit_query_on_existing_connection",
+            "submit_query_on_replacement_connection"
+          ],
+          "match": [
+            "submit_query_on_existing_connection",
+            "establish_replacement_for_query",
+            "submit_query_on_replacement_connection"
+          ]
+        },
+        "PendingQueryRoute": {
+          "produce": [
+            "check_idle_for_pending_query",
+            "establish_replacement_for_query"
+          ],
+          "consume": [
+            "submit_query_on_existing_connection",
+            "establish_replacement_for_query",
+            "submit_query_on_replacement_connection"
+          ],
+          "match": [
+            "submit_query_on_existing_connection",
+            "establish_replacement_for_query",
+            "submit_query_on_replacement_connection"
+          ]
+        },
+        "ClientIdleTimeoutStatus": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "discard_early_locally",
+            "discard_early_with_explicit_close"
+          ]
+        },
+        "InProgressOn": {
+          "produce": [
+            "submit_query_on_existing_connection",
+            "submit_query_on_replacement_connection"
+          ],
+          "consume": [
+            "abandon_transaction_after_local_loss"
+          ],
+          "match": [
+            "abandon_transaction_after_local_loss"
+          ]
+        },
+        "TransactionQuery": {
+          "produce": [
+            "submit_query_on_existing_connection",
+            "submit_query_on_replacement_connection"
+          ],
+          "consume": [],
+          "match": [
+            "abandon_transaction_after_local_loss"
+          ]
+        },
+        "OutstandingQueryTally": {
+          "produce": [
+            "submit_query_on_existing_connection",
+            "establish_replacement_for_query",
+            "submit_query_on_replacement_connection",
+            "abandon_transaction_after_local_loss"
+          ],
+          "consume": [
+            "submit_query_on_existing_connection",
+            "submit_query_on_replacement_connection",
+            "abandon_transaction_after_local_loss"
+          ],
+          "match": [
+            "submit_query_on_existing_connection",
+            "submit_query_on_replacement_connection",
+            "abandon_transaction_after_local_loss"
+          ]
+        }
+      },
+      "between_rule_handoffs": [
+        "ConnectionEndpoints",
+        "LocallyUsableConnection",
+        "ModelClock",
+        "LastPacketReceipt",
+        "PendingQuery",
+        "QueryReuseAssessment",
+        "PendingQueryRoute",
+        "InProgressOn",
+        "TransactionQuery",
+        "OutstandingQueryTally"
+      ]
+    },
+    {
+      "arm": "enhanced-1",
+      "section": "4.5",
+      "generation": {
+        "section": "4.5",
+        "source_run": 8,
+        "provider": "openai",
+        "model": "gpt-6.2-sol",
+        "status": "constructed",
+        "modeling_ready": 0
+      },
+      "returned_stages": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "prompt_sha256": {
+        "C1": "12b1bf28a3739c12a108f38f7293143d0eb2440d4fda4b40b45c23158260343a",
+        "C2": "882b977d999f5317226ef14f5e800737f416385d5d80be3e8a5521fd41238c45",
+        "C3": "15503c0194b7bae1c1535de3ce63565aa89c348d40f9fb76cedfb5bfc3d58044"
+      },
+      "s2_sha256": "97764852cf9bb374871651dca2c59c0eea76a71ca1021b79fe2c91253867d208",
+      "input": {
+        "units": 3,
+        "anchors": 8,
+        "mapping_targets": 92
+      },
+      "proposed_definition_kinds": {
+        "sort": 13,
+        "constructor": 14,
+        "external": 1,
+        "event": 10,
+        "fact": 10,
+        "function": 1,
+        "message": 1
+      },
+      "accepted_c1": {
+        "resolved_mapping_targets": 92,
+        "mapping_targets": 92,
+        "binding_gaps": {},
+        "definition_count": 50,
+        "declaration_count": 8,
+        "carriers": {
+          "ServerResumptionSupport": "fact",
+          "ServerEarlyDataSupport": "fact",
+          "TransactionRequest": "fact",
+          "DnsRequestOpcode": "fact",
+          "DnsRequestInFlight": "message",
+          "TransactionCarriedOn": "fact",
+          "ServerPendingTransaction": "fact",
+          "ServerTlsFinishedSent": "fact",
+          "ServerTlsPeerFinishedVerified": "fact",
+          "ServerTlsHandshakeReported": "fact",
+          "ServerConnectionOpen": "fact"
+        },
+        "carriers_outside_source_terms": [
+          "DnsRequestInFlight",
+          "ServerPendingTransaction",
+          "ServerTlsHandshakeReported",
+          "ServerConnectionOpen"
+        ],
+        "support_carrier_source_handles_in_meaning_or_assumption": {
+          "DnsRequestInFlight": [
+            "u1.n19",
+            "u2.n35"
+          ],
+          "ServerPendingTransaction": [
+            "u2.e2",
+            "u2.n57",
+            "u2.n61"
+          ],
+          "ServerTlsHandshakeReported": [
+            "u2.n61",
+            "u2.n64"
+          ],
+          "ServerConnectionOpen": [
+            "u2.e10",
+            "u2.n84"
+          ]
+        },
+        "notes": {
+          "assumption": 11,
+          "verification_input": 7,
+          "gap": 3,
+          "depends_on": 3
+        }
+      },
+      "accepted_c2": true,
+      "proposed_rules": {
+        "SendEarlyDnsRequest": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "DnsRequestInFlight",
+            "DnsRequestOpcode",
+            "TransactionCarriedOn",
+            "TransactionRequest"
+          ],
+          "explicit_gap_notes": []
+        },
+        "ReceiveAndQueueEarlyTransaction": {
+          "unknown_components": [],
+          "direct_checks": [
+            "u2.n39: invalid rule use: u2.n39: missing source/parameter correspondence"
+          ],
+          "carrier_uses": [
+            "DnsRequestInFlight",
+            "DnsRequestOpcode",
+            "ServerConnectionOpen",
+            "ServerEarlyDataSupport",
+            "ServerPendingTransaction",
+            "TransactionCarriedOn",
+            "TransactionRequest"
+          ],
+          "explicit_gap_notes": []
+        },
+        "ReceiveAndRefuseEarlyTransaction": {
+          "unknown_components": [],
+          "direct_checks": [
+            "u2.n39: invalid rule use: u2.n39: missing source/parameter correspondence"
+          ],
+          "carrier_uses": [
+            "DnsRequestInFlight",
+            "DnsRequestOpcode",
+            "ServerConnectionOpen",
+            "ServerEarlyDataSupport",
+            "TransactionCarriedOn",
+            "TransactionRequest"
+          ],
+          "explicit_gap_notes": []
+        },
+        "ReceiveAndCloseEarlyConnection": {
+          "unknown_components": [],
+          "direct_checks": [
+            "u2.n39: invalid rule use: u2.n39: missing source/parameter correspondence"
+          ],
+          "carrier_uses": [
+            "DnsRequestInFlight",
+            "DnsRequestOpcode",
+            "ServerConnectionOpen",
+            "ServerEarlyDataSupport",
+            "TransactionCarriedOn",
+            "TransactionRequest"
+          ],
+          "explicit_gap_notes": []
+        },
+        "ReportServerTlsHandshakeComplete": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ServerTlsFinishedSent",
+            "ServerTlsHandshakeReported",
+            "ServerTlsPeerFinishedVerified"
+          ],
+          "explicit_gap_notes": []
+        },
+        "ProcessQueuedTransaction": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ServerConnectionOpen",
+            "ServerPendingTransaction",
+            "ServerTlsHandshakeReported",
+            "TransactionCarriedOn",
+            "TransactionRequest"
+          ],
+          "explicit_gap_notes": []
+        }
+      },
+      "carrier_flow": {
+        "ServerResumptionSupport": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "ServerEarlyDataSupport": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "ReceiveAndQueueEarlyTransaction",
+            "ReceiveAndRefuseEarlyTransaction",
+            "ReceiveAndCloseEarlyConnection"
+          ]
+        },
+        "TransactionRequest": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "SendEarlyDnsRequest",
+            "ReceiveAndQueueEarlyTransaction",
+            "ReceiveAndRefuseEarlyTransaction",
+            "ReceiveAndCloseEarlyConnection",
+            "ProcessQueuedTransaction"
+          ]
+        },
+        "DnsRequestOpcode": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "SendEarlyDnsRequest",
+            "ReceiveAndQueueEarlyTransaction",
+            "ReceiveAndRefuseEarlyTransaction",
+            "ReceiveAndCloseEarlyConnection"
+          ]
+        },
+        "DnsRequestInFlight": {
+          "produce": [
+            "SendEarlyDnsRequest"
+          ],
+          "consume": [
+            "ReceiveAndQueueEarlyTransaction",
+            "ReceiveAndRefuseEarlyTransaction",
+            "ReceiveAndCloseEarlyConnection"
+          ],
+          "match": [
+            "ReceiveAndQueueEarlyTransaction",
+            "ReceiveAndRefuseEarlyTransaction",
+            "ReceiveAndCloseEarlyConnection"
+          ]
+        },
+        "TransactionCarriedOn": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "SendEarlyDnsRequest",
+            "ReceiveAndQueueEarlyTransaction",
+            "ReceiveAndRefuseEarlyTransaction",
+            "ReceiveAndCloseEarlyConnection",
+            "ProcessQueuedTransaction"
+          ]
+        },
+        "ServerPendingTransaction": {
+          "produce": [
+            "ReceiveAndQueueEarlyTransaction"
+          ],
+          "consume": [
+            "ProcessQueuedTransaction"
+          ],
+          "match": [
+            "ProcessQueuedTransaction"
+          ]
+        },
+        "ServerTlsFinishedSent": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "ReportServerTlsHandshakeComplete"
+          ]
+        },
+        "ServerTlsPeerFinishedVerified": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "ReportServerTlsHandshakeComplete"
+          ]
+        },
+        "ServerTlsHandshakeReported": {
+          "produce": [
+            "ReportServerTlsHandshakeComplete"
+          ],
+          "consume": [],
+          "match": [
+            "ProcessQueuedTransaction"
+          ]
+        },
+        "ServerConnectionOpen": {
+          "produce": [],
+          "consume": [
+            "ReceiveAndCloseEarlyConnection"
+          ],
+          "match": [
+            "ReceiveAndQueueEarlyTransaction",
+            "ReceiveAndRefuseEarlyTransaction",
+            "ReceiveAndCloseEarlyConnection",
+            "ProcessQueuedTransaction"
+          ]
+        }
+      },
+      "between_rule_handoffs": [
+        "DnsRequestInFlight",
+        "ServerPendingTransaction",
+        "ServerTlsHandshakeReported"
+      ],
+      "delivered": {
+        "rules": 6,
+        "executable_rules": [
+          "SendEarlyDnsRequest",
+          "ReportServerTlsHandshakeComplete"
+        ],
+        "carriers_with_executable_producer_and_matcher": [],
+        "ready_units": 0,
+        "ready_anchors": 0
+      }
+    },
+    {
+      "arm": "enhanced-1",
+      "section": "5.7",
+      "generation": {
+        "section": "5.7",
+        "source_run": 18,
+        "provider": "openai",
+        "model": "gpt-6.2-sol",
+        "status": "blocked",
+        "stage": "assembly",
+        "reason": "assembly: u2: unreachable local criteria ['u2.n20', 'u2.n39', 'u2.n43', 'u2.n60']"
+      },
+      "returned_stages": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "prompt_sha256": {
+        "C1": "66eee6558397951a1bc10054ba71b28333ff38e57f5c4e4134eda3264bd915a7",
+        "C2": "f1eb2443fa7380bd358af03449e3ce298498cc0179614a35c80f207316a3d799",
+        "C3": "d0ef161c0065a6f1b1ad482000b1658d431209a80d7d028d4e6e4b4a5e1161e1"
+      },
+      "s2_sha256": "0586087d1f2e6e4f283b79fba670dcd8438e0686139e526a07c14395b0f6ff14",
+      "input": {
+        "units": 3,
+        "anchors": 4,
+        "mapping_targets": 39
+      },
+      "proposed_definition_kinds": {
+        "sort": 8,
+        "constructor": 2,
+        "fact": 9,
+        "event": 7,
+        "message": 2
+      },
+      "accepted_c1": {
+        "resolved_mapping_targets": 26,
+        "mapping_targets": 39,
+        "binding_gaps": {
+          "u0.n2": "Server capability is a claim about possible handling behavior, not a state flag or a single occurrence. Interpret it in C3 using the concurrent-handling observations and capability evidence.",
+          "u0.n4": "The aggregate spans multiple distinct IXFR request identities in ActiveTransfer for the same server and connection. No single handling event or fact denotes the aggregate.",
+          "u1.n2": "Server capability is a claim about possible handling behavior, not a state flag or a single occurrence. Interpret it in C3 using the concurrent-handling observations and capability evidence.",
+          "u1.n4": "The aggregate spans multiple distinct AXFR request identities in ActiveTransfer for the same server and connection. No single handling event or fact denotes the aggregate.",
+          "u2.n1": "Collection-wide destination context: read RequestDescriptor.primary for members of the scoped request collection. There is no primitive collection traversal term, and no independently maintained collection destination is introduced.",
+          "u2.n4": "Collection-to-collection context is obtained through ResponseStreamMember, StreamRequest and RequestMember. No independent aggregate association or unsupported coverage requirement is asserted.",
+          "u2.n10": "Same-connection use is a collection-wide observation of member request sends to the primary, using TransferRequestSent and TransferRoute, not a connection assignment operation for the collection.",
+          "u2.n16": "Parallel sending with the supplied timing qualifier is a compound observation over TransferQueued, TransferRequestSent and the no-wait clause, not an atomic batch send.",
+          "u2.n20": "Queue-relative timing is left to C3 using the per-request TransferQueued and TransferRequestSent boundaries. The collection argument does not give a single batch queueing time.",
+          "u2.n32": "The next-query relation is relative to query send order on the named connection, observed through TransferRequestSent. Collection membership alone does not identify a successor.",
+          "u2.n37": "Waiting for a response means making the next send depend on receipt of that response. TransferResponseReceived and TransferRequestSent mark the boundaries, but their order alone does not establish that dependency. No wait state or blocking mechanism is evidenced.",
+          "u2.n56": "The clause relates TransferResponseSent to ResponseAvailable for the same response. The timing qualifier belongs in C3; it is not an additional parameter of the send event.",
+          "u2.n63": "Intermingling is an observation over emissions associated with distinct member streams on the same connection, not a distinct send command. TransferResponseSent supports response-item-level observation; finer stream emission boundaries are not specified by these units."
+        },
+        "definition_count": 28,
+        "declaration_count": 14,
+        "carriers": {
+          "RequestMember": "fact",
+          "ResponseStreamMember": "fact",
+          "RequestDescriptor": "fact",
+          "QueuedTransfer": "fact",
+          "TransferRequestInFlight": "message",
+          "TransferRoute": "fact",
+          "ActiveTransfer": "fact",
+          "StreamRequest": "fact",
+          "ResponsePlacement": "fact",
+          "ReadyTransferResponse": "fact",
+          "TransferResponseInFlight": "message"
+        },
+        "carriers_outside_source_terms": [
+          "ResponseStreamMember",
+          "RequestDescriptor",
+          "QueuedTransfer",
+          "TransferRequestInFlight",
+          "TransferRoute",
+          "ActiveTransfer",
+          "ReadyTransferResponse",
+          "TransferResponseInFlight"
+        ],
+        "support_carrier_source_handles_in_meaning_or_assumption": {
+          "ResponseStreamMember": [
+            "u2.n4",
+            "u2.n63"
+          ],
+          "RequestDescriptor": [
+            "u0.e0",
+            "u1.e0",
+            "u2.n1",
+            "u2.n10",
+            "u2.n43"
+          ],
+          "QueuedTransfer": [
+            "u2.e2",
+            "u2.n20"
+          ],
+          "TransferRequestInFlight": [
+            "u0.e0",
+            "u1.e0",
+            "u2.e2",
+            "u2.n43"
+          ],
+          "TransferRoute": [
+            "u2.n39",
+            "u2.n43",
+            "u2.n56"
+          ],
+          "ActiveTransfer": [
+            "u0.n4",
+            "u0.n7",
+            "u1.n4",
+            "u1.n7"
+          ],
+          "ReadyTransferResponse": [
+            "u2.n56",
+            "u2.n60"
+          ],
+          "TransferResponseInFlight": [
+            "u2.n39",
+            "u2.n56"
+          ]
+        },
+        "notes": {
+          "assumption": 7,
+          "verification_input": 3,
+          "gap": 1
+        }
+      },
+      "accepted_c2": true,
+      "proposed_rules": {
+        "queueTransfer": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "QueuedTransfer",
+            "RequestDescriptor",
+            "RequestMember"
+          ],
+          "explicit_gap_notes": []
+        },
+        "sendTransferRequest": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "QueuedTransfer",
+            "RequestDescriptor",
+            "TransferRequestInFlight",
+            "TransferRoute"
+          ],
+          "explicit_gap_notes": []
+        },
+        "startTransferHandling": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ActiveTransfer",
+            "RequestDescriptor",
+            "ResponseStreamMember",
+            "StreamRequest",
+            "TransferRequestInFlight",
+            "TransferRoute"
+          ],
+          "explicit_gap_notes": []
+        },
+        "endTransferHandling": {
+          "unknown_components": [
+            "G"
+          ],
+          "direct_checks": [
+            "G is unknown"
+          ],
+          "carrier_uses": [
+            "ActiveTransfer"
+          ],
+          "explicit_gap_notes": [
+            "No completion, abort, or other exit trigger is supplied. The effect shown records only departure from the server's in-progress set; it does not encode success, stream closure, response flushing, or client receipt. This incomplete rule does not establish that handling persists indefinitely."
+          ]
+        },
+        "makeTransferResponseAvailable": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ActiveTransfer",
+            "ReadyTransferResponse",
+            "ResponsePlacement",
+            "StreamRequest"
+          ],
+          "explicit_gap_notes": []
+        },
+        "sendTransferResponse": {
+          "unknown_components": [],
+          "direct_checks": [
+            "u2.n53: invalid rule use: unhashable type: 'list'",
+            "u2.n56: invalid rule use: u2.n56: missing source/parameter correspondence"
+          ],
+          "carrier_uses": [
+            "ReadyTransferResponse",
+            "RequestDescriptor",
+            "ResponsePlacement",
+            "StreamRequest",
+            "TransferResponseInFlight",
+            "TransferRoute"
+          ],
+          "explicit_gap_notes": []
+        },
+        "receiveTransferResponse": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "TransferResponseInFlight"
+          ],
+          "explicit_gap_notes": []
+        }
+      },
+      "carrier_flow": {
+        "RequestMember": {
+          "produce": [
+            "queueTransfer"
+          ],
+          "consume": [],
+          "match": []
+        },
+        "ResponseStreamMember": {
+          "produce": [
+            "startTransferHandling"
+          ],
+          "consume": [],
+          "match": []
+        },
+        "RequestDescriptor": {
+          "produce": [
+            "queueTransfer"
+          ],
+          "consume": [],
+          "match": [
+            "sendTransferRequest",
+            "startTransferHandling",
+            "sendTransferResponse"
+          ]
+        },
+        "QueuedTransfer": {
+          "produce": [
+            "queueTransfer"
+          ],
+          "consume": [
+            "sendTransferRequest"
+          ],
+          "match": [
+            "sendTransferRequest"
+          ]
+        },
+        "TransferRequestInFlight": {
+          "produce": [
+            "sendTransferRequest"
+          ],
+          "consume": [
+            "startTransferHandling"
+          ],
+          "match": [
+            "startTransferHandling"
+          ]
+        },
+        "TransferRoute": {
+          "produce": [
+            "sendTransferRequest"
+          ],
+          "consume": [],
+          "match": [
+            "startTransferHandling",
+            "sendTransferResponse"
+          ]
+        },
+        "ActiveTransfer": {
+          "produce": [
+            "startTransferHandling"
+          ],
+          "consume": [
+            "endTransferHandling"
+          ],
+          "match": [
+            "endTransferHandling",
+            "makeTransferResponseAvailable"
+          ]
+        },
+        "StreamRequest": {
+          "produce": [
+            "startTransferHandling"
+          ],
+          "consume": [],
+          "match": [
+            "makeTransferResponseAvailable",
+            "sendTransferResponse"
+          ]
+        },
+        "ResponsePlacement": {
+          "produce": [
+            "makeTransferResponseAvailable"
+          ],
+          "consume": [],
+          "match": [
+            "sendTransferResponse"
+          ]
+        },
+        "ReadyTransferResponse": {
+          "produce": [
+            "makeTransferResponseAvailable"
+          ],
+          "consume": [
+            "sendTransferResponse"
+          ],
+          "match": [
+            "sendTransferResponse"
+          ]
+        },
+        "TransferResponseInFlight": {
+          "produce": [
+            "sendTransferResponse"
+          ],
+          "consume": [
+            "receiveTransferResponse"
+          ],
+          "match": [
+            "receiveTransferResponse"
+          ]
+        }
+      },
+      "between_rule_handoffs": [
+        "RequestDescriptor",
+        "QueuedTransfer",
+        "TransferRequestInFlight",
+        "TransferRoute",
+        "ActiveTransfer",
+        "StreamRequest",
+        "ResponsePlacement",
+        "ReadyTransferResponse",
+        "TransferResponseInFlight"
+      ]
+    },
+    {
+      "arm": "baseline-2",
+      "section": "4.3.1",
+      "generation": {
+        "section": "4.3.1",
+        "source_run": 3,
+        "provider": "openai",
+        "model": "gpt-6.2-sol",
+        "status": "constructed",
+        "modeling_ready": 0
+      },
+      "returned_stages": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "prompt_sha256": {
+        "C1": "782b643dfb4a222f5459362d0af42ecaadeb99397ba812c59494efe64a5dc850",
+        "C2": "e40c1f9535ea1d722bbb76512aac0007a86bb8f7a3ae4b6edcbd6d1dc255c42c",
+        "C3": "889b8f9027eccaeed2174a25556f229ea3828563ef6ebae3e2c2cfd11d5ef5c8"
+      },
+      "s2_sha256": "5c8f21bd704b337bb4d95434aed095166a53329c662e869d7d366a107020d079",
+      "input": {
+        "units": 3,
+        "anchors": 10,
+        "mapping_targets": 60
+      },
+      "proposed_definition_kinds": {
+        "sort": 14,
+        "fact": 12,
+        "constructor": 7,
+        "event": 12,
+        "external": 2
+      },
+      "accepted_c1": {
+        "resolved_mapping_targets": 60,
+        "mapping_targets": 60,
+        "binding_gaps": {},
+        "definition_count": 47,
+        "declaration_count": 17,
+        "carriers": {
+          "TransactionQuery": "fact",
+          "TransactionStream": "fact",
+          "StopTarget": "fact",
+          "OutstandingQuery": "fact",
+          "HasIntent": "fact",
+          "ServerConnection": "fact",
+          "CancellationPolicyScope": "fact",
+          "CancellationLimitEncountered": "fact",
+          "ResetTarget": "fact",
+          "EarlierResetForOtherCause": "fact",
+          "ResponseAlreadySent": "fact",
+          "FinAlreadyIndicated": "fact"
+        },
+        "carriers_outside_source_terms": [],
+        "support_carrier_source_handles_in_meaning_or_assumption": {},
+        "notes": {
+          "assumption": 8,
+          "verification_input": 5,
+          "gap": 3,
+          "depends_on": 1
+        }
+      },
+      "accepted_c2": true,
+      "proposed_rules": {
+        "CancelOutstandingQuery": {
+          "unknown_components": [
+            "E"
+          ],
+          "direct_checks": [
+            "E is unknown",
+            "L/1: event mapped by C1 needs a source and parameter correspondence"
+          ],
+          "carrier_uses": [
+            "HasIntent",
+            "OutstandingQuery",
+            "StopTarget",
+            "TransactionQuery",
+            "TransactionStream"
+          ],
+          "explicit_gap_notes": [
+            "The known local update is to consume the matched OutstandingQuery. Complete E with a typed in-flight STOP_SENDING carrying request, client, server, stream, and code, and with client abandonment state usable by the late-response handler. The existing StopTarget association is not a send record or a message. Preserve the transaction associations and do not retract an already-sent reply."
+          ]
+        },
+        "ReceiveStopSending": {
+          "unknown_components": [
+            "M",
+            "E"
+          ],
+          "direct_checks": [
+            "M is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [],
+          "explicit_gap_notes": [
+            "M must match the actual in-flight instance and check its correlation with StopTarget; E must consume that instance at logical server notification. Bind code from that message, not from a new input. No additional guard is assumed at this abstract notification boundary. The receipt does not itself force server processing to stop."
+          ]
+        },
+        "DiscardLateResponse": {
+          "unknown_components": [
+            "M",
+            "G",
+            "L",
+            "E"
+          ],
+          "direct_checks": [
+            "M is unknown",
+            "G is unknown",
+            "L is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [],
+          "explicit_gap_notes": [
+            "Supply the in-flight response and its actual payload, correlation with TransactionStream, and a client abandonment record. Absence of OutstandingQuery alone cannot distinguish cancellation from successful completion. Preserve receipt as observable, consume the corresponding response without application delivery, and define the receipt/discard events and their boundary or boundaries. ResponseAlreadySent is send history, not an in-flight response."
+          ]
+        },
+        "EnableCancellationLimitPolicy": {
+          "unknown_components": [
+            "M",
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "M is unknown",
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [],
+          "explicit_gap_notes": [
+            "The known scope match is CancellationPolicyScope(limits, requests, server). Supply the activation decision, the state that distinguishes configured from enabled policies, and the update selecting and enabling the actual count metric, rate metric, or both. A scope fact and the alternatives term do not perform activation."
+          ]
+        },
+        "CloseForCancellationLimitWithDebugCode": {
+          "unknown_components": [
+            "E"
+          ],
+          "direct_checks": [
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "CancellationLimitEncountered",
+            "HasIntent",
+            "ServerConnection"
+          ],
+          "explicit_gap_notes": [
+            "Supply the close-initiation effect, including the connection lifecycle update and the outgoing signal with the observed code, and the lifecycle prerequisite that prevents a repeated initiation for the same close. ConnectionClose is not completed teardown."
+          ]
+        },
+        "ReceiveClientResetBeforeFin": {
+          "unknown_components": [
+            "M",
+            "E"
+          ],
+          "direct_checks": [
+            "M is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "FinAlreadyIndicated"
+          ],
+          "explicit_gap_notes": [
+            "Complete M with a client RESET_STREAM in-flight instance, its ResetTarget, and the corresponding TransactionStream. Complete E with logical receipt and consumption and a correlated pending trigger for subsequent handling. Supply the client reset send and sender-side FIN history mechanisms; the negative guard is valid only with complete history. This early classification does not stand in for receipt after FIN."
+          ]
+        },
+        "SendResetForAbandonedTransaction": {
+          "unknown_components": [
+            "M",
+            "E"
+          ],
+          "direct_checks": [
+            "M is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "EarlierResetForOtherCause",
+            "FinAlreadyIndicated",
+            "ResponseAlreadySent"
+          ],
+          "explicit_gap_notes": [
+            "Complete M with the pending early receipt, TransactionStream, and the reset-direction associations. Supply trigger-relative history as of the early receipt, or a mechanism preserving that snapshot until handling; reading mutable live history later could misclassify a subsequent action as an earlier one. Complete E with trigger consumption, the server-direction reset state update, and the outgoing RESET_STREAM with its actual wire payload and identity. The notice is a purpose annotation, not a wire field or a processing-state update."
+          ]
+        }
+      },
+      "carrier_flow": {
+        "TransactionQuery": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "CancelOutstandingQuery"
+          ]
+        },
+        "TransactionStream": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "CancelOutstandingQuery"
+          ]
+        },
+        "StopTarget": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "CancelOutstandingQuery"
+          ]
+        },
+        "OutstandingQuery": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "CancelOutstandingQuery"
+          ]
+        },
+        "HasIntent": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "ServerConnection": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "CloseForCancellationLimitWithDebugCode"
+          ]
+        },
+        "CancellationPolicyScope": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "CancellationLimitEncountered": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "CloseForCancellationLimitWithDebugCode"
+          ]
+        },
+        "ResetTarget": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "EarlierResetForOtherCause": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "ResponseAlreadySent": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "FinAlreadyIndicated": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        }
+      },
+      "between_rule_handoffs": [],
+      "delivered": {
+        "rules": 7,
+        "executable_rules": [],
+        "carriers_with_executable_producer_and_matcher": [],
+        "ready_units": 0,
+        "ready_anchors": 0
+      }
+    },
+    {
+      "arm": "baseline-2",
+      "section": "4.4",
+      "generation": {
+        "section": "4.4",
+        "source_run": 7,
+        "provider": "openai",
+        "model": "gpt-6.2-sol",
+        "status": "blocked",
+        "stage": "assembly",
+        "reason": "assembly: u1.n37: invalid satisfaction operator or operand types if['Bool', 'Bool', 'Bool']"
+      },
+      "returned_stages": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "prompt_sha256": {
+        "C1": "04c09a91ce9a8b0541bdcf9b13f52c660a59c2a223ed10ee3ee43aec9179434e",
+        "C2": "f8470784cfad34829eed43f02f32b413af556ddf660b0b2a2f984fc557d5181f",
+        "C3": "4b07a26ef22d58e6c481858d4c65c523578b919965a2573ecf323052579ea79c"
+      },
+      "s2_sha256": "ac0eb297d3987349311bd39f95e5c4c99cd9f9dac9dcfdfab7d0f804f27ec488",
+      "input": {
+        "units": 5,
+        "anchors": 9,
+        "mapping_targets": 63
+      },
+      "proposed_definition_kinds": {
+        "sort": 5,
+        "fact": 6,
+        "event": 12,
+        "external": 2
+      },
+      "accepted_c1": {
+        "resolved_mapping_targets": 63,
+        "mapping_targets": 63,
+        "binding_gaps": {},
+        "definition_count": 25,
+        "declaration_count": 16,
+        "carriers": {
+          "ConnectionEndpoints": "fact",
+          "AdvertisedIdleTimeout": "fact",
+          "ObservationClock": "fact",
+          "LastPacketReceipt": "fact",
+          "OutstandingQueries": "fact",
+          "InProgressOn": "fact"
+        },
+        "carriers_outside_source_terms": [],
+        "support_carrier_source_handles_in_meaning_or_assumption": {},
+        "notes": {
+          "assumption": 7,
+          "verification_input": 4,
+          "gap": 4,
+          "depends_on": 1
+        }
+      },
+      "accepted_c2": true,
+      "proposed_rules": {
+        "negotiateIdleTimeout": {
+          "unknown_components": [
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "ConnectionEndpoints"
+          ],
+          "explicit_gap_notes": [
+            "Missing transport-parameter exchange, negotiation completion witness, and state updates. The derived minimum in u0.e1 neither enables this step nor witnesses negotiation."
+          ]
+        },
+        "advanceObservationClock": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ObservationClock"
+          ],
+          "explicit_gap_notes": []
+        },
+        "recordFirstServerPacketReceipt": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ConnectionEndpoints",
+            "LastPacketReceipt",
+            "ObservationClock"
+          ],
+          "explicit_gap_notes": []
+        },
+        "recordLaterServerPacketReceipt": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ConnectionEndpoints",
+            "LastPacketReceipt",
+            "ObservationClock"
+          ],
+          "explicit_gap_notes": []
+        },
+        "sampleClientIdleTime": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ConnectionEndpoints",
+            "LastPacketReceipt",
+            "ObservationClock"
+          ],
+          "explicit_gap_notes": []
+        },
+        "prepareQuerySend": {
+          "unknown_components": [
+            "M",
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "M is unknown",
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [],
+          "explicit_gap_notes": [
+            "Missing the client mechanism that reaches preparation and records a pending decision for this query and recipient. The event must precede observation of the connection-selection outcome."
+          ]
+        },
+        "checkPreparedQueryIdleTime": {
+          "unknown_components": [
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "AdvertisedIdleTimeout",
+            "ConnectionEndpoints",
+            "LastPacketReceipt",
+            "ObservationClock"
+          ],
+          "explicit_gap_notes": [
+            "The known reads do not establish a pending preparation, a usable candidate connection, or applicability of the two-value minimum. Supply those prerequisites and the mechanism for retaining one valid comparison snapshot and its result with the prepared query. A missing receipt or timeout is not a false result."
+          ]
+        },
+        "sendOnExistingConnection": {
+          "unknown_components": [
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "ConnectionEndpoints"
+          ],
+          "explicit_gap_notes": [
+            "Missing pending-query correlation, transport send prerequisites, and effects including the send boundary and any in-flight data or local bookkeeping. u1.n45 is a condition of the recommendation, not by itself an enabling guard; a mechanism that branches on the result must use the preserved decision rather than resample."
+          ]
+        },
+        "establishFallbackConnection": {
+          "unknown_components": [
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "ConnectionEndpoints"
+          ],
+          "explicit_gap_notes": [
+            "Missing the fallback request, its correlation to the prepared query and decision snapshot, and the transport completion prerequisites and effects. The negative recommendation condition in u1.n58 does not itself initiate or complete establishment."
+          ]
+        },
+        "sendOnFallbackConnection": {
+          "unknown_components": [
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "ConnectionEndpoints"
+          ],
+          "explicit_gap_notes": [
+            "A role association is not a successful establishment witness. Supply linkage to the same prepared query and the distinct fallback connection, evidence of prior successful establishment, and the actual send prerequisites and effects. Neither send observation is peer receipt or delivery."
+          ]
+        },
+        "chooseLocalDiscard": {
+          "unknown_components": [
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "ConnectionEndpoints"
+          ],
+          "explicit_gap_notes": [
+            "Missing the local choice trigger and durable correlation to subsequent handling. Assess timer status and outstanding queries in the prestate of the choice observation for u2; do not turn those normative applicability conditions into universal execution guards."
+          ]
+        },
+        "discardConnectionLocally": {
+          "unknown_components": [
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "ConnectionEndpoints"
+          ],
+          "explicit_gap_notes": [
+            "Missing local discard prerequisites, lifecycle updates, and ordering relative to explicit close. The local discard event alone neither sends a close frame nor reports a failure."
+          ]
+        },
+        "explicitCloseNoError": {
+          "unknown_components": [
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "ConnectionEndpoints"
+          ],
+          "explicit_gap_notes": [
+            "The indexed text identifies the mechanism and code for this close variant, but not the trigger, frame production and transport handling, or local lifecycle effects. OutstandingQueries is assessed at choice for the recommendation, not required here as the enabling fact."
+          ]
+        },
+        "closeConnectionForOtherReason": {
+          "unknown_components": [
+            "E"
+          ],
+          "direct_checks": [
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "ConnectionEndpoints"
+          ],
+          "explicit_gap_notes": [
+            "Only the participant guard is known here. Supply transport eligibility, reason-to-indication mapping where needed, close send effects, and local lifecycle effects before executing this rule. The observation does not assert receipt by the peer or classification as a failure."
+          ]
+        },
+        "observeConnectionFailure": {
+          "unknown_components": [
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "ConnectionEndpoints"
+          ],
+          "explicit_gap_notes": [
+            "Missing the failure detection or notification mechanism, active/failed connection state, and atomic notification and phase updates. The endpoint association only identifies the connection. No discretionary close or discard is automatically classified as a failure."
+          ]
+        },
+        "abandonTransactionAfterFailure": {
+          "unknown_components": [
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "InProgressOn"
+          ],
+          "explicit_gap_notes": [
+            "The live InProgressOn match only identifies a potential cleanup target. Supply a mechanism that links cleanup to the failure and to its pre-failure work set without enrolling transactions from a later state, and specify cleanup effects including ending the in-progress status and any related bookkeeping or in-flight data handling. The quantified MUST is an independent obligation, not a bulk update, scheduler, or evidence that cleanup runs."
+          ]
+        }
+      },
+      "carrier_flow": {
+        "ConnectionEndpoints": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "negotiateIdleTimeout",
+            "recordFirstServerPacketReceipt",
+            "recordLaterServerPacketReceipt",
+            "sampleClientIdleTime",
+            "checkPreparedQueryIdleTime",
+            "sendOnExistingConnection",
+            "establishFallbackConnection",
+            "sendOnFallbackConnection",
+            "chooseLocalDiscard",
+            "discardConnectionLocally",
+            "explicitCloseNoError",
+            "closeConnectionForOtherReason",
+            "observeConnectionFailure"
+          ]
+        },
+        "AdvertisedIdleTimeout": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "checkPreparedQueryIdleTime"
+          ]
+        },
+        "ObservationClock": {
+          "produce": [
+            "advanceObservationClock"
+          ],
+          "consume": [
+            "advanceObservationClock"
+          ],
+          "match": [
+            "advanceObservationClock",
+            "recordFirstServerPacketReceipt",
+            "recordLaterServerPacketReceipt",
+            "sampleClientIdleTime",
+            "checkPreparedQueryIdleTime"
+          ]
+        },
+        "LastPacketReceipt": {
+          "produce": [
+            "recordFirstServerPacketReceipt",
+            "recordLaterServerPacketReceipt"
+          ],
+          "consume": [
+            "recordLaterServerPacketReceipt"
+          ],
+          "match": [
+            "recordLaterServerPacketReceipt",
+            "sampleClientIdleTime",
+            "checkPreparedQueryIdleTime"
+          ]
+        },
+        "OutstandingQueries": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "InProgressOn": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "abandonTransactionAfterFailure"
+          ]
+        }
+      },
+      "between_rule_handoffs": [
+        "ObservationClock",
+        "LastPacketReceipt"
+      ]
+    },
+    {
+      "arm": "baseline-2",
+      "section": "4.5",
+      "generation": {
+        "section": "4.5",
+        "source_run": 8,
+        "provider": "openai",
+        "model": "gpt-6.2-sol",
+        "status": "blocked",
+        "stage": "assembly",
+        "reason": "assembly: C3 notes: normative dependencies cannot change a base rule"
+      },
+      "returned_stages": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "prompt_sha256": {
+        "C1": "564c594283ddbf51705161415231329396e834d4162510a6c884a71e33645533",
+        "C2": "a118b7845ead0259f6137801ae6041c1460517a9cd2cb15ddec520c558f0d5f3",
+        "C3": "a4b5f92990e9299207cc5a3e5c0bae59863720eec36f674899f3038a69e29be9"
+      },
+      "s2_sha256": "97764852cf9bb374871651dca2c59c0eea76a71ca1021b79fe2c91253867d208",
+      "input": {
+        "units": 3,
+        "anchors": 8,
+        "mapping_targets": 92
+      },
+      "proposed_definition_kinds": {
+        "sort": 13,
+        "constructor": 14,
+        "fact": 7,
+        "event": 11,
+        "function": 1
+      },
+      "accepted_c1": {
+        "resolved_mapping_targets": 92,
+        "mapping_targets": 92,
+        "binding_gaps": {},
+        "definition_count": 46,
+        "declaration_count": 8,
+        "carriers": {
+          "ServerCapability": "fact",
+          "AssessmentRequirements": "fact",
+          "TransactionRequest": "fact",
+          "RequestHeader": "fact",
+          "CarriedOn": "fact",
+          "FinishedSent": "fact",
+          "PeerFinishedVerified": "fact"
+        },
+        "carriers_outside_source_terms": [],
+        "support_carrier_source_handles_in_meaning_or_assumption": {},
+        "notes": {
+          "assumption": 5,
+          "verification_input": 5,
+          "depends_on": 1,
+          "gap": 1
+        }
+      },
+      "accepted_c2": true,
+      "proposed_rules": {
+        "SendEarlyDnsRequest": {
+          "unknown_components": [
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "RequestHeader",
+            "TransactionRequest"
+          ],
+          "explicit_gap_notes": [
+            "The client submission binding, per-connection early-data send conditions, and production of an in-flight payload tied to a connection and stream are not modeled. u1.e0 supplies a constraint, not a replayability guard on the underlying send."
+          ]
+        },
+        "ReceiveEarlyDnsRequest": {
+          "unknown_components": [
+            "M",
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "M is unknown",
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [],
+          "explicit_gap_notes": [
+            "The receive match, transport acceptance conditions, and effects need an inbound 0-RTT payload representation and a decoding and correlation step. Intake must make the actual received request and OPCODE available and identify the pending arrival for this server, transaction, and connection. A client send need not be present in a server-only scenario."
+          ]
+        },
+        "QueueEarlyDnsRequest": {
+          "unknown_components": [
+            "E"
+          ],
+          "direct_checks": [
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "CarriedOn",
+            "RequestHeader",
+            "ServerCapability",
+            "TransactionRequest"
+          ],
+          "explicit_gap_notes": [
+            "Complete the match and effects with consumption of the pending arrival and creation of a queue entry retaining its server, transaction, original connection, and request binding. Queue insertion is not a processing start."
+          ]
+        },
+        "RefuseEarlyDnsRequest": {
+          "unknown_components": [
+            "E"
+          ],
+          "direct_checks": [
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "CarriedOn",
+            "RequestHeader",
+            "ServerCapability",
+            "TransactionRequest"
+          ],
+          "explicit_gap_notes": [
+            "Complete the match and effects with consumption of the pending arrival and emission of a correlated in-flight reply containing the observed REFUSED and EDE values. The reply event is at server send, not client receipt or delivery."
+          ]
+        },
+        "CloseForEarlyDnsRequest": {
+          "unknown_components": [
+            "E"
+          ],
+          "direct_checks": [
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "CarriedOn",
+            "RequestHeader",
+            "ServerCapability",
+            "TransactionRequest"
+          ],
+          "explicit_gap_notes": [
+            "Complete the match and effects with consumption of the pending arrival and a QUIC close on the connection that carried it. The shared model does not yet supply connection phase, close signaling, or lifecycle semantics for other transactions and queued or in-flight data on that connection."
+          ]
+        },
+        "ReportLocalHandshakeComplete": {
+          "unknown_components": [
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "FinishedSent",
+            "PeerFinishedVerified"
+          ],
+          "explicit_gap_notes": [
+            "The matched Finished facts are prerequisites, not evidence that a report has occurred. Supply the local TLS report trigger and state recording that the report was issued for this endpoint and connection. The current criteria alone must not allow repeated synthetic reports."
+          ]
+        },
+        "StartQueuedDnsProcessing": {
+          "unknown_components": [
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [
+            "CarriedOn"
+          ],
+          "explicit_gap_notes": [
+            "Require the actual queue entry and state established by an earlier local TLS completion report for the same server and original connection. Neither the two Finished facts alone nor a peer report releases the entry. The dequeue and processing-start effects, including eligibility if the connection has closed, are not yet modeled."
+          ]
+        }
+      },
+      "carrier_flow": {
+        "ServerCapability": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "QueueEarlyDnsRequest",
+            "RefuseEarlyDnsRequest",
+            "CloseForEarlyDnsRequest"
+          ]
+        },
+        "AssessmentRequirements": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "TransactionRequest": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "SendEarlyDnsRequest",
+            "QueueEarlyDnsRequest",
+            "RefuseEarlyDnsRequest",
+            "CloseForEarlyDnsRequest"
+          ]
+        },
+        "RequestHeader": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "SendEarlyDnsRequest",
+            "QueueEarlyDnsRequest",
+            "RefuseEarlyDnsRequest",
+            "CloseForEarlyDnsRequest"
+          ]
+        },
+        "CarriedOn": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "QueueEarlyDnsRequest",
+            "RefuseEarlyDnsRequest",
+            "CloseForEarlyDnsRequest",
+            "StartQueuedDnsProcessing"
+          ]
+        },
+        "FinishedSent": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "ReportLocalHandshakeComplete"
+          ]
+        },
+        "PeerFinishedVerified": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "ReportLocalHandshakeComplete"
+          ]
+        }
+      },
+      "between_rule_handoffs": []
+    },
+    {
+      "arm": "baseline-2",
+      "section": "5.7",
+      "generation": {
+        "section": "5.7",
+        "source_run": 18,
+        "provider": "openai",
+        "model": "gpt-6.2-sol",
+        "status": "constructed",
+        "modeling_ready": 0
+      },
+      "returned_stages": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "prompt_sha256": {
+        "C1": "0502636695d17b64552be7d659586bb9a4223c2ac0b843ac08a368ce795bbf65",
+        "C2": "d3c694e46f5a92b98a37768f7c89109438990f17119b379e6e443938103008e7",
+        "C3": "96962ccfba1a6370b027d17d2fe1215d3c43856ffeb3fa5bd70422759173cf85"
+      },
+      "s2_sha256": "0586087d1f2e6e4f283b79fba670dcd8438e0686139e526a07c14395b0f6ff14",
+      "input": {
+        "units": 3,
+        "anchors": 4,
+        "mapping_targets": 39
+      },
+      "proposed_definition_kinds": {
+        "sort": 8,
+        "constructor": 2,
+        "external": 6,
+        "fact": 5,
+        "event": 3
+      },
+      "accepted_c1": {
+        "resolved_mapping_targets": 39,
+        "mapping_targets": 39,
+        "binding_gaps": {},
+        "definition_count": 24,
+        "declaration_count": 14,
+        "carriers": {
+          "RequestsToPrimary": "fact",
+          "StreamsForRequestGroup": "fact",
+          "TransferGroupMember": "fact",
+          "ResponseForRequest": "fact",
+          "NextQueryOnConnection": "fact"
+        },
+        "carriers_outside_source_terms": [],
+        "support_carrier_source_handles_in_meaning_or_assumption": {},
+        "notes": {
+          "assumption": 2,
+          "verification_input": 6,
+          "gap": 3
+        }
+      },
+      "accepted_c2": true,
+      "proposed_rules": {
+        "DispatchTransferQuery": {
+          "unknown_components": [
+            "M",
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "M is unknown",
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [],
+          "explicit_gap_notes": [
+            "Only the query handoff observation is defined. The local patterns supplying the actor, queued query, selected connection and destination, actual dispatch eligibility, and atomic queue and transport effects are missing. The SHOULD does not establish a reuse policy, a scheduling restriction, or the presence or absence of a receipt-dependent guard."
+          ]
+        },
+        "DeliverTransferResponse": {
+          "unknown_components": [
+            "M",
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "M is unknown",
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [],
+          "explicit_gap_notes": [
+            "Only delivery to the requesting actor's DoQ processing is observed here. Missing are the transport and delivery patterns that bind the actor, connection and response from the data actually sent, the delivery conditions, and the associated consumption and state effects. ResponseForRequest records correlation, not arrival or delivery. This rule does not merge transport receipt with DoQ delivery."
+          ]
+        },
+        "MakeTransferResponseAvailable": {
+          "unknown_components": [
+            "M",
+            "G",
+            "E"
+          ],
+          "direct_checks": [
+            "M is unknown",
+            "G is unknown",
+            "E is unknown"
+          ],
+          "carrier_uses": [],
+          "explicit_gap_notes": [
+            "The first-readiness observation is distinct from send eligibility and submission. The local producer state that binds the individual response, the condition for first readiness, and the atomic effects recording that readiness are unspecified."
+          ]
+        }
+      },
+      "carrier_flow": {
+        "RequestsToPrimary": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "StreamsForRequestGroup": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "TransferGroupMember": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "ResponseForRequest": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "NextQueryOnConnection": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        }
+      },
+      "between_rule_handoffs": [],
+      "delivered": {
+        "rules": 3,
+        "executable_rules": [],
+        "carriers_with_executable_producer_and_matcher": [],
+        "ready_units": 0,
+        "ready_anchors": 0
+      }
+    },
+    {
+      "arm": "enhanced-2",
+      "section": "4.3.1",
+      "generation": {
+        "section": "4.3.1",
+        "source_run": 3,
+        "provider": "openai",
+        "model": "gpt-6.2-sol",
+        "status": "constructed",
+        "modeling_ready": 0
+      },
+      "returned_stages": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "prompt_sha256": {
+        "C1": "cce69dd37b7922bb1e1422ed855cafad0a67e35d7cc70efb6e48a20a6c952e2d",
+        "C2": "ee60fcabe43dd7bdf5e16bef3249a2bc91bc138b3bff360f4a7833601cf9dfbe",
+        "C3": "0b048a914d70f997fcb7613bb61f2d1cb9a350889d1d835798aeb0e3a565ff9d"
+      },
+      "s2_sha256": "5c8f21bd704b337bb4d95434aed095166a53329c662e869d7d366a107020d079",
+      "input": {
+        "units": 3,
+        "anchors": 10,
+        "mapping_targets": 60
+      },
+      "proposed_definition_kinds": {
+        "sort": 17,
+        "constructor": 12,
+        "fact": 17,
+        "event": 13,
+        "message": 3,
+        "external": 4
+      },
+      "accepted_c1": {
+        "resolved_mapping_targets": 60,
+        "mapping_targets": 60,
+        "binding_gaps": {},
+        "definition_count": 66,
+        "declaration_count": 17,
+        "carriers": {
+          "TransactionQuery": "fact",
+          "TransactionStream": "fact",
+          "StreamConnection": "fact",
+          "StopTarget": "fact",
+          "OutstandingQuery": "fact",
+          "AgentIntent": "fact",
+          "StopInFlight": "message",
+          "ClientAbandonedTransaction": "fact",
+          "ServerWorkPending": "fact",
+          "ResponseInFlight": "message",
+          "ServerResponseSent": "fact",
+          "ServerConnection": "fact",
+          "ServerConnectionOpen": "fact",
+          "CancellationLimitScope": "fact",
+          "ActiveCancellationLimits": "fact",
+          "CancellationTally": "fact",
+          "ResetTarget": "fact",
+          "ResetInFlight": "message",
+          "StreamFinStatus": "fact",
+          "ResetIssueRecord": "fact"
+        },
+        "carriers_outside_source_terms": [
+          "StreamConnection",
+          "StopInFlight",
+          "ClientAbandonedTransaction",
+          "ServerWorkPending",
+          "ResponseInFlight",
+          "ServerConnectionOpen",
+          "ActiveCancellationLimits",
+          "ResetInFlight"
+        ],
+        "support_carrier_source_handles_in_meaning_or_assumption": {
+          "StreamConnection": [
+            "u0.n55",
+            "u1.e0",
+            "u1.n19"
+          ],
+          "StopInFlight": [
+            "u0.n27",
+            "u0.n32",
+            "u0.n46",
+            "u0.n55"
+          ],
+          "ClientAbandonedTransaction": [
+            "u0.e5"
+          ],
+          "ServerWorkPending": [
+            "u0.e6",
+            "u2.e2"
+          ],
+          "ResponseInFlight": [
+            "u0.e5"
+          ],
+          "ServerConnectionOpen": [
+            "u1.n25",
+            "u1.n42"
+          ],
+          "ActiveCancellationLimits": [
+            "u1.e0",
+            "u1.n10",
+            "u1.n13"
+          ],
+          "ResetInFlight": [
+            "u2.n15",
+            "u2.n43"
+          ]
+        },
+        "notes": {
+          "assumption": 9,
+          "depends_on": 8,
+          "verification_input": 4,
+          "gap": 2
+        }
+      },
+      "accepted_c2": true,
+      "proposed_rules": {
+        "issue_stop_cancelled_code": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "StopInFlight",
+            "StopTarget",
+            "TransactionStream"
+          ],
+          "explicit_gap_notes": []
+        },
+        "issue_stop_other_code": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "StopInFlight",
+            "StopTarget",
+            "TransactionStream"
+          ],
+          "explicit_gap_notes": []
+        },
+        "abandon_client_transaction": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "AgentIntent",
+            "ClientAbandonedTransaction",
+            "OutstandingQuery",
+            "TransactionQuery",
+            "TransactionStream"
+          ],
+          "explicit_gap_notes": []
+        },
+        "receive_stop_only": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "StopInFlight"
+          ],
+          "explicit_gap_notes": []
+        },
+        "receive_stop_and_suppress_work": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ServerWorkPending",
+            "StopInFlight",
+            "TransactionStream"
+          ],
+          "explicit_gap_notes": []
+        },
+        "process_pending_server_work": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ServerWorkPending"
+          ],
+          "explicit_gap_notes": []
+        },
+        "send_single_server_response": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ResponseInFlight",
+            "ServerResponseSent",
+            "ServerWorkPending",
+            "TransactionStream"
+          ],
+          "explicit_gap_notes": []
+        },
+        "discard_late_response": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ClientAbandonedTransaction",
+            "ResponseInFlight",
+            "TransactionStream"
+          ],
+          "explicit_gap_notes": []
+        },
+        "impose_cancellation_count_limit": {
+          "unknown_components": [],
+          "direct_checks": [
+            "u1.n14: rule use needs a term location and object correspondence"
+          ],
+          "carrier_uses": [
+            "ActiveCancellationLimits",
+            "CancellationLimitScope",
+            "ServerConnection"
+          ],
+          "explicit_gap_notes": []
+        },
+        "impose_cancellation_rate_limit": {
+          "unknown_components": [],
+          "direct_checks": [
+            "u1.n16: rule use needs a term location and object correspondence"
+          ],
+          "carrier_uses": [
+            "ActiveCancellationLimits",
+            "CancellationLimitScope",
+            "ServerConnection"
+          ],
+          "explicit_gap_notes": []
+        },
+        "impose_cancellation_count_and_rate_limits": {
+          "unknown_components": [],
+          "direct_checks": [
+            "u1.n14: rule use needs a term location and object correspondence",
+            "u1.n16: rule use needs a term location and object correspondence"
+          ],
+          "carrier_uses": [
+            "ActiveCancellationLimits",
+            "CancellationLimitScope",
+            "ServerConnection"
+          ],
+          "explicit_gap_notes": []
+        },
+        "close_for_cancellation_limits": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ActiveCancellationLimits",
+            "CancellationLimitScope",
+            "ServerConnection",
+            "ServerConnectionOpen"
+          ],
+          "explicit_gap_notes": []
+        },
+        "close_for_cancellation_limits_with_excessive_load": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ActiveCancellationLimits",
+            "AgentIntent",
+            "CancellationLimitScope",
+            "ServerConnection",
+            "ServerConnectionOpen"
+          ],
+          "explicit_gap_notes": []
+        },
+        "issue_client_reset": {
+          "unknown_components": [],
+          "direct_checks": [
+            "L/0: event mapped by C1 needs a source and parameter correspondence"
+          ],
+          "carrier_uses": [
+            "ResetInFlight",
+            "ResetIssueRecord",
+            "ResetTarget",
+            "TransactionStream"
+          ],
+          "explicit_gap_notes": []
+        },
+        "indicate_client_fin": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "StreamFinStatus",
+            "TransactionStream"
+          ],
+          "explicit_gap_notes": []
+        },
+        "indicate_server_fin_after_response": {
+          "unknown_components": [],
+          "direct_checks": [
+            "L/0: event mapped by C1 needs a source and parameter correspondence"
+          ],
+          "carrier_uses": [
+            "ServerResponseSent",
+            "StreamFinStatus",
+            "TransactionStream"
+          ],
+          "explicit_gap_notes": []
+        },
+        "receive_client_reset_only": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ResetInFlight",
+            "ResetTarget",
+            "TransactionStream"
+          ],
+          "explicit_gap_notes": []
+        },
+        "receive_early_client_reset_and_suppress_work": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ResetInFlight",
+            "ResetTarget",
+            "ServerWorkPending",
+            "StreamFinStatus",
+            "TransactionStream"
+          ],
+          "explicit_gap_notes": []
+        },
+        "issue_server_reset_to_signal_abandonment": {
+          "unknown_components": [
+            "G"
+          ],
+          "direct_checks": [
+            "G is unknown"
+          ],
+          "carrier_uses": [
+            "ResetInFlight",
+            "ResetIssueRecord",
+            "ResetTarget",
+            "TransactionStream"
+          ],
+          "explicit_gap_notes": [
+            "The separate reply step has no executable enabling condition yet. It needs a retained indication that this specific client reset was received before client-side FIN, plus an implementation decision on when to evaluate the exceptions for an already issued server reset for another reason and for both response sent and server FIN indicated. Current absence of client FIN, a target association, or absence of the in-flight request is not a substitute for that history. The known handoff and issuance observation do not make this rule executable."
+          ]
+        }
+      },
+      "carrier_flow": {
+        "TransactionQuery": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "abandon_client_transaction"
+          ]
+        },
+        "TransactionStream": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "issue_stop_cancelled_code",
+            "issue_stop_other_code",
+            "abandon_client_transaction",
+            "receive_stop_and_suppress_work",
+            "send_single_server_response",
+            "discard_late_response",
+            "issue_client_reset",
+            "indicate_client_fin",
+            "indicate_server_fin_after_response",
+            "receive_client_reset_only",
+            "receive_early_client_reset_and_suppress_work",
+            "issue_server_reset_to_signal_abandonment"
+          ]
+        },
+        "StreamConnection": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "StopTarget": {
+          "produce": [
+            "issue_stop_cancelled_code",
+            "issue_stop_other_code"
+          ],
+          "consume": [],
+          "match": []
+        },
+        "OutstandingQuery": {
+          "produce": [],
+          "consume": [
+            "abandon_client_transaction"
+          ],
+          "match": [
+            "abandon_client_transaction"
+          ]
+        },
+        "AgentIntent": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "abandon_client_transaction",
+            "close_for_cancellation_limits_with_excessive_load"
+          ]
+        },
+        "StopInFlight": {
+          "produce": [
+            "issue_stop_cancelled_code",
+            "issue_stop_other_code"
+          ],
+          "consume": [
+            "receive_stop_only",
+            "receive_stop_and_suppress_work"
+          ],
+          "match": [
+            "receive_stop_only",
+            "receive_stop_and_suppress_work"
+          ]
+        },
+        "ClientAbandonedTransaction": {
+          "produce": [
+            "abandon_client_transaction"
+          ],
+          "consume": [],
+          "match": [
+            "discard_late_response"
+          ]
+        },
+        "ServerWorkPending": {
+          "produce": [],
+          "consume": [
+            "receive_stop_and_suppress_work",
+            "send_single_server_response",
+            "receive_early_client_reset_and_suppress_work"
+          ],
+          "match": [
+            "receive_stop_and_suppress_work",
+            "process_pending_server_work",
+            "send_single_server_response",
+            "receive_early_client_reset_and_suppress_work"
+          ]
+        },
+        "ResponseInFlight": {
+          "produce": [
+            "send_single_server_response"
+          ],
+          "consume": [
+            "discard_late_response"
+          ],
+          "match": [
+            "discard_late_response"
+          ]
+        },
+        "ServerResponseSent": {
+          "produce": [
+            "send_single_server_response"
+          ],
+          "consume": [],
+          "match": [
+            "indicate_server_fin_after_response"
+          ]
+        },
+        "ServerConnection": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "impose_cancellation_count_limit",
+            "impose_cancellation_rate_limit",
+            "impose_cancellation_count_and_rate_limits",
+            "close_for_cancellation_limits",
+            "close_for_cancellation_limits_with_excessive_load"
+          ]
+        },
+        "ServerConnectionOpen": {
+          "produce": [],
+          "consume": [
+            "close_for_cancellation_limits",
+            "close_for_cancellation_limits_with_excessive_load"
+          ],
+          "match": [
+            "close_for_cancellation_limits",
+            "close_for_cancellation_limits_with_excessive_load"
+          ]
+        },
+        "CancellationLimitScope": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "impose_cancellation_count_limit",
+            "impose_cancellation_rate_limit",
+            "impose_cancellation_count_and_rate_limits",
+            "close_for_cancellation_limits",
+            "close_for_cancellation_limits_with_excessive_load"
+          ]
+        },
+        "ActiveCancellationLimits": {
+          "produce": [
+            "impose_cancellation_count_limit",
+            "impose_cancellation_rate_limit",
+            "impose_cancellation_count_and_rate_limits"
+          ],
+          "consume": [],
+          "match": [
+            "close_for_cancellation_limits",
+            "close_for_cancellation_limits_with_excessive_load"
+          ]
+        },
+        "CancellationTally": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "ResetTarget": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "issue_client_reset",
+            "receive_client_reset_only",
+            "receive_early_client_reset_and_suppress_work",
+            "issue_server_reset_to_signal_abandonment"
+          ]
+        },
+        "ResetInFlight": {
+          "produce": [
+            "issue_client_reset",
+            "issue_server_reset_to_signal_abandonment"
+          ],
+          "consume": [
+            "receive_client_reset_only",
+            "receive_early_client_reset_and_suppress_work"
+          ],
+          "match": [
+            "receive_client_reset_only",
+            "receive_early_client_reset_and_suppress_work"
+          ]
+        },
+        "StreamFinStatus": {
+          "produce": [
+            "indicate_client_fin",
+            "indicate_server_fin_after_response"
+          ],
+          "consume": [],
+          "match": []
+        },
+        "ResetIssueRecord": {
+          "produce": [
+            "issue_client_reset",
+            "issue_server_reset_to_signal_abandonment"
+          ],
+          "consume": [],
+          "match": []
+        }
+      },
+      "between_rule_handoffs": [
+        "StopInFlight",
+        "ClientAbandonedTransaction",
+        "ResponseInFlight",
+        "ServerResponseSent",
+        "ActiveCancellationLimits",
+        "ResetInFlight"
+      ],
+      "delivered": {
+        "rules": 19,
+        "executable_rules": [
+          "issue_stop_cancelled_code",
+          "issue_stop_other_code",
+          "abandon_client_transaction",
+          "receive_stop_only",
+          "receive_stop_and_suppress_work",
+          "process_pending_server_work",
+          "send_single_server_response",
+          "discard_late_response",
+          "close_for_cancellation_limits",
+          "close_for_cancellation_limits_with_excessive_load",
+          "indicate_client_fin",
+          "receive_client_reset_only",
+          "receive_early_client_reset_and_suppress_work"
+        ],
+        "carriers_with_executable_producer_and_matcher": [
+          "StopInFlight",
+          "ClientAbandonedTransaction",
+          "ResponseInFlight"
+        ],
+        "ready_units": 0,
+        "ready_anchors": 0
+      }
+    },
+    {
+      "arm": "enhanced-2",
+      "section": "4.4",
+      "generation": {
+        "section": "4.4",
+        "source_run": 7,
+        "provider": "openai",
+        "model": "gpt-6.2-sol",
+        "status": "blocked",
+        "stage": "assembly",
+        "reason": "assembly: C3 notes: normative dependencies cannot change a base rule"
+      },
+      "returned_stages": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "prompt_sha256": {
+        "C1": "477a269f11485a306bde86b5262f67e0ad437f01eaf61688b479debfa244323b",
+        "C2": "66bf8799427db8fb416edc19568b1087576b930024fad0d46c3e9ccf89f8ba39",
+        "C3": "79317284d2105b3968d74997b4ae67d262e67027ab95d3adbe104fbfa863e9ca"
+      },
+      "s2_sha256": "ac0eb297d3987349311bd39f95e5c4c99cd9f9dac9dcfdfab7d0f804f27ec488",
+      "input": {
+        "units": 5,
+        "anchors": 9,
+        "mapping_targets": 63
+      },
+      "proposed_definition_kinds": {
+        "sort": 5,
+        "fact": 10,
+        "event": 13,
+        "external": 2
+      },
+      "accepted_c1": {
+        "resolved_mapping_targets": 63,
+        "mapping_targets": 63,
+        "binding_gaps": {},
+        "definition_count": 30,
+        "declaration_count": 16,
+        "carriers": {
+          "ConnectionEndpoints": "fact",
+          "ConnectionUsable": "fact",
+          "AdvertisedIdleTimeout": "fact",
+          "Clock": "fact",
+          "LastPacketReceipt": "fact",
+          "PendingQueryRoute": "fact",
+          "DiscardIntent": "fact",
+          "TransactionQuery": "fact",
+          "InProgressOn": "fact",
+          "OutstandingQueryCount": "fact"
+        },
+        "carriers_outside_source_terms": [
+          "ConnectionUsable",
+          "PendingQueryRoute",
+          "DiscardIntent",
+          "TransactionQuery"
+        ],
+        "support_carrier_source_handles_in_meaning_or_assumption": {
+          "ConnectionUsable": [
+            "u1.n51",
+            "u1.n66",
+            "u1.n70",
+            "u2.e0",
+            "u3.e0"
+          ],
+          "PendingQueryRoute": [
+            "u1.n51",
+            "u1.n66",
+            "u1.n70"
+          ],
+          "DiscardIntent": [
+            "u2.n16"
+          ],
+          "TransactionQuery": [
+            "u1.n51",
+            "u1.n70",
+            "u2.n19",
+            "u4.n6",
+            "u4.n9"
+          ]
+        },
+        "notes": {
+          "assumption": 7,
+          "gap": 3,
+          "verification_input": 2,
+          "depends_on": 2
+        }
+      },
+      "accepted_c2": true,
+      "proposed_rules": {
+        "AdvanceClock": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "Clock"
+          ],
+          "explicit_gap_notes": []
+        },
+        "RecordFirstServerPacketReceipt": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "Clock",
+            "ConnectionEndpoints",
+            "LastPacketReceipt"
+          ],
+          "explicit_gap_notes": []
+        },
+        "RecordLaterServerPacketReceipt": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "Clock",
+            "ConnectionEndpoints",
+            "LastPacketReceipt"
+          ],
+          "explicit_gap_notes": []
+        },
+        "SampleIdleTime": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "Clock",
+            "ConnectionEndpoints",
+            "ConnectionUsable",
+            "LastPacketReceipt"
+          ],
+          "explicit_gap_notes": []
+        },
+        "PrepareAndSelectExistingConnection": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "AdvertisedIdleTimeout",
+            "Clock",
+            "ConnectionEndpoints",
+            "ConnectionUsable",
+            "LastPacketReceipt",
+            "PendingQueryRoute"
+          ],
+          "explicit_gap_notes": []
+        },
+        "PrepareAndSelectReplacementConnection": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "AdvertisedIdleTimeout",
+            "Clock",
+            "ConnectionEndpoints",
+            "ConnectionUsable",
+            "LastPacketReceipt",
+            "PendingQueryRoute"
+          ],
+          "explicit_gap_notes": []
+        },
+        "RecordReplacementEstablished": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ConnectionEndpoints",
+            "ConnectionUsable",
+            "OutstandingQueryCount",
+            "PendingQueryRoute"
+          ],
+          "explicit_gap_notes": [
+            "Handshake initiation, failures, retries, advertisement exchange and the peer's local usability are not modeled by this success-observation rule."
+          ]
+        },
+        "SendRoutedQuery": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ConnectionEndpoints",
+            "ConnectionUsable",
+            "InProgressOn",
+            "OutstandingQueryCount",
+            "PendingQueryRoute",
+            "TransactionQuery"
+          ],
+          "explicit_gap_notes": [
+            "This is a sender-side projection. C1 has a submission identity but no DNS payload or query message, so this rule does not supply an in-flight query, receipt or delivery. Normal transaction completion and its registry update are outside the supplied mechanisms."
+          ]
+        },
+        "ChooseEarlyDiscard": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ConnectionEndpoints",
+            "ConnectionUsable",
+            "DiscardIntent"
+          ],
+          "explicit_gap_notes": []
+        },
+        "DiscardLocally": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ConnectionUsable",
+            "DiscardIntent"
+          ],
+          "explicit_gap_notes": []
+        },
+        "DiscardWithExplicitClose": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ConnectionUsable",
+            "DiscardIntent"
+          ],
+          "explicit_gap_notes": []
+        },
+        "CloseForOtherReason": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ConnectionEndpoints",
+            "ConnectionUsable"
+          ],
+          "explicit_gap_notes": []
+        },
+        "ReportConnectionFailure": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ConnectionEndpoints",
+            "ConnectionUsable"
+          ],
+          "explicit_gap_notes": []
+        },
+        "AbandonTransactionAfterFailure": {
+          "unknown_components": [
+            "G"
+          ],
+          "direct_checks": [
+            "G is unknown"
+          ],
+          "carrier_uses": [
+            "InProgressOn",
+            "OutstandingQueryCount",
+            "TransactionQuery"
+          ],
+          "explicit_gap_notes": [
+            "No persistent failure-specific handoff identifies the eligible exchanges or enables their cleanup. Missing usability cannot serve as that guard because discard and other closure also remove it. The rule is not executable until that mechanism is supplied; the MUST does not provide it or guarantee scheduling."
+          ]
+        }
+      },
+      "carrier_flow": {
+        "ConnectionEndpoints": {
+          "produce": [
+            "RecordReplacementEstablished"
+          ],
+          "consume": [],
+          "match": [
+            "RecordFirstServerPacketReceipt",
+            "RecordLaterServerPacketReceipt",
+            "SampleIdleTime",
+            "PrepareAndSelectExistingConnection",
+            "PrepareAndSelectReplacementConnection",
+            "SendRoutedQuery",
+            "ChooseEarlyDiscard",
+            "CloseForOtherReason",
+            "ReportConnectionFailure"
+          ]
+        },
+        "ConnectionUsable": {
+          "produce": [
+            "RecordReplacementEstablished"
+          ],
+          "consume": [
+            "DiscardLocally",
+            "DiscardWithExplicitClose",
+            "CloseForOtherReason",
+            "ReportConnectionFailure"
+          ],
+          "match": [
+            "SampleIdleTime",
+            "PrepareAndSelectExistingConnection",
+            "PrepareAndSelectReplacementConnection",
+            "SendRoutedQuery",
+            "ChooseEarlyDiscard",
+            "DiscardLocally",
+            "DiscardWithExplicitClose",
+            "CloseForOtherReason",
+            "ReportConnectionFailure"
+          ]
+        },
+        "AdvertisedIdleTimeout": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "PrepareAndSelectExistingConnection",
+            "PrepareAndSelectReplacementConnection"
+          ]
+        },
+        "Clock": {
+          "produce": [
+            "AdvanceClock"
+          ],
+          "consume": [
+            "AdvanceClock"
+          ],
+          "match": [
+            "AdvanceClock",
+            "RecordFirstServerPacketReceipt",
+            "RecordLaterServerPacketReceipt",
+            "SampleIdleTime",
+            "PrepareAndSelectExistingConnection",
+            "PrepareAndSelectReplacementConnection"
+          ]
+        },
+        "LastPacketReceipt": {
+          "produce": [
+            "RecordFirstServerPacketReceipt",
+            "RecordLaterServerPacketReceipt"
+          ],
+          "consume": [
+            "RecordLaterServerPacketReceipt"
+          ],
+          "match": [
+            "RecordLaterServerPacketReceipt",
+            "SampleIdleTime",
+            "PrepareAndSelectExistingConnection",
+            "PrepareAndSelectReplacementConnection"
+          ]
+        },
+        "PendingQueryRoute": {
+          "produce": [
+            "PrepareAndSelectExistingConnection",
+            "PrepareAndSelectReplacementConnection"
+          ],
+          "consume": [
+            "SendRoutedQuery"
+          ],
+          "match": [
+            "RecordReplacementEstablished",
+            "SendRoutedQuery"
+          ]
+        },
+        "DiscardIntent": {
+          "produce": [
+            "ChooseEarlyDiscard"
+          ],
+          "consume": [
+            "DiscardLocally",
+            "DiscardWithExplicitClose"
+          ],
+          "match": [
+            "DiscardLocally",
+            "DiscardWithExplicitClose"
+          ]
+        },
+        "TransactionQuery": {
+          "produce": [
+            "SendRoutedQuery"
+          ],
+          "consume": [],
+          "match": [
+            "AbandonTransactionAfterFailure"
+          ]
+        },
+        "InProgressOn": {
+          "produce": [
+            "SendRoutedQuery"
+          ],
+          "consume": [
+            "AbandonTransactionAfterFailure"
+          ],
+          "match": [
+            "AbandonTransactionAfterFailure"
+          ]
+        },
+        "OutstandingQueryCount": {
+          "produce": [
+            "RecordReplacementEstablished",
+            "SendRoutedQuery",
+            "AbandonTransactionAfterFailure"
+          ],
+          "consume": [
+            "SendRoutedQuery",
+            "AbandonTransactionAfterFailure"
+          ],
+          "match": [
+            "SendRoutedQuery",
+            "AbandonTransactionAfterFailure"
+          ]
+        }
+      },
+      "between_rule_handoffs": [
+        "ConnectionEndpoints",
+        "ConnectionUsable",
+        "Clock",
+        "LastPacketReceipt",
+        "PendingQueryRoute",
+        "DiscardIntent",
+        "TransactionQuery",
+        "InProgressOn",
+        "OutstandingQueryCount"
+      ]
+    },
+    {
+      "arm": "enhanced-2",
+      "section": "4.5",
+      "generation": {
+        "section": "4.5",
+        "source_run": 8,
+        "provider": "openai",
+        "model": "gpt-6.2-sol",
+        "status": "constructed",
+        "modeling_ready": 0
+      },
+      "returned_stages": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "prompt_sha256": {
+        "C1": "12b1bf28a3739c12a108f38f7293143d0eb2440d4fda4b40b45c23158260343a",
+        "C2": "35252ac88ddccac94767ed444a81a995cd9ca8b4c7c81f195bca09cc917de7d8",
+        "C3": "8bdb1cf92755e5f229080724a96dc230df3fbb68f1914fd3bd44ecc0e84065c2"
+      },
+      "s2_sha256": "97764852cf9bb374871651dca2c59c0eea76a71ca1021b79fe2c91253867d208",
+      "input": {
+        "units": 3,
+        "anchors": 8,
+        "mapping_targets": 92
+      },
+      "proposed_definition_kinds": {
+        "sort": 13,
+        "constructor": 13,
+        "fact": 10,
+        "event": 10,
+        "function": 1,
+        "message": 1
+      },
+      "accepted_c1": {
+        "resolved_mapping_targets": 92,
+        "mapping_targets": 92,
+        "binding_gaps": {},
+        "definition_count": 48,
+        "declaration_count": 8,
+        "carriers": {
+          "AssessmentContent": "fact",
+          "ServerMechanismSupport": "fact",
+          "TransactionRequest": "fact",
+          "RequestData": "fact",
+          "TransactionCarriedOn": "fact",
+          "InFlightEarlyRequest": "message",
+          "PendingEarlyTransaction": "fact",
+          "TlsFinishedSent": "fact",
+          "TlsPeerFinishedVerified": "fact",
+          "TlsCompletionReportedLocally": "fact",
+          "LocallyClosedConnection": "fact"
+        },
+        "carriers_outside_source_terms": [
+          "InFlightEarlyRequest",
+          "PendingEarlyTransaction",
+          "TlsCompletionReportedLocally",
+          "LocallyClosedConnection"
+        ],
+        "support_carrier_source_handles_in_meaning_or_assumption": {
+          "InFlightEarlyRequest": [
+            "u1.e0",
+            "u1.n19",
+            "u2.e0",
+            "u2.n35"
+          ],
+          "PendingEarlyTransaction": [
+            "u2.e2",
+            "u2.n57",
+            "u2.n61"
+          ],
+          "TlsCompletionReportedLocally": [
+            "u2.n57",
+            "u2.n61",
+            "u2.n64"
+          ],
+          "LocallyClosedConnection": [
+            "u2.e10",
+            "u2.n84"
+          ]
+        },
+        "notes": {
+          "assumption": 5,
+          "gap": 2,
+          "verification_input": 6,
+          "depends_on": 2
+        }
+      },
+      "accepted_c2": true,
+      "proposed_rules": {
+        "SendEarlyRequest": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "InFlightEarlyRequest",
+            "RequestData",
+            "TransactionCarriedOn",
+            "TransactionRequest"
+          ],
+          "explicit_gap_notes": []
+        },
+        "QueueReceivedEarlyRequest": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "InFlightEarlyRequest",
+            "LocallyClosedConnection",
+            "PendingEarlyTransaction",
+            "RequestData",
+            "ServerMechanismSupport",
+            "TransactionCarriedOn",
+            "TransactionRequest"
+          ],
+          "explicit_gap_notes": []
+        },
+        "RefuseReceivedEarlyRequest": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "InFlightEarlyRequest",
+            "LocallyClosedConnection",
+            "RequestData",
+            "ServerMechanismSupport",
+            "TransactionCarriedOn",
+            "TransactionRequest"
+          ],
+          "explicit_gap_notes": [
+            "Only reply emission is modeled. Reply transport and peer receipt are outside the supplied mechanism; the absence of a produced reply message here does not assert loss."
+          ]
+        },
+        "CloseOnReceivedEarlyRequest": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "InFlightEarlyRequest",
+            "LocallyClosedConnection",
+            "RequestData",
+            "ServerMechanismSupport",
+            "TransactionCarriedOn",
+            "TransactionRequest"
+          ],
+          "explicit_gap_notes": [
+            "Peer notification, other close causes, transport teardown, and the eventual disposition of other pending transactions and in-flight requests on this connection are not supplied. Their retention in this fragment is not a claim about teardown behavior."
+          ]
+        },
+        "ReportServerTlsCompletion": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "TlsCompletionReportedLocally",
+            "TlsFinishedSent",
+            "TlsPeerFinishedVerified"
+          ],
+          "explicit_gap_notes": []
+        },
+        "ProcessQueuedEarlyRequest": {
+          "unknown_components": [],
+          "direct_checks": [
+            "u2.n64: invalid rule use: u2.n64: term at /M/1 differs from its C1 interpretation"
+          ],
+          "carrier_uses": [
+            "LocallyClosedConnection",
+            "PendingEarlyTransaction",
+            "RequestData",
+            "TlsCompletionReportedLocally",
+            "TransactionRequest"
+          ],
+          "explicit_gap_notes": []
+        }
+      },
+      "carrier_flow": {
+        "AssessmentContent": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "ServerMechanismSupport": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "QueueReceivedEarlyRequest",
+            "RefuseReceivedEarlyRequest",
+            "CloseOnReceivedEarlyRequest"
+          ]
+        },
+        "TransactionRequest": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "SendEarlyRequest",
+            "QueueReceivedEarlyRequest",
+            "RefuseReceivedEarlyRequest",
+            "CloseOnReceivedEarlyRequest",
+            "ProcessQueuedEarlyRequest"
+          ]
+        },
+        "RequestData": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "SendEarlyRequest",
+            "QueueReceivedEarlyRequest",
+            "RefuseReceivedEarlyRequest",
+            "CloseOnReceivedEarlyRequest",
+            "ProcessQueuedEarlyRequest"
+          ]
+        },
+        "TransactionCarriedOn": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "SendEarlyRequest",
+            "QueueReceivedEarlyRequest",
+            "RefuseReceivedEarlyRequest",
+            "CloseOnReceivedEarlyRequest"
+          ]
+        },
+        "InFlightEarlyRequest": {
+          "produce": [
+            "SendEarlyRequest"
+          ],
+          "consume": [
+            "QueueReceivedEarlyRequest",
+            "RefuseReceivedEarlyRequest",
+            "CloseOnReceivedEarlyRequest"
+          ],
+          "match": [
+            "QueueReceivedEarlyRequest",
+            "RefuseReceivedEarlyRequest",
+            "CloseOnReceivedEarlyRequest"
+          ]
+        },
+        "PendingEarlyTransaction": {
+          "produce": [
+            "QueueReceivedEarlyRequest"
+          ],
+          "consume": [
+            "ProcessQueuedEarlyRequest"
+          ],
+          "match": [
+            "ProcessQueuedEarlyRequest"
+          ]
+        },
+        "TlsFinishedSent": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "ReportServerTlsCompletion"
+          ]
+        },
+        "TlsPeerFinishedVerified": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "ReportServerTlsCompletion"
+          ]
+        },
+        "TlsCompletionReportedLocally": {
+          "produce": [
+            "ReportServerTlsCompletion"
+          ],
+          "consume": [],
+          "match": [
+            "ProcessQueuedEarlyRequest"
+          ]
+        },
+        "LocallyClosedConnection": {
+          "produce": [
+            "CloseOnReceivedEarlyRequest"
+          ],
+          "consume": [],
+          "match": []
+        }
+      },
+      "between_rule_handoffs": [
+        "InFlightEarlyRequest",
+        "PendingEarlyTransaction",
+        "TlsCompletionReportedLocally"
+      ],
+      "delivered": {
+        "rules": 6,
+        "executable_rules": [
+          "SendEarlyRequest",
+          "QueueReceivedEarlyRequest",
+          "ReportServerTlsCompletion"
+        ],
+        "carriers_with_executable_producer_and_matcher": [
+          "InFlightEarlyRequest"
+        ],
+        "ready_units": 0,
+        "ready_anchors": 0
+      }
+    },
+    {
+      "arm": "enhanced-2",
+      "section": "5.7",
+      "generation": {
+        "section": "5.7",
+        "source_run": 18,
+        "provider": "openai",
+        "model": "gpt-6.2-sol",
+        "status": "blocked",
+        "stage": "assembly",
+        "reason": "assembly: u2: unreachable local criteria ['u2.n20', 'u2.n39', 'u2.n43', 'u2.n60']"
+      },
+      "returned_stages": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "prompt_sha256": {
+        "C1": "66eee6558397951a1bc10054ba71b28333ff38e57f5c4e4134eda3264bd915a7",
+        "C2": "67fc3cfc84a720dc9493c6e9228ea763f6d304230444e90151e0b888a376d7e1",
+        "C3": "bf1a413acf8e52cb4ae2decd004c7b0ab186919455780719151ede8832adb26e"
+      },
+      "s2_sha256": "0586087d1f2e6e4f283b79fba670dcd8438e0686139e526a07c14395b0f6ff14",
+      "input": {
+        "units": 3,
+        "anchors": 4,
+        "mapping_targets": 39
+      },
+      "proposed_definition_kinds": {
+        "sort": 8,
+        "fact": 10,
+        "event": 7,
+        "message": 2
+      },
+      "accepted_c1": {
+        "resolved_mapping_targets": 28,
+        "mapping_targets": 39,
+        "binding_gaps": {
+          "u0.n2": "Capability to handle concurrent IXFR requests is not an individual occurrence or a stored capability bit. Its assessment needs scenario evidence of overlap.",
+          "u0.n4": "The source names aggregate handling, not a single request occurrence. Use distinct TransferBeingHandled records for IXFR requests of the same server and connection to expose overlap; the source supplies no individual request arguments for a direct binding.",
+          "u1.n2": "Capability to handle concurrent AXFR requests is not an individual occurrence or a stored capability bit. Its assessment needs scenario evidence of overlap.",
+          "u1.n4": "The source names aggregate handling, not a single request occurrence. Use distinct TransferBeingHandled records for AXFR requests of the same server and connection to expose overlap; the source supplies no individual request arguments for a direct binding.",
+          "u2.n10": "Use of one connection is a collection-wide comparison of actual member sends to the primary, not a group send or a persistent connection-allocation decision. RequestMember and SendTransferRequest expose the underlying observations.",
+          "u2.n16": "Parallel sending is a pattern of individual queue and send occurrences, with no dependency on a preceding response receipt. There is no single collection-wide send occurrence to bind.",
+          "u2.n20": "The timing phrase refers to each member's QueueTransferRequest occurrence relative to its SendTransferRequest occurrence. The collection argument does not identify one queue occurrence.",
+          "u2.n32": "The next-query relation refers to the relative position of sends on the named connection, not an intrinsic request field or an order on collection membership. SendTransferRequest exposes the identities and connection needed to compare those sends.",
+          "u2.n37": "This expression refers to deferring a send until a receipt. Send and receipt events expose their order, but order alone does not identify a wait dependency. The source does not describe a scheduler decision or wait-state mechanism.",
+          "u2.n56": "The send binding represents only the transmission component. The full as-soon-as expression relates that send to the separate availability occurrence at u2.n60; it is not a single event.",
+          "u2.n63": "Intermingling is a permitted pattern across sends on distinct response streams, not an atomic send of a stream collection. SendTransferResponse with ResponseStreamAssignment and ResponseStreamMember exposes the pattern at response granularity."
+        },
+        "definition_count": 27,
+        "declaration_count": 14,
+        "carriers": {
+          "RequestType": "fact",
+          "RequestsTo": "fact",
+          "RequestMember": "fact",
+          "ResponseStreamsFor": "fact",
+          "ResponseStreamMember": "fact",
+          "ResponseOf": "fact",
+          "ResponseStreamAssignment": "fact",
+          "QueuedTransferRequest": "fact",
+          "TransferRequestInFlight": "message",
+          "TransferBeingHandled": "fact",
+          "AvailableTransferResponse": "fact",
+          "TransferResponseInFlight": "message"
+        },
+        "carriers_outside_source_terms": [
+          "RequestType",
+          "ResponseStreamMember",
+          "ResponseStreamAssignment",
+          "QueuedTransferRequest",
+          "TransferRequestInFlight",
+          "TransferBeingHandled",
+          "AvailableTransferResponse",
+          "TransferResponseInFlight"
+        ],
+        "support_carrier_source_handles_in_meaning_or_assumption": {
+          "RequestType": [
+            "u0.e0",
+            "u0.n7",
+            "u1.e0",
+            "u1.n7",
+            "u2.e1"
+          ],
+          "ResponseStreamMember": [
+            "u2.n63"
+          ],
+          "ResponseStreamAssignment": [
+            "u2.e3",
+            "u2.e4",
+            "u2.e5"
+          ],
+          "QueuedTransferRequest": [
+            "u2.e2",
+            "u2.n20"
+          ],
+          "TransferRequestInFlight": [
+            "u0.n4",
+            "u1.n4",
+            "u2.n43"
+          ],
+          "TransferBeingHandled": [
+            "u0.e0",
+            "u1.e0"
+          ],
+          "AvailableTransferResponse": [
+            "u2.e3",
+            "u2.n60"
+          ],
+          "TransferResponseInFlight": [
+            "u2.n39",
+            "u2.n56"
+          ]
+        },
+        "notes": {
+          "assumption": 8,
+          "verification_input": 3,
+          "depends_on": 1
+        }
+      },
+      "accepted_c2": true,
+      "proposed_rules": {
+        "QueueRequest": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "QueuedTransferRequest",
+            "RequestType"
+          ],
+          "explicit_gap_notes": []
+        },
+        "SendRequest": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "QueuedTransferRequest",
+            "TransferRequestInFlight"
+          ],
+          "explicit_gap_notes": []
+        },
+        "BeginHandling": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "TransferBeingHandled",
+            "TransferRequestInFlight"
+          ],
+          "explicit_gap_notes": []
+        },
+        "EndHandling": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "TransferBeingHandled"
+          ],
+          "explicit_gap_notes": []
+        },
+        "MakeResponseAvailable": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "AvailableTransferResponse",
+            "ResponseOf",
+            "ResponseStreamAssignment",
+            "TransferBeingHandled"
+          ],
+          "explicit_gap_notes": []
+        },
+        "SendResponse": {
+          "unknown_components": [],
+          "direct_checks": [
+            "u2.n56: invalid rule use: u2.n56: missing source/parameter correspondence"
+          ],
+          "carrier_uses": [
+            "AvailableTransferResponse",
+            "ResponseOf",
+            "ResponseStreamAssignment",
+            "TransferResponseInFlight"
+          ],
+          "explicit_gap_notes": []
+        },
+        "ReceiveResponse": {
+          "unknown_components": [],
+          "direct_checks": [],
+          "carrier_uses": [
+            "ResponseOf",
+            "ResponseStreamAssignment",
+            "TransferResponseInFlight"
+          ],
+          "explicit_gap_notes": []
+        }
+      },
+      "carrier_flow": {
+        "RequestType": {
+          "produce": [],
+          "consume": [],
+          "match": [
+            "QueueRequest"
+          ]
+        },
+        "RequestsTo": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "RequestMember": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "ResponseStreamsFor": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "ResponseStreamMember": {
+          "produce": [],
+          "consume": [],
+          "match": []
+        },
+        "ResponseOf": {
+          "produce": [
+            "MakeResponseAvailable"
+          ],
+          "consume": [],
+          "match": [
+            "SendResponse",
+            "ReceiveResponse"
+          ]
+        },
+        "ResponseStreamAssignment": {
+          "produce": [
+            "MakeResponseAvailable"
+          ],
+          "consume": [],
+          "match": [
+            "SendResponse",
+            "ReceiveResponse"
+          ]
+        },
+        "QueuedTransferRequest": {
+          "produce": [
+            "QueueRequest"
+          ],
+          "consume": [
+            "SendRequest"
+          ],
+          "match": [
+            "SendRequest"
+          ]
+        },
+        "TransferRequestInFlight": {
+          "produce": [
+            "SendRequest"
+          ],
+          "consume": [
+            "BeginHandling"
+          ],
+          "match": [
+            "BeginHandling"
+          ]
+        },
+        "TransferBeingHandled": {
+          "produce": [
+            "BeginHandling"
+          ],
+          "consume": [
+            "EndHandling"
+          ],
+          "match": [
+            "EndHandling",
+            "MakeResponseAvailable"
+          ]
+        },
+        "AvailableTransferResponse": {
+          "produce": [
+            "MakeResponseAvailable"
+          ],
+          "consume": [
+            "SendResponse"
+          ],
+          "match": [
+            "SendResponse"
+          ]
+        },
+        "TransferResponseInFlight": {
+          "produce": [
+            "SendResponse"
+          ],
+          "consume": [
+            "ReceiveResponse"
+          ],
+          "match": [
+            "ReceiveResponse"
+          ]
+        }
+      },
+      "between_rule_handoffs": [
+        "ResponseOf",
+        "ResponseStreamAssignment",
+        "QueuedTransferRequest",
+        "TransferRequestInFlight",
+        "TransferBeingHandled",
+        "AvailableTransferResponse",
+        "TransferResponseInFlight"
+      ]
+    }
+  ]
+}

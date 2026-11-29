@@ -1,0 +1,38 @@
+{
+  "symbols": {
+    "DnsMessage": "f0",
+    "QuicConnection": "f1",
+    "Transport": "f2",
+    "DoQ": "f3",
+    "Protocol": "f4",
+    "TransportProtocol": "f5",
+    "DnsHeader": "f6",
+    "SendDnsQuery": "f7",
+    "ForwardDnsMessage": "f8",
+    "MessageIdRules": "f9",
+    "RulesOfProtocol": "f10",
+    "MessageIdGenerated": "f11"
+  },
+  "atoms": [
+    {
+      "sort": "DnsMessage",
+      "value": "query1",
+      "maude": "a0"
+    },
+    {
+      "sort": "QuicConnection",
+      "value": "connection1",
+      "maude": "a1"
+    },
+    {
+      "sort": "Transport",
+      "value": "other",
+      "maude": "a2"
+    }
+  ],
+  "rules": {
+    "r0": "ObserveQuerySend",
+    "r1": "ObserveForwardFromDoQ",
+    "r2": "ObserveForwardToDoQ"
+  }
+}

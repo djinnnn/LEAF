@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate a saved S3 executable IR (S4 A -> B only)."""
+"""Verify a saved s3-model/v1 scenario or validate a historical finite IR."""
 import argparse
 import json
 from pathlib import Path
@@ -7,6 +7,7 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 for folder in ("src/s3", "src/formal-synthesis"):
     sys.path.insert(0, str(ROOT / folder))
 
@@ -34,10 +35,36 @@ def output_path(path, run_kind):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("s3_ir", type=Path, help="Saved S3 composition.json; no transition graph needed")
-    parser.add_argument("--run-kind", choices=("test", "development", "experiment"), required=True)
+    parser.add_argument("--run-kind", choices=("test", "development", "experiment"))
+    parser.add_argument("--scenario-file", type=Path, help="Concrete s4-scenario/v1 for a saved s3-model/v1")
+    parser.add_argument("--maude", default="maude")
+    parser.add_argument("--timeout", type=int, default=60)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--expected-sha256", help="Optional expected SHA-256 of the exact input file bytes")
     args = parser.parse_args(argv)
+    if args.scenario_file:
+        from model_checks import verify_saved
+        output = args.output_dir
+        if output.exists():
+            parser.error("output directory already exists")
+        output.mkdir(parents=True)
+        try:
+            raw = args.s3_ir.read_bytes()
+            if args.expected_sha256 and digest(raw) != args.expected_sha256:
+                raise ValueError("input differs from expected snapshot")
+            if args.timeout <= 0:
+                raise ValueError("timeout must be positive")
+            scenario = args.scenario_file.read_bytes()
+            report = verify_saved(json.loads(raw), json.loads(scenario), output,
+                                  maude=args.maude, timeout=args.timeout)
+            report.update(model_sha256=digest(raw), scenario_sha256=digest(scenario))
+        except (ValueError, OSError, KeyError, IndexError, TypeError, RecursionError) as exc:
+            report = {"status": "blocked", "reason": str(exc)}
+        (output / "verification.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+        print(json.dumps({"status": report["status"], "report": str(output / "verification.json")}))
+        return int(report["status"] != "executed")
+    if not args.run_kind:
+        parser.error("s3-model/v1 requires --scenario-file; historical input validation requires --run-kind")
     try:
         output = output_path(args.output_dir, args.run_kind)
     except ValueError as exc:

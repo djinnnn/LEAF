@@ -15,12 +15,12 @@
 
 ## 统一 S3 入口
 
-`scripts/run_s3.py` 串联现有输入加载、关系提议、契约组合、有限图执行及检查。默认处理输入文件中**全部已接受导出的要求**，同时记录上游未通过项。不会将 `units/` 中未被接受的候选纳入执行。当前提议请求仍一次提交整个输入，没有自动分批。
+`scripts/s3/run_s3_baseline.py` 串联现有输入加载、关系提议、契约组合、有限图执行及检查。默认处理输入文件中**全部已接受导出的要求**，同时记录上游未通过项。不会将 `units/` 中未被接受的候选纳入执行。当前提议请求仍一次提交整个输入，没有自动分批。
 
 以下命令在仓库根目录运行。真实 API 由用户调用，输出目录必须不存在：
 
 ```bash
-python3 -B scripts/run_s3.py \
+python3 -B scripts/s3/run_s3_baseline.py \
   output/experiments/rfc9250-20261022-001/s2/result-resumed-1.json \
   --config src/llm/llm.toml --env-file .env \
   --strategy relations_first --max-repairs 1 \
@@ -34,7 +34,7 @@ python3 -B scripts/run_s3.py \
 契约补齐后，可复用上次提议继续运行，不重复调用 API，不覆盖原结果：
 
 ```bash
-python3 -B scripts/run_s3.py \
+python3 -B scripts/s3/run_s3_baseline.py \
   output/experiments/rfc9250-20261022-001/s2/result-resumed-1.json \
   --proposal output/experiments/rfc9250-20261022-001/s3/run-001/proposal.json \
   --contract-profile /path/to/profile.json \

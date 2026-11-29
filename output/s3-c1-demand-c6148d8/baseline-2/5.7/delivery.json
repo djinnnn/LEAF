@@ -1,0 +1,3237 @@
+{
+  "stage": "S3",
+  "status": "constructed",
+  "model": {
+    "schema_version": "s3-model/v1",
+    "document_id": "RFC9250",
+    "sources": {
+      "u0": {
+        "section_id": "RFC9250:section-5.7",
+        "unit_pointer": "/runs/0/candidate/semantic_units/0",
+        "unit": {
+          "requirement": {
+            "kind": "scope",
+            "bindings": {
+              "server": "DoQ server",
+              "connection": "QUIC connection"
+            },
+            "context": [],
+            "body": {
+              "kind": "op",
+              "name": "norm",
+              "anchor_id": "RFC9250:section-5.7-2.1:A1",
+              "args": {
+                "body": {
+                  "kind": "call",
+                  "name": "can",
+                  "args": {
+                    "agent": {
+                      "kind": "ref",
+                      "name": "server"
+                    },
+                    "action": {
+                      "kind": "call",
+                      "name": "handle_concurrently",
+                      "args": {
+                        "agent": {
+                          "kind": "ref",
+                          "name": "server"
+                        },
+                        "request_type": {
+                          "kind": "value",
+                          "value": "IXFR"
+                        },
+                        "request_quantity": {
+                          "kind": "value",
+                          "value": "multiple"
+                        },
+                        "connection": {
+                          "kind": "ref",
+                          "name": "connection"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "evidence": [
+            {
+              "path": "/requirement",
+              "source_id": "RFC9250:section-5.7-2.1",
+              "quote": "DoQ servers MUST be able to handle multiple concurrent IXFR requests on a single QUIC connection."
+            }
+          ],
+          "issues": []
+        },
+        "norm_bindings": [
+          {
+            "unit_pointer": "/runs/0/candidate/semantic_units/0",
+            "norm_pointer": "/requirement/body",
+            "anchor": {
+              "id": "RFC9250:section-5.7-2.1:A1",
+              "block_id": "RFC9250:section-5.7-2.1",
+              "keyword": "MUST",
+              "start_offset": 12,
+              "end_offset": 16
+            }
+          }
+        ],
+        "locations": {
+          "u0.v0": "/requirement/bindings/server",
+          "u0.v1": "/requirement/bindings/connection",
+          "u0.n0": "/requirement",
+          "u0.n1": "/requirement/body",
+          "u0.n2": "/requirement/body/args/body",
+          "u0.n3": "/requirement/body/args/body/args/agent",
+          "u0.n4": "/requirement/body/args/body/args/action",
+          "u0.n5": "/requirement/body/args/body/args/action/args/agent",
+          "u0.n6": "/requirement/body/args/body/args/action/args/request_type",
+          "u0.n7": "/requirement/body/args/body/args/action/args/request_quantity",
+          "u0.n8": "/requirement/body/args/body/args/action/args/connection",
+          "u0.e0": "/evidence/0"
+        }
+      },
+      "u1": {
+        "section_id": "RFC9250:section-5.7",
+        "unit_pointer": "/runs/0/candidate/semantic_units/1",
+        "unit": {
+          "requirement": {
+            "kind": "scope",
+            "bindings": {
+              "server": "DoQ server",
+              "connection": "QUIC connection"
+            },
+            "context": [],
+            "body": {
+              "kind": "op",
+              "name": "norm",
+              "anchor_id": "RFC9250:section-5.7-2.2:A1",
+              "args": {
+                "body": {
+                  "kind": "call",
+                  "name": "can",
+                  "args": {
+                    "agent": {
+                      "kind": "ref",
+                      "name": "server"
+                    },
+                    "action": {
+                      "kind": "call",
+                      "name": "handle_concurrently",
+                      "args": {
+                        "agent": {
+                          "kind": "ref",
+                          "name": "server"
+                        },
+                        "request_type": {
+                          "kind": "value",
+                          "value": "AXFR"
+                        },
+                        "request_quantity": {
+                          "kind": "value",
+                          "value": "multiple"
+                        },
+                        "connection": {
+                          "kind": "ref",
+                          "name": "connection"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "evidence": [
+            {
+              "path": "/requirement",
+              "source_id": "RFC9250:section-5.7-2.2",
+              "quote": "DoQ servers MUST be able to handle multiple concurrent AXFR requests on a single QUIC connection."
+            }
+          ],
+          "issues": []
+        },
+        "norm_bindings": [
+          {
+            "unit_pointer": "/runs/0/candidate/semantic_units/1",
+            "norm_pointer": "/requirement/body",
+            "anchor": {
+              "id": "RFC9250:section-5.7-2.2:A1",
+              "block_id": "RFC9250:section-5.7-2.2",
+              "keyword": "MUST",
+              "start_offset": 12,
+              "end_offset": 16
+            }
+          }
+        ],
+        "locations": {
+          "u1.v0": "/requirement/bindings/server",
+          "u1.v1": "/requirement/bindings/connection",
+          "u1.n0": "/requirement",
+          "u1.n1": "/requirement/body",
+          "u1.n2": "/requirement/body/args/body",
+          "u1.n3": "/requirement/body/args/body/args/agent",
+          "u1.n4": "/requirement/body/args/body/args/action",
+          "u1.n5": "/requirement/body/args/body/args/action/args/agent",
+          "u1.n6": "/requirement/body/args/body/args/action/args/request_type",
+          "u1.n7": "/requirement/body/args/body/args/action/args/request_quantity",
+          "u1.n8": "/requirement/body/args/body/args/action/args/connection",
+          "u1.e0": "/evidence/0"
+        }
+      },
+      "u2": {
+        "section_id": "RFC9250:section-5.7",
+        "unit_pointer": "/runs/0/candidate/semantic_units/2",
+        "unit": {
+          "requirement": {
+            "kind": "scope",
+            "bindings": {
+              "implementation": "DoQ implementation",
+              "connection": "QUIC connection",
+              "primary": "primary",
+              "requests": "collection of AXFR and IXFR requests",
+              "response_streams": "collection of response streams"
+            },
+            "context": [
+              {
+                "kind": "call",
+                "name": "requests_to",
+                "args": {
+                  "requests": {
+                    "kind": "ref",
+                    "name": "requests"
+                  },
+                  "destination": {
+                    "kind": "ref",
+                    "name": "primary"
+                  }
+                }
+              },
+              {
+                "kind": "call",
+                "name": "response_streams_for",
+                "args": {
+                  "streams": {
+                    "kind": "ref",
+                    "name": "response_streams"
+                  },
+                  "requests": {
+                    "kind": "ref",
+                    "name": "requests"
+                  }
+                }
+              }
+            ],
+            "body": {
+              "kind": "op",
+              "name": "all",
+              "args": {
+                "items": [
+                  {
+                    "kind": "op",
+                    "name": "norm",
+                    "anchor_id": "RFC9250:section-5.7-2.3:A1",
+                    "args": {
+                      "body": {
+                        "kind": "op",
+                        "name": "all",
+                        "args": {
+                          "items": [
+                            {
+                              "kind": "call",
+                              "name": "use_same_connection",
+                              "args": {
+                                "agent": {
+                                  "kind": "ref",
+                                  "name": "implementation"
+                                },
+                                "connection": {
+                                  "kind": "ref",
+                                  "name": "connection"
+                                },
+                                "requests": {
+                                  "kind": "ref",
+                                  "name": "requests"
+                                },
+                                "destination": {
+                                  "kind": "ref",
+                                  "name": "primary"
+                                }
+                              }
+                            },
+                            {
+                              "kind": "op",
+                              "name": "all",
+                              "args": {
+                                "items": [
+                                  {
+                                    "kind": "call",
+                                    "name": "send_in_parallel",
+                                    "args": {
+                                      "agent": {
+                                        "kind": "ref",
+                                        "name": "implementation"
+                                      },
+                                      "requests": {
+                                        "kind": "ref",
+                                        "name": "requests"
+                                      },
+                                      "connection": {
+                                        "kind": "ref",
+                                        "name": "connection"
+                                      },
+                                      "timing": {
+                                        "kind": "call",
+                                        "name": "as_soon_as_queued",
+                                        "args": {
+                                          "requests": {
+                                            "kind": "ref",
+                                            "name": "requests"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "kind": "scope",
+                                    "bindings": {
+                                      "preceding_request": "AXFR or IXFR request",
+                                      "next_query": "AXFR or IXFR query",
+                                      "awaited_response": "response"
+                                    },
+                                    "context": [
+                                      {
+                                        "kind": "call",
+                                        "name": "member_of",
+                                        "args": {
+                                          "member": {
+                                            "kind": "ref",
+                                            "name": "preceding_request"
+                                          },
+                                          "collection": {
+                                            "kind": "ref",
+                                            "name": "requests"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "kind": "call",
+                                        "name": "member_of",
+                                        "args": {
+                                          "member": {
+                                            "kind": "ref",
+                                            "name": "next_query"
+                                          },
+                                          "collection": {
+                                            "kind": "ref",
+                                            "name": "requests"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "kind": "call",
+                                        "name": "response_to",
+                                        "args": {
+                                          "response": {
+                                            "kind": "ref",
+                                            "name": "awaited_response"
+                                          },
+                                          "request": {
+                                            "kind": "ref",
+                                            "name": "preceding_request"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "kind": "call",
+                                        "name": "next_query_on_connection",
+                                        "args": {
+                                          "query": {
+                                            "kind": "ref",
+                                            "name": "next_query"
+                                          },
+                                          "preceding_request": {
+                                            "kind": "ref",
+                                            "name": "preceding_request"
+                                          },
+                                          "connection": {
+                                            "kind": "ref",
+                                            "name": "connection"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "body": {
+                                      "kind": "op",
+                                      "name": "not",
+                                      "args": {
+                                        "body": {
+                                          "kind": "call",
+                                          "name": "wait",
+                                          "args": {
+                                            "agent": {
+                                              "kind": "ref",
+                                              "name": "implementation"
+                                            },
+                                            "awaited_event": {
+                                              "kind": "call",
+                                              "name": "receive",
+                                              "args": {
+                                                "agent": {
+                                                  "kind": "ref",
+                                                  "name": "implementation"
+                                                },
+                                                "message": {
+                                                  "kind": "ref",
+                                                  "name": "awaited_response"
+                                                },
+                                                "connection": {
+                                                  "kind": "ref",
+                                                  "name": "connection"
+                                                }
+                                              }
+                                            },
+                                            "before_action": {
+                                              "kind": "call",
+                                              "name": "send",
+                                              "args": {
+                                                "agent": {
+                                                  "kind": "ref",
+                                                  "name": "implementation"
+                                                },
+                                                "message": {
+                                                  "kind": "ref",
+                                                  "name": "next_query"
+                                                },
+                                                "connection": {
+                                                  "kind": "ref",
+                                                  "name": "connection"
+                                                },
+                                                "destination": {
+                                                  "kind": "ref",
+                                                  "name": "primary"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "kind": "quantify",
+                              "quantifier": "forall",
+                              "variable": {
+                                "name": "request",
+                                "concept": "AXFR or IXFR request"
+                              },
+                              "restriction": {
+                                "kind": "call",
+                                "name": "member_of",
+                                "args": {
+                                  "member": {
+                                    "kind": "ref",
+                                    "name": "request"
+                                  },
+                                  "collection": {
+                                    "kind": "ref",
+                                    "name": "requests"
+                                  }
+                                }
+                              },
+                              "body": {
+                                "kind": "quantify",
+                                "quantifier": "forall",
+                                "variable": {
+                                  "name": "response",
+                                  "concept": "response"
+                                },
+                                "restriction": {
+                                  "kind": "call",
+                                  "name": "response_to",
+                                  "args": {
+                                    "response": {
+                                      "kind": "ref",
+                                      "name": "response"
+                                    },
+                                    "request": {
+                                      "kind": "ref",
+                                      "name": "request"
+                                    }
+                                  }
+                                },
+                                "body": {
+                                  "kind": "call",
+                                  "name": "send_as_soon_as",
+                                  "args": {
+                                    "agent": {
+                                      "kind": "ref",
+                                      "name": "implementation"
+                                    },
+                                    "message": {
+                                      "kind": "ref",
+                                      "name": "response"
+                                    },
+                                    "connection": {
+                                      "kind": "ref",
+                                      "name": "connection"
+                                    },
+                                    "event": {
+                                      "kind": "call",
+                                      "name": "available",
+                                      "args": {
+                                        "response": {
+                                          "kind": "ref",
+                                          "name": "response"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "kind": "op",
+                    "name": "norm",
+                    "anchor_id": "RFC9250:section-5.7-2.3.2.3:A1",
+                    "args": {
+                      "body": {
+                        "kind": "call",
+                        "name": "send_intermingled",
+                        "args": {
+                          "agent": {
+                            "kind": "ref",
+                            "name": "implementation"
+                          },
+                          "streams": {
+                            "kind": "ref",
+                            "name": "response_streams"
+                          },
+                          "connection": {
+                            "kind": "ref",
+                            "name": "connection"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "evidence": [
+            {
+              "path": "/requirement/body/args/items/0",
+              "source_id": "RFC9250:section-5.7-2.3",
+              "quote": "DoQ implementations SHOULD"
+            },
+            {
+              "path": "/requirement",
+              "source_id": "RFC9250:section-5.7-2.3.2.1",
+              "quote": "use the same QUIC connection for both AXFR and IXFR requests to the same primary"
+            },
+            {
+              "path": "/requirement/body/args/items/0/args/body/args/items/1",
+              "source_id": "RFC9250:section-5.7-2.3.2.2",
+              "quote": "send those requests in parallel as soon as they are queued, i.e., do not wait for a response before sending the next query on the connection (this is analogous to pipelining requests on a TCP/TLS connection)"
+            },
+            {
+              "path": "/requirement/body/args/items/0/args/body/args/items/2",
+              "source_id": "RFC9250:section-5.7-2.3.2.3",
+              "quote": "send the response(s) for each request as soon as they are available"
+            },
+            {
+              "path": "/requirement/context/1",
+              "source_id": "RFC9250:section-5.7-2.3.2.3",
+              "quote": "send the response(s) for each request as soon as they are available, i.e., response streams MAY be sent intermingled"
+            },
+            {
+              "path": "/requirement/body/args/items/1",
+              "source_id": "RFC9250:section-5.7-2.3.2.3",
+              "quote": "response streams MAY be sent intermingled"
+            }
+          ],
+          "issues": []
+        },
+        "norm_bindings": [
+          {
+            "unit_pointer": "/runs/0/candidate/semantic_units/2",
+            "norm_pointer": "/requirement/body/args/items/0",
+            "anchor": {
+              "id": "RFC9250:section-5.7-2.3:A1",
+              "block_id": "RFC9250:section-5.7-2.3",
+              "keyword": "SHOULD",
+              "start_offset": 20,
+              "end_offset": 26
+            }
+          },
+          {
+            "unit_pointer": "/runs/0/candidate/semantic_units/2",
+            "norm_pointer": "/requirement/body/args/items/1",
+            "anchor": {
+              "id": "RFC9250:section-5.7-2.3.2.3:A1",
+              "block_id": "RFC9250:section-5.7-2.3.2.3",
+              "keyword": "MAY",
+              "start_offset": 92,
+              "end_offset": 95
+            }
+          }
+        ],
+        "locations": {
+          "u2.v0": "/requirement/bindings/implementation",
+          "u2.v1": "/requirement/bindings/connection",
+          "u2.v2": "/requirement/bindings/primary",
+          "u2.v3": "/requirement/bindings/requests",
+          "u2.v4": "/requirement/bindings/response_streams",
+          "u2.v5": "/requirement/body/args/items/0/args/body/args/items/1/args/items/1/bindings/preceding_request",
+          "u2.v6": "/requirement/body/args/items/0/args/body/args/items/1/args/items/1/bindings/next_query",
+          "u2.v7": "/requirement/body/args/items/0/args/body/args/items/1/args/items/1/bindings/awaited_response",
+          "u2.v8": "/requirement/body/args/items/0/args/body/args/items/2/variable",
+          "u2.v9": "/requirement/body/args/items/0/args/body/args/items/2/body/variable",
+          "u2.n0": "/requirement",
+          "u2.n1": "/requirement/context/0",
+          "u2.n2": "/requirement/context/0/args/requests",
+          "u2.n3": "/requirement/context/0/args/destination",
+          "u2.n4": "/requirement/context/1",
+          "u2.n5": "/requirement/context/1/args/streams",
+          "u2.n6": "/requirement/context/1/args/requests",
+          "u2.n7": "/requirement/body",
+          "u2.n8": "/requirement/body/args/items/0",
+          "u2.n9": "/requirement/body/args/items/0/args/body",
+          "u2.n10": "/requirement/body/args/items/0/args/body/args/items/0",
+          "u2.n11": "/requirement/body/args/items/0/args/body/args/items/0/args/agent",
+          "u2.n12": "/requirement/body/args/items/0/args/body/args/items/0/args/connection",
+          "u2.n13": "/requirement/body/args/items/0/args/body/args/items/0/args/requests",
+          "u2.n14": "/requirement/body/args/items/0/args/body/args/items/0/args/destination",
+          "u2.n15": "/requirement/body/args/items/0/args/body/args/items/1",
+          "u2.n16": "/requirement/body/args/items/0/args/body/args/items/1/args/items/0",
+          "u2.n17": "/requirement/body/args/items/0/args/body/args/items/1/args/items/0/args/agent",
+          "u2.n18": "/requirement/body/args/items/0/args/body/args/items/1/args/items/0/args/requests",
+          "u2.n19": "/requirement/body/args/items/0/args/body/args/items/1/args/items/0/args/connection",
+          "u2.n20": "/requirement/body/args/items/0/args/body/args/items/1/args/items/0/args/timing",
+          "u2.n21": "/requirement/body/args/items/0/args/body/args/items/1/args/items/0/args/timing/args/requests",
+          "u2.n22": "/requirement/body/args/items/0/args/body/args/items/1/args/items/1",
+          "u2.n23": "/requirement/body/args/items/0/args/body/args/items/1/args/items/1/context/0",
+          "u2.n24": "/requirement/body/args/items/0/args/body/args/items/1/args/items/1/context/0/args/member",
+          "u2.n25": "/requirement/body/args/items/0/args/body/args/items/1/args/items/1/context/0/args/collection",
+          "u2.n26": "/requirement/body/args/items/0/args/body/args/items/1/args/items/1/context/1",
+          "u2.n27": "/requirement/body/args/items/0/args/body/args/items/1/args/items/1/context/1/args/member",
+          "u2.n28": "/requirement/body/args/items/0/args/body/args/items/1/args/items/1/context/1/args/collection",
+          "u2.n29": "/requirement/body/args/items/0/args/body/args/items/1/args/items/1/context/2",
+          "u2.n30": "/requirement/body/args/items/0/args/body/args/items/1/args/items/1/context/2/args/response",
+          "u2.n31": "/requirement/body/args/items/0/args/body/args/items/1/args/items/1/context/2/args/request",
+          "u2.n32": "/requirement/body/args/items/0/args/body/args/items/1/args/items/1/context/3",
+          "u2.n33": "/requirement/body/args/items/0/args/body/args/items/1/args/items/1/context/3/args/query",
+          "u2.n34": "/requirement/body/args/items/0/args/body/args/items/1/args/items/1/context/3/args/preceding_request",
+          "u2.n35": "/requirement/body/args/items/0/args/body/args/items/1/args/items/1/context/3/args/connection",
+          "u2.n36": "/requirement/body/args/items/0/args/body/args/items/1/args/items/1/body",
+          "u2.n37": "/requirement/body/args/items/0/args/body/args/items/1/args/items/1/body/args/body",
+          "u2.n38": "/requirement/body/args/items/0/args/body/args/items/1/args/items/1/body/args/body/args/agent",
+          "u2.n39": "/requirement/body/args/items/0/args/body/args/items/1/args/items/1/body/args/body/args/awaited_event",
+          "u2.n40": "/requirement/body/args/items/0/args/body/args/items/1/args/items/1/body/args/body/args/awaited_event/args/agent",
+          "u2.n41": "/requirement/body/args/items/0/args/body/args/items/1/args/items/1/body/args/body/args/awaited_event/args/message",
+          "u2.n42": "/requirement/body/args/items/0/args/body/args/items/1/args/items/1/body/args/body/args/awaited_event/args/connection",
+          "u2.n43": "/requirement/body/args/items/0/args/body/args/items/1/args/items/1/body/args/body/args/before_action",
+          "u2.n44": "/requirement/body/args/items/0/args/body/args/items/1/args/items/1/body/args/body/args/before_action/args/agent",
+          "u2.n45": "/requirement/body/args/items/0/args/body/args/items/1/args/items/1/body/args/body/args/before_action/args/message",
+          "u2.n46": "/requirement/body/args/items/0/args/body/args/items/1/args/items/1/body/args/body/args/before_action/args/connection",
+          "u2.n47": "/requirement/body/args/items/0/args/body/args/items/1/args/items/1/body/args/body/args/before_action/args/destination",
+          "u2.n48": "/requirement/body/args/items/0/args/body/args/items/2",
+          "u2.n49": "/requirement/body/args/items/0/args/body/args/items/2/restriction",
+          "u2.n50": "/requirement/body/args/items/0/args/body/args/items/2/restriction/args/member",
+          "u2.n51": "/requirement/body/args/items/0/args/body/args/items/2/restriction/args/collection",
+          "u2.n52": "/requirement/body/args/items/0/args/body/args/items/2/body",
+          "u2.n53": "/requirement/body/args/items/0/args/body/args/items/2/body/restriction",
+          "u2.n54": "/requirement/body/args/items/0/args/body/args/items/2/body/restriction/args/response",
+          "u2.n55": "/requirement/body/args/items/0/args/body/args/items/2/body/restriction/args/request",
+          "u2.n56": "/requirement/body/args/items/0/args/body/args/items/2/body/body",
+          "u2.n57": "/requirement/body/args/items/0/args/body/args/items/2/body/body/args/agent",
+          "u2.n58": "/requirement/body/args/items/0/args/body/args/items/2/body/body/args/message",
+          "u2.n59": "/requirement/body/args/items/0/args/body/args/items/2/body/body/args/connection",
+          "u2.n60": "/requirement/body/args/items/0/args/body/args/items/2/body/body/args/event",
+          "u2.n61": "/requirement/body/args/items/0/args/body/args/items/2/body/body/args/event/args/response",
+          "u2.n62": "/requirement/body/args/items/1",
+          "u2.n63": "/requirement/body/args/items/1/args/body",
+          "u2.n64": "/requirement/body/args/items/1/args/body/args/agent",
+          "u2.n65": "/requirement/body/args/items/1/args/body/args/streams",
+          "u2.n66": "/requirement/body/args/items/1/args/body/args/connection",
+          "u2.e0": "/evidence/0",
+          "u2.e1": "/evidence/1",
+          "u2.e2": "/evidence/2",
+          "u2.e3": "/evidence/3",
+          "u2.e4": "/evidence/4",
+          "u2.e5": "/evidence/5"
+        }
+      }
+    },
+    "B": {
+      "definitions": [
+        {
+          "id": "DoQEndpoint",
+          "kind": "sort",
+          "params": [],
+          "result": "DoQEndpoint",
+          "key": null,
+          "equation": null,
+          "meaning": "Identity of a deployed DoQ protocol actor within a scenario. Server, implementation, and primary are roles an endpoint can occupy; sharing this sort does not identify their instances."
+        },
+        {
+          "id": "QuicConnection",
+          "kind": "sort",
+          "params": [],
+          "result": "QuicConnection",
+          "key": null,
+          "equation": null,
+          "meaning": "Identity of one QUIC connection instance, shared across endpoint views. Separate connections between the same endpoints have distinct identities."
+        },
+        {
+          "id": "TransferRequest",
+          "kind": "sort",
+          "params": [],
+          "result": "TransferRequest",
+          "key": null,
+          "equation": null,
+          "meaning": "Identity of one AXFR or IXFR request instance. Equal DNS payloads do not make two requests the same instance. A query in the request-send context denotes a request instance."
+        },
+        {
+          "id": "TransferResponse",
+          "kind": "sort",
+          "params": [],
+          "result": "TransferResponse",
+          "key": null,
+          "equation": null,
+          "meaning": "Identity of one individually available and sendable response to a transfer request, not of the entire response sequence. Equal payloads do not imply equal response identities."
+        },
+        {
+          "id": "TransferRequestGroup",
+          "kind": "sort",
+          "params": [],
+          "result": "TransferRequestGroup",
+          "key": null,
+          "equation": null,
+          "meaning": "Identity of a scenario-selected set of transfer request instances. Membership is unordered and has no duplicate instances; distinct requests with identical payloads remain distinct members."
+        },
+        {
+          "id": "ResponseStreamGroup",
+          "kind": "sort",
+          "params": [],
+          "result": "ResponseStreamGroup",
+          "key": null,
+          "equation": null,
+          "meaning": "Identity of a scenario-selected set of response stream instances. For observation, each stream is identified within its connection; this set does not prescribe transmission order."
+        },
+        {
+          "id": "ConcurrentTransferGoal",
+          "kind": "sort",
+          "params": [],
+          "result": "ConcurrentTransferGoal",
+          "key": null,
+          "equation": null,
+          "meaning": "A structured description of a concurrency capability to be assessed, not an event or a claim that the capability holds."
+        },
+        {
+          "id": "HandleConcurrently",
+          "kind": "constructor",
+          "params": [
+            {
+              "name": "agent",
+              "sort": "DoQEndpoint"
+            },
+            {
+              "name": "request_type",
+              "sort": "String"
+            },
+            {
+              "name": "request_quantity",
+              "sort": "String"
+            },
+            {
+              "name": "connection",
+              "sort": "QuicConnection"
+            }
+          ],
+          "result": "ConcurrentTransferGoal",
+          "key": null,
+          "equation": null,
+          "meaning": "Builds a goal for the given server and single connection. In these bindings the request type is IXFR or AXFR and the quantity descriptor is multiple, meaning more than one distinct request of the specified type. The goal concerns overlapping server handling, not merely multiple requests queued outside the server."
+        },
+        {
+          "id": "CanHandle",
+          "kind": "external",
+          "params": [
+            {
+              "name": "agent",
+              "sort": "DoQEndpoint"
+            },
+            {
+              "name": "action",
+              "sort": "ConcurrentTransferGoal"
+            }
+          ],
+          "result": "Bool",
+          "key": null,
+          "equation": null,
+          "meaning": "Capability assessment for the server named by the goal; the explicit agent must be that same server. True means the server supports overlapping handling of distinct requests matching the goal on its one connection under applicable operating conditions. This is not an observation that such requests are active at every state, nor an unlimited capacity claim."
+        },
+        {
+          "id": "RequestsToPrimary",
+          "kind": "fact",
+          "params": [
+            {
+              "name": "requests",
+              "sort": "TransferRequestGroup"
+            },
+            {
+              "name": "destination",
+              "sort": "DoQEndpoint"
+            }
+          ],
+          "result": "Fact",
+          "key": [
+            "requests"
+          ],
+          "equation": null,
+          "meaning": "Scenario association designating the intended primary for the members of a request group, not a record that the requests have already been sent."
+        },
+        {
+          "id": "StreamsForRequestGroup",
+          "kind": "fact",
+          "params": [
+            {
+              "name": "streams",
+              "sort": "ResponseStreamGroup"
+            },
+            {
+              "name": "requests",
+              "sort": "TransferRequestGroup"
+            }
+          ],
+          "result": "Fact",
+          "key": [
+            "streams",
+            "requests"
+          ],
+          "equation": null,
+          "meaning": "Scenario association identifying the collection of response streams being examined for the given request group. The stream collection contains streams carrying responses for requests in that group."
+        },
+        {
+          "id": "TransferGroupMember",
+          "kind": "fact",
+          "params": [
+            {
+              "name": "member",
+              "sort": "TransferRequest"
+            },
+            {
+              "name": "collection",
+              "sort": "TransferRequestGroup"
+            }
+          ],
+          "result": "Fact",
+          "key": [
+            "member",
+            "collection"
+          ],
+          "equation": null,
+          "meaning": "Stored set membership of a request instance in the designated request group."
+        },
+        {
+          "id": "ResponseForRequest",
+          "kind": "fact",
+          "params": [
+            {
+              "name": "response",
+              "sort": "TransferResponse"
+            },
+            {
+              "name": "request",
+              "sort": "TransferRequest"
+            }
+          ],
+          "result": "Fact",
+          "key": [
+            "response"
+          ],
+          "equation": null,
+          "meaning": "Correlation of an individual response with its originating request. A request can have several responses; a response identity has one originating request. Correlation is distinct from wire payload and from receipt."
+        },
+        {
+          "id": "NextQueryOnConnection",
+          "kind": "fact",
+          "params": [
+            {
+              "name": "query",
+              "sort": "TransferRequest"
+            },
+            {
+              "name": "preceding_request",
+              "sort": "TransferRequest"
+            },
+            {
+              "name": "connection",
+              "sort": "QuicConnection"
+            }
+          ],
+          "result": "Fact",
+          "key": [
+            "query",
+            "preceding_request",
+            "connection"
+          ],
+          "equation": null,
+          "meaning": "Scenario association identifying distinct requests selected as a preceding and next query for a no-wait check on this connection. Selection follows the local pending-dispatch order used for that check, not response order or proof that the next query was sent."
+        },
+        {
+          "id": "QueueTiming",
+          "kind": "sort",
+          "params": [],
+          "result": "QueueTiming",
+          "key": null,
+          "equation": null,
+          "meaning": "Structured descriptor of when queued requests are to be dispatched."
+        },
+        {
+          "id": "AsSoonAsQueued",
+          "kind": "constructor",
+          "params": [
+            {
+              "name": "requests",
+              "sort": "TransferRequestGroup"
+            }
+          ],
+          "result": "QueueTiming",
+          "key": null,
+          "equation": null,
+          "meaning": "Selects prompt dispatch measured from each member's own enqueue point, not from the time the entire group is queued. The descriptor does not assert a queue or send event occurred."
+        },
+        {
+          "id": "ReceiveTransferResponse",
+          "kind": "event",
+          "params": [
+            {
+              "name": "agent",
+              "sort": "DoQEndpoint"
+            },
+            {
+              "name": "message",
+              "sort": "TransferResponse"
+            },
+            {
+              "name": "connection",
+              "sort": "QuicConnection"
+            }
+          ],
+          "result": "Event",
+          "key": null,
+          "equation": null,
+          "meaning": "Marks receipt of the identified response by the requesting DoQ actor on the connection, when the response is delivered to that actor's DoQ processing. It does not mark completion of the transfer."
+        },
+        {
+          "id": "SendTransferQuery",
+          "kind": "event",
+          "params": [
+            {
+              "name": "agent",
+              "sort": "DoQEndpoint"
+            },
+            {
+              "name": "message",
+              "sort": "TransferRequest"
+            },
+            {
+              "name": "connection",
+              "sort": "QuicConnection"
+            },
+            {
+              "name": "destination",
+              "sort": "DoQEndpoint"
+            }
+          ],
+          "result": "Event",
+          "key": null,
+          "equation": null,
+          "meaning": "Marks the agent handing the identified query to QUIC for transmission to the primary on the identified connection, not enqueueing it for later dispatch or the peer receiving it."
+        },
+        {
+          "id": "ResponseAvailable",
+          "kind": "event",
+          "params": [
+            {
+              "name": "response",
+              "sort": "TransferResponse"
+            }
+          ],
+          "result": "Event",
+          "key": null,
+          "equation": null,
+          "meaning": "Marks when the producing DoQ actor first has the individual response ready to submit for transmission. The producer is identified by the response identity in the scenario. This does not assert that QUIC currently permits a send, or that later responses are ready."
+        },
+        {
+          "id": "UseSameConnection",
+          "kind": "external",
+          "params": [
+            {
+              "name": "agent",
+              "sort": "DoQEndpoint"
+            },
+            {
+              "name": "connection",
+              "sort": "QuicConnection"
+            },
+            {
+              "name": "requests",
+              "sort": "TransferRequestGroup"
+            },
+            {
+              "name": "destination",
+              "sort": "DoQEndpoint"
+            }
+          ],
+          "result": "Bool",
+          "key": null,
+          "equation": null,
+          "meaning": "Observation over the selected outbound dispatches: the agent uses the specified connection instance for the group's requests to the designated primary, without separating AXFR and IXFR by connection. Requires a scenario that identifies the dispatches being checked; missing dispatch evidence is not a successful check."
+        },
+        {
+          "id": "SendRequestsInParallel",
+          "kind": "external",
+          "params": [
+            {
+              "name": "agent",
+              "sort": "DoQEndpoint"
+            },
+            {
+              "name": "requests",
+              "sort": "TransferRequestGroup"
+            },
+            {
+              "name": "connection",
+              "sort": "QuicConnection"
+            },
+            {
+              "name": "timing",
+              "sort": "QueueTiming"
+            }
+          ],
+          "result": "Bool",
+          "key": null,
+          "equation": null,
+          "meaning": "Assessment of prompt, pipelined dispatch by the agent on the connection. The timing descriptor must describe the same request group. Each queued member is dispatched at its first eligible send opportunity without gating dispatch on a preceding transfer response. Parallel dispatch does not require simultaneous send events or a fixed wall-clock deadline."
+        },
+        {
+          "id": "WaitForReceiptBeforeSend",
+          "kind": "external",
+          "params": [
+            {
+              "name": "agent",
+              "sort": "DoQEndpoint"
+            },
+            {
+              "name": "awaited_event",
+              "sort": "Event"
+            },
+            {
+              "name": "before_action",
+              "sort": "Event"
+            }
+          ],
+          "result": "Bool",
+          "key": null,
+          "equation": null,
+          "meaning": "Whether the agent makes the specified response receipt a prerequisite for dispatching the specified next query. The event terms identify the receipt and send, even if either does not occur. Applicable to the paired receipt and send for the same actor and connection. Receipt happening first by coincidence does not establish waiting."
+        },
+        {
+          "id": "SendResponseWhenAvailable",
+          "kind": "external",
+          "params": [
+            {
+              "name": "agent",
+              "sort": "DoQEndpoint"
+            },
+            {
+              "name": "message",
+              "sort": "TransferResponse"
+            },
+            {
+              "name": "connection",
+              "sort": "QuicConnection"
+            },
+            {
+              "name": "event",
+              "sort": "Event"
+            }
+          ],
+          "result": "Bool",
+          "key": null,
+          "equation": null,
+          "meaning": "Assessment that the producing agent submits this response on the given connection at the first eligible send opportunity once ready. The event argument must be the availability event for that same response. Observed eligibility may reflect transport constraints, but does not include a policy of waiting for unrelated responses or streams to finish."
+        },
+        {
+          "id": "SendStreamsIntermingled",
+          "kind": "external",
+          "params": [
+            {
+              "name": "agent",
+              "sort": "DoQEndpoint"
+            },
+            {
+              "name": "streams",
+              "sort": "ResponseStreamGroup"
+            },
+            {
+              "name": "connection",
+              "sort": "QuicConnection"
+            }
+          ],
+          "result": "Bool",
+          "key": null,
+          "equation": null,
+          "meaning": "Observation that the agent interleaves transmitted data from distinct streams in the selected group on the one connection, rather than transmitting each selected stream as a contiguous block relative to the others. This can be witnessed by data from one selected stream, another selected stream, and then the first again. The source permits this behavior; it does not require it."
+        }
+      ],
+      "rules": [
+        {
+          "id": "DispatchTransferQuery",
+          "P": [
+            {
+              "name": "requester",
+              "sort": "DoQEndpoint",
+              "source": "match"
+            },
+            {
+              "name": "query",
+              "sort": "TransferRequest",
+              "source": "match"
+            },
+            {
+              "name": "connection",
+              "sort": "QuicConnection",
+              "source": "match"
+            },
+            {
+              "name": "primary",
+              "sort": "DoQEndpoint",
+              "source": "match"
+            }
+          ],
+          "M": null,
+          "G": null,
+          "L": [
+            [
+              "SendTransferQuery",
+              "$requester",
+              "$query",
+              "$connection",
+              "$primary"
+            ]
+          ],
+          "E": null,
+          "basis": [
+            "u2.e1",
+            "u2.e2",
+            {
+              "node": "u2.n43",
+              "location": "/L/0",
+              "variables": [
+                {
+                  "declaration": "u2.v0",
+                  "parameter": "requester"
+                },
+                {
+                  "declaration": "u2.v6",
+                  "parameter": "query"
+                },
+                {
+                  "declaration": "u2.v1",
+                  "parameter": "connection"
+                },
+                {
+                  "declaration": "u2.v2",
+                  "parameter": "primary"
+                }
+              ]
+            }
+          ],
+          "executable": false,
+          "execution_gaps": {
+            "DispatchTransferQuery": [
+              "E is unknown",
+              "G is unknown",
+              "M is unknown",
+              "Only the query handoff observation is defined. The local patterns supplying the actor, queued query, selected connection and destination, actual dispatch eligibility, and atomic queue and transport effects are missing. The SHOULD does not establish a reuse policy, a scheduling restriction, or the presence or absence of a receipt-dependent guard."
+            ]
+          }
+        },
+        {
+          "id": "DeliverTransferResponse",
+          "P": [
+            {
+              "name": "requester",
+              "sort": "DoQEndpoint",
+              "source": "match"
+            },
+            {
+              "name": "response",
+              "sort": "TransferResponse",
+              "source": "match"
+            },
+            {
+              "name": "connection",
+              "sort": "QuicConnection",
+              "source": "match"
+            }
+          ],
+          "M": null,
+          "G": null,
+          "L": [
+            [
+              "ReceiveTransferResponse",
+              "$requester",
+              "$response",
+              "$connection"
+            ]
+          ],
+          "E": null,
+          "basis": [
+            "u2.e2",
+            {
+              "node": "u2.n39",
+              "location": "/L/0",
+              "variables": [
+                {
+                  "declaration": "u2.v0",
+                  "parameter": "requester"
+                },
+                {
+                  "declaration": "u2.v7",
+                  "parameter": "response"
+                },
+                {
+                  "declaration": "u2.v1",
+                  "parameter": "connection"
+                }
+              ]
+            }
+          ],
+          "executable": false,
+          "execution_gaps": {
+            "DeliverTransferResponse": [
+              "E is unknown",
+              "G is unknown",
+              "M is unknown",
+              "Only delivery to the requesting actor's DoQ processing is observed here. Missing are the transport and delivery patterns that bind the actor, connection and response from the data actually sent, the delivery conditions, and the associated consumption and state effects. ResponseForRequest records correlation, not arrival or delivery. This rule does not merge transport receipt with DoQ delivery."
+            ]
+          }
+        },
+        {
+          "id": "MakeTransferResponseAvailable",
+          "P": [
+            {
+              "name": "response",
+              "sort": "TransferResponse",
+              "source": "match"
+            }
+          ],
+          "M": null,
+          "G": null,
+          "L": [
+            [
+              "ResponseAvailable",
+              "$response"
+            ]
+          ],
+          "E": null,
+          "basis": [
+            "u2.e3",
+            {
+              "node": "u2.n60",
+              "location": "/L/0",
+              "variables": [
+                {
+                  "declaration": "u2.v9",
+                  "parameter": "response"
+                }
+              ]
+            }
+          ],
+          "executable": false,
+          "execution_gaps": {
+            "MakeTransferResponseAvailable": [
+              "E is unknown",
+              "G is unknown",
+              "M is unknown",
+              "The first-readiness observation is distinct from send eligibility and submission. The local producer state that binds the individual response, the condition for first readiness, and the atomic effects recording that readiness are unspecified."
+            ]
+          }
+        }
+      ]
+    },
+    "bindings": [
+      {
+        "node": "u0.v0",
+        "symbol": "DoQEndpoint",
+        "roles": []
+      },
+      {
+        "node": "u0.v1",
+        "symbol": "QuicConnection",
+        "roles": []
+      },
+      {
+        "node": "u0.n2",
+        "symbol": "CanHandle",
+        "roles": [
+          {
+            "role": "agent",
+            "node": "u0.n3"
+          },
+          {
+            "role": "action",
+            "node": "u0.n4"
+          }
+        ]
+      },
+      {
+        "node": "u0.n4",
+        "symbol": "HandleConcurrently",
+        "roles": [
+          {
+            "role": "agent",
+            "node": "u0.n5"
+          },
+          {
+            "role": "request_type",
+            "node": "u0.n6"
+          },
+          {
+            "role": "request_quantity",
+            "node": "u0.n7"
+          },
+          {
+            "role": "connection",
+            "node": "u0.n8"
+          }
+        ]
+      },
+      {
+        "node": "u0.n6",
+        "inline": "IXFR"
+      },
+      {
+        "node": "u0.n7",
+        "inline": "multiple"
+      },
+      {
+        "node": "u1.v0",
+        "symbol": "DoQEndpoint",
+        "roles": []
+      },
+      {
+        "node": "u1.v1",
+        "symbol": "QuicConnection",
+        "roles": []
+      },
+      {
+        "node": "u1.n2",
+        "symbol": "CanHandle",
+        "roles": [
+          {
+            "role": "agent",
+            "node": "u1.n3"
+          },
+          {
+            "role": "action",
+            "node": "u1.n4"
+          }
+        ]
+      },
+      {
+        "node": "u1.n4",
+        "symbol": "HandleConcurrently",
+        "roles": [
+          {
+            "role": "agent",
+            "node": "u1.n5"
+          },
+          {
+            "role": "request_type",
+            "node": "u1.n6"
+          },
+          {
+            "role": "request_quantity",
+            "node": "u1.n7"
+          },
+          {
+            "role": "connection",
+            "node": "u1.n8"
+          }
+        ]
+      },
+      {
+        "node": "u1.n6",
+        "inline": "AXFR"
+      },
+      {
+        "node": "u1.n7",
+        "inline": "multiple"
+      },
+      {
+        "node": "u2.v0",
+        "symbol": "DoQEndpoint",
+        "roles": []
+      },
+      {
+        "node": "u2.v1",
+        "symbol": "QuicConnection",
+        "roles": []
+      },
+      {
+        "node": "u2.v2",
+        "symbol": "DoQEndpoint",
+        "roles": []
+      },
+      {
+        "node": "u2.v3",
+        "symbol": "TransferRequestGroup",
+        "roles": []
+      },
+      {
+        "node": "u2.v4",
+        "symbol": "ResponseStreamGroup",
+        "roles": []
+      },
+      {
+        "node": "u2.v5",
+        "symbol": "TransferRequest",
+        "roles": []
+      },
+      {
+        "node": "u2.v6",
+        "symbol": "TransferRequest",
+        "roles": []
+      },
+      {
+        "node": "u2.v7",
+        "symbol": "TransferResponse",
+        "roles": []
+      },
+      {
+        "node": "u2.v8",
+        "symbol": "TransferRequest",
+        "roles": []
+      },
+      {
+        "node": "u2.v9",
+        "symbol": "TransferResponse",
+        "roles": []
+      },
+      {
+        "node": "u2.n1",
+        "inline": [
+          "has",
+          [
+            "RequestsToPrimary",
+            "$requests",
+            "$primary"
+          ]
+        ]
+      },
+      {
+        "node": "u2.n4",
+        "inline": [
+          "has",
+          [
+            "StreamsForRequestGroup",
+            "$response_streams",
+            "$requests"
+          ]
+        ]
+      },
+      {
+        "node": "u2.n10",
+        "symbol": "UseSameConnection",
+        "roles": [
+          {
+            "role": "agent",
+            "node": "u2.n11"
+          },
+          {
+            "role": "connection",
+            "node": "u2.n12"
+          },
+          {
+            "role": "requests",
+            "node": "u2.n13"
+          },
+          {
+            "role": "destination",
+            "node": "u2.n14"
+          }
+        ]
+      },
+      {
+        "node": "u2.n16",
+        "symbol": "SendRequestsInParallel",
+        "roles": [
+          {
+            "role": "agent",
+            "node": "u2.n17"
+          },
+          {
+            "role": "requests",
+            "node": "u2.n18"
+          },
+          {
+            "role": "connection",
+            "node": "u2.n19"
+          },
+          {
+            "role": "timing",
+            "node": "u2.n20"
+          }
+        ]
+      },
+      {
+        "node": "u2.n20",
+        "symbol": "AsSoonAsQueued",
+        "roles": [
+          {
+            "role": "requests",
+            "node": "u2.n21"
+          }
+        ]
+      },
+      {
+        "node": "u2.n23",
+        "inline": [
+          "has",
+          [
+            "TransferGroupMember",
+            "$preceding_request",
+            "$requests"
+          ]
+        ]
+      },
+      {
+        "node": "u2.n26",
+        "inline": [
+          "has",
+          [
+            "TransferGroupMember",
+            "$next_query",
+            "$requests"
+          ]
+        ]
+      },
+      {
+        "node": "u2.n29",
+        "inline": [
+          "has",
+          [
+            "ResponseForRequest",
+            "$awaited_response",
+            "$preceding_request"
+          ]
+        ]
+      },
+      {
+        "node": "u2.n32",
+        "inline": [
+          "has",
+          [
+            "NextQueryOnConnection",
+            "$next_query",
+            "$preceding_request",
+            "$connection"
+          ]
+        ]
+      },
+      {
+        "node": "u2.n37",
+        "symbol": "WaitForReceiptBeforeSend",
+        "roles": [
+          {
+            "role": "agent",
+            "node": "u2.n38"
+          },
+          {
+            "role": "awaited_event",
+            "node": "u2.n39"
+          },
+          {
+            "role": "before_action",
+            "node": "u2.n43"
+          }
+        ]
+      },
+      {
+        "node": "u2.n39",
+        "symbol": "ReceiveTransferResponse",
+        "roles": [
+          {
+            "role": "agent",
+            "node": "u2.n40"
+          },
+          {
+            "role": "message",
+            "node": "u2.n41"
+          },
+          {
+            "role": "connection",
+            "node": "u2.n42"
+          }
+        ]
+      },
+      {
+        "node": "u2.n43",
+        "symbol": "SendTransferQuery",
+        "roles": [
+          {
+            "role": "agent",
+            "node": "u2.n44"
+          },
+          {
+            "role": "message",
+            "node": "u2.n45"
+          },
+          {
+            "role": "connection",
+            "node": "u2.n46"
+          },
+          {
+            "role": "destination",
+            "node": "u2.n47"
+          }
+        ]
+      },
+      {
+        "node": "u2.n49",
+        "inline": [
+          "has",
+          [
+            "TransferGroupMember",
+            "$request",
+            "$requests"
+          ]
+        ]
+      },
+      {
+        "node": "u2.n53",
+        "inline": [
+          "has",
+          [
+            "ResponseForRequest",
+            "$response",
+            "$request"
+          ]
+        ]
+      },
+      {
+        "node": "u2.n56",
+        "symbol": "SendResponseWhenAvailable",
+        "roles": [
+          {
+            "role": "agent",
+            "node": "u2.n57"
+          },
+          {
+            "role": "message",
+            "node": "u2.n58"
+          },
+          {
+            "role": "connection",
+            "node": "u2.n59"
+          },
+          {
+            "role": "event",
+            "node": "u2.n60"
+          }
+        ]
+      },
+      {
+        "node": "u2.n60",
+        "symbol": "ResponseAvailable",
+        "roles": [
+          {
+            "role": "response",
+            "node": "u2.n61"
+          }
+        ]
+      },
+      {
+        "node": "u2.n63",
+        "symbol": "SendStreamsIntermingled",
+        "roles": [
+          {
+            "role": "agent",
+            "node": "u2.n64"
+          },
+          {
+            "role": "streams",
+            "node": "u2.n65"
+          },
+          {
+            "role": "connection",
+            "node": "u2.n66"
+          }
+        ]
+      }
+    ],
+    "C": [
+      {
+        "T": "u0.n0",
+        "unit": "u0",
+        "over": "contexts",
+        "beta": [
+          {
+            "id": "ixfrWitness",
+            "node": "u0.n2",
+            "at": "state",
+            "term": [
+              "CanHandle",
+              "$server",
+              [
+                "HandleConcurrently",
+                "$server",
+                "IXFR",
+                "multiple",
+                "$connection"
+              ]
+            ]
+          }
+        ],
+        "phi": [
+          {
+            "node": "u0.n2",
+            "kinds": [
+              "Capability"
+            ],
+            "test": [
+              "exists_path",
+              [
+                "obs",
+                "ixfrWitness"
+              ]
+            ]
+          }
+        ],
+        "anchors": [
+          {
+            "anchor": "RFC9250:section-5.7-2.1:A1",
+            "strength": "MUST",
+            "norm": "u0.n1",
+            "context": [
+              "u0.n0",
+              "u0.n1",
+              "u0.n2",
+              "u0.n3",
+              "u0.n4",
+              "u0.n5",
+              "u0.n6",
+              "u0.n7",
+              "u0.n8",
+              "u0.v0",
+              "u0.v1"
+            ]
+          }
+        ]
+      },
+      {
+        "T": "u1.n0",
+        "unit": "u1",
+        "over": "contexts",
+        "beta": [
+          {
+            "id": "axfrWitness",
+            "node": "u1.n2",
+            "at": "state",
+            "term": [
+              "CanHandle",
+              "$server",
+              [
+                "HandleConcurrently",
+                "$server",
+                "AXFR",
+                "multiple",
+                "$connection"
+              ]
+            ]
+          }
+        ],
+        "phi": [
+          {
+            "node": "u1.n2",
+            "kinds": [
+              "Capability"
+            ],
+            "test": [
+              "exists_path",
+              [
+                "obs",
+                "axfrWitness"
+              ]
+            ]
+          }
+        ],
+        "anchors": [
+          {
+            "anchor": "RFC9250:section-5.7-2.2:A1",
+            "strength": "MUST",
+            "norm": "u1.n1",
+            "context": [
+              "u1.n0",
+              "u1.n1",
+              "u1.n2",
+              "u1.n3",
+              "u1.n4",
+              "u1.n5",
+              "u1.n6",
+              "u1.n7",
+              "u1.n8",
+              "u1.v0",
+              "u1.v1"
+            ]
+          }
+        ]
+      },
+      {
+        "T": "u2.n0",
+        "unit": "u2",
+        "over": "complete_paths",
+        "beta": [
+          {
+            "id": "intendedPrimary",
+            "node": "u2.n1",
+            "at": "state",
+            "term": [
+              "has",
+              [
+                "RequestsToPrimary",
+                "$requests",
+                "$primary"
+              ]
+            ]
+          },
+          {
+            "id": "selectedStreams",
+            "node": "u2.n4",
+            "at": "state",
+            "term": [
+              "has",
+              [
+                "StreamsForRequestGroup",
+                "$response_streams",
+                "$requests"
+              ]
+            ]
+          },
+          {
+            "id": "sameConnection",
+            "node": "u2.n10",
+            "at": "state",
+            "term": [
+              "UseSameConnection",
+              "$implementation",
+              "$connection",
+              "$requests",
+              "$primary"
+            ]
+          },
+          {
+            "id": "promptQueryDispatch",
+            "node": "u2.n16",
+            "at": "state",
+            "term": [
+              "SendRequestsInParallel",
+              "$implementation",
+              "$requests",
+              "$connection",
+              [
+                "AsSoonAsQueued",
+                "$requests"
+              ]
+            ]
+          },
+          {
+            "id": "precedingMember",
+            "node": "u2.n23",
+            "at": "state",
+            "term": [
+              "has",
+              [
+                "TransferGroupMember",
+                "$preceding_request",
+                "$requests"
+              ]
+            ]
+          },
+          {
+            "id": "nextMember",
+            "node": "u2.n26",
+            "at": "state",
+            "term": [
+              "has",
+              [
+                "TransferGroupMember",
+                "$next_query",
+                "$requests"
+              ]
+            ]
+          },
+          {
+            "id": "awaitedResponseCorrelation",
+            "node": "u2.n29",
+            "at": "state",
+            "term": [
+              "has",
+              [
+                "ResponseForRequest",
+                "$awaited_response",
+                "$preceding_request"
+              ]
+            ]
+          },
+          {
+            "id": "dispatchPair",
+            "node": "u2.n32",
+            "at": "state",
+            "term": [
+              "has",
+              [
+                "NextQueryOnConnection",
+                "$next_query",
+                "$preceding_request",
+                "$connection"
+              ]
+            ]
+          },
+          {
+            "id": "receiptGate",
+            "node": "u2.n37",
+            "at": "state",
+            "term": [
+              "WaitForReceiptBeforeSend",
+              "$implementation",
+              [
+                "ReceiveTransferResponse",
+                "$implementation",
+                "$awaited_response",
+                "$connection"
+              ],
+              [
+                "SendTransferQuery",
+                "$implementation",
+                "$next_query",
+                "$connection",
+                "$primary"
+              ]
+            ]
+          },
+          {
+            "id": "requestMember",
+            "node": "u2.n49",
+            "at": "state",
+            "term": [
+              "has",
+              [
+                "TransferGroupMember",
+                "$request",
+                "$requests"
+              ]
+            ]
+          },
+          {
+            "id": "responseCorrelation",
+            "node": "u2.n53",
+            "at": "state",
+            "term": [
+              "has",
+              [
+                "ResponseForRequest",
+                "$response",
+                "$request"
+              ]
+            ]
+          },
+          {
+            "id": "promptResponseSubmission",
+            "node": "u2.n56",
+            "at": "state",
+            "term": [
+              "SendResponseWhenAvailable",
+              "$implementation",
+              "$response",
+              "$connection",
+              [
+                "ResponseAvailable",
+                "$response"
+              ]
+            ]
+          },
+          {
+            "id": "streamInterleaving",
+            "node": "u2.n63",
+            "at": "state",
+            "term": [
+              "SendStreamsIntermingled",
+              "$implementation",
+              "$response_streams",
+              "$connection"
+            ]
+          }
+        ],
+        "phi": [
+          {
+            "node": "u2.n1",
+            "kinds": [
+              "State"
+            ],
+            "test": [
+              "obs",
+              "intendedPrimary"
+            ],
+            "context": "applicability"
+          },
+          {
+            "node": "u2.n4",
+            "kinds": [
+              "State"
+            ],
+            "test": [
+              "obs",
+              "selectedStreams"
+            ],
+            "context": "applicability"
+          },
+          {
+            "node": "u2.n10",
+            "kinds": [
+              "Path"
+            ],
+            "test": [
+              "obs",
+              "sameConnection"
+            ]
+          },
+          {
+            "node": "u2.n16",
+            "kinds": [
+              "Path"
+            ],
+            "test": [
+              "obs",
+              "promptQueryDispatch"
+            ]
+          },
+          {
+            "node": "u2.n23",
+            "kinds": [
+              "State"
+            ],
+            "test": [
+              "obs",
+              "precedingMember"
+            ],
+            "context": "applicability"
+          },
+          {
+            "node": "u2.n26",
+            "kinds": [
+              "State"
+            ],
+            "test": [
+              "obs",
+              "nextMember"
+            ],
+            "context": "applicability"
+          },
+          {
+            "node": "u2.n29",
+            "kinds": [
+              "State"
+            ],
+            "test": [
+              "obs",
+              "awaitedResponseCorrelation"
+            ],
+            "context": "applicability"
+          },
+          {
+            "node": "u2.n32",
+            "kinds": [
+              "State"
+            ],
+            "test": [
+              "obs",
+              "dispatchPair"
+            ],
+            "context": "applicability"
+          },
+          {
+            "node": "u2.n37",
+            "kinds": [
+              "Path"
+            ],
+            "test": [
+              "obs",
+              "receiptGate"
+            ]
+          },
+          {
+            "node": "u2.n49",
+            "kinds": [
+              "State"
+            ],
+            "test": [
+              "obs",
+              "requestMember"
+            ]
+          },
+          {
+            "node": "u2.n53",
+            "kinds": [
+              "State"
+            ],
+            "test": [
+              "obs",
+              "responseCorrelation"
+            ]
+          },
+          {
+            "node": "u2.n56",
+            "kinds": [
+              "Path"
+            ],
+            "test": [
+              "obs",
+              "promptResponseSubmission"
+            ]
+          },
+          {
+            "node": "u2.n63",
+            "kinds": [
+              "Path"
+            ],
+            "test": [
+              "obs",
+              "streamInterleaving"
+            ]
+          }
+        ],
+        "anchors": [
+          {
+            "anchor": "RFC9250:section-5.7-2.3:A1",
+            "strength": "SHOULD",
+            "norm": "u2.n8",
+            "context": [
+              "u2.n0",
+              "u2.n1",
+              "u2.n10",
+              "u2.n11",
+              "u2.n12",
+              "u2.n13",
+              "u2.n14",
+              "u2.n15",
+              "u2.n16",
+              "u2.n17",
+              "u2.n18",
+              "u2.n19",
+              "u2.n2",
+              "u2.n20",
+              "u2.n21",
+              "u2.n22",
+              "u2.n23",
+              "u2.n24",
+              "u2.n25",
+              "u2.n26",
+              "u2.n27",
+              "u2.n28",
+              "u2.n29",
+              "u2.n3",
+              "u2.n30",
+              "u2.n31",
+              "u2.n32",
+              "u2.n33",
+              "u2.n34",
+              "u2.n35",
+              "u2.n36",
+              "u2.n37",
+              "u2.n38",
+              "u2.n39",
+              "u2.n4",
+              "u2.n40",
+              "u2.n41",
+              "u2.n42",
+              "u2.n43",
+              "u2.n44",
+              "u2.n45",
+              "u2.n46",
+              "u2.n47",
+              "u2.n48",
+              "u2.n49",
+              "u2.n5",
+              "u2.n50",
+              "u2.n51",
+              "u2.n52",
+              "u2.n53",
+              "u2.n54",
+              "u2.n55",
+              "u2.n56",
+              "u2.n57",
+              "u2.n58",
+              "u2.n59",
+              "u2.n6",
+              "u2.n60",
+              "u2.n61",
+              "u2.n7",
+              "u2.n8",
+              "u2.n9",
+              "u2.v0",
+              "u2.v1",
+              "u2.v2",
+              "u2.v3",
+              "u2.v4",
+              "u2.v5",
+              "u2.v6",
+              "u2.v7",
+              "u2.v8",
+              "u2.v9"
+            ]
+          },
+          {
+            "anchor": "RFC9250:section-5.7-2.3.2.3:A1",
+            "strength": "MAY",
+            "norm": "u2.n62",
+            "context": [
+              "u2.n0",
+              "u2.n1",
+              "u2.n2",
+              "u2.n3",
+              "u2.n4",
+              "u2.n5",
+              "u2.n6",
+              "u2.n62",
+              "u2.n63",
+              "u2.n64",
+              "u2.n65",
+              "u2.n66",
+              "u2.n7",
+              "u2.v0",
+              "u2.v1",
+              "u2.v2",
+              "u2.v3",
+              "u2.v4"
+            ]
+          }
+        ]
+      }
+    ],
+    "assumptions": {
+      "DoQEndpoint": [
+        "Interpret the u2 implementation declaration as a deployed protocol actor, not a software product identifier. Within any one interpretation of u2, all references to that declaration keep the same identity. When observing both sides of a connection, use separate endpoint views and identify the requesting and responding actors explicitly; do not silently rebind the declaration. No endpoint or connection identity is inferred across units."
+      ],
+      "u2": [
+        "Group membership, intended primary, response correlation, and selected dispatch pairs are available at their observation points independently of whether the recommended sends occur. Request groups do not encode dispatch order. The no-wait and response-send scopes use the same correlation relation but do not identify their independently declared instances.",
+        "Keep the implementation binding fixed within each interpretation. Query dispatch and receipt are requester-side observations; availability and response submission concern the producer of the bound response. Relate endpoint views explicitly rather than borrowing another actor's behavior to satisfy a branch.",
+        "Sample the scenario associations and quantifier restrictions at entry to their respective scopes, independently of whether the recommended sends occur. Keep the resulting bindings through each assessment. The path-valued external assessments use evidence from the path under judgment, not a different path or only the instantaneous state at scope entry.",
+        "The event terms nested in the external calls identify the exact events being assessed; they are not assertions that those events occurred at scope entry. The inherited not negates receipt-dependent gating, not receipt or its temporal precedence. The inherited MAY permits interleaving without requiring it.",
+        "The partial rules retain the requester view for query handoff and response delivery; readiness belongs to the producer identified by the response. This does not identify the two endpoint roles or rebind the implementation declaration within a check. Reuse, prompt dispatch, no-wait, and prompt response submission remain independent checks; interleaving is permitted, not required."
+      ]
+    },
+    "gaps": {
+      "DispatchTransferQuery": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "Only the query handoff observation is defined. The local patterns supplying the actor, queued query, selected connection and destination, actual dispatch eligibility, and atomic queue and transport effects are missing. The SHOULD does not establish a reuse policy, a scheduling restriction, or the presence or absence of a receipt-dependent guard.",
+        "The handoff label is identified, but the local match patterns, connection selection, dispatch guard, and queue and transport effects are unspecified. The recommendation does not determine whether the actual guard depends on receipt."
+      ],
+      "DeliverTransferResponse": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "Only delivery to the requesting actor's DoQ processing is observed here. Missing are the transport and delivery patterns that bind the actor, connection and response from the data actually sent, the delivery conditions, and the associated consumption and state effects. ResponseForRequest records correlation, not arrival or delivery. This rule does not merge transport receipt with DoQ delivery.",
+        "The DoQ delivery label is identified, but the matching transport data, delivery guard, and consumption and state effects are unspecified. Correlation alone is not delivery."
+      ],
+      "MakeTransferResponseAvailable": [
+        "E is unknown",
+        "G is unknown",
+        "M is unknown",
+        "The first-readiness observation is distinct from send eligibility and submission. The local producer state that binds the individual response, the condition for first readiness, and the atomic effects recording that readiness are unspecified.",
+        "The readiness label is identified, but the producer-side match, first-readiness condition, and effects are unspecified. Readiness is neither transport eligibility nor submission."
+      ],
+      "u0.n2": [
+        "u0.n2: external capability assertion needs a behavioral witness or its evidence"
+      ],
+      "u1.n2": [
+        "u1.n2: external capability assertion needs a behavioral witness or its evidence"
+      ],
+      "u0": [
+        "B does not yet specify IXFR admission, handling start and end, or resource and scheduling conditions for overlap. An executable witness cannot be established from the supplied rules; this does not establish that the capability is absent.",
+        "Behavior rules have not yet defined the start and end of IXFR handling or how multiple IXFR requests are admitted and serviced on a connection.",
+        "The IXFR MUST (u0.e0) supplies a capability constraint, not a handling transition. Admission, start and end of server handling, and resource or scheduling conditions for overlap remain unspecified. No executable IXFR handling rule is derived here."
+      ],
+      "u1": [
+        "B does not yet specify AXFR admission, handling start and end, or resource and scheduling conditions for overlap. An executable witness cannot be established from the supplied rules; this does not establish that the capability is absent.",
+        "Behavior rules have not yet defined the start and end of AXFR handling or how multiple AXFR requests are admitted and serviced on a connection.",
+        "The AXFR MUST (u1.e0) supplies a capability constraint, not a handling transition. Admission, start and end of server handling, and resource or scheduling conditions for overlap remain unspecified. No executable AXFR handling rule is derived here."
+      ],
+      "u2": [
+        "B lacks queue-entry, response-submission, and ordered sender-side stream-data behavior, as well as the eligibility history needed for the promptness assessments. Missing producers in this partial model do not establish closed events. Record any added history without changing the allowed protocol executions, including executions that omit a recommended send.",
+        "Behavior rules must supply connection selection, queue and dispatch observations, response readiness and send steps, and stream-data observations. The normative checks must retain the indexed SHOULD and MAY scopes; a trace without interleaving is not by itself a violation. Missing observations are not evidence that a recommendation was satisfied or violated.",
+        "The shared model does not supply queue-entry, response-submission, or sender-side stream-data actions. Response submission needs a separate observation and transport effects tied to the individual response, producer and connection; checking interleaving requires ordered stream-data observations rather than whole-response delivery order."
+      ]
+    },
+    "dependencies": {
+      "HandleConcurrently": [
+        "ConcurrentTransferGoal",
+        "DoQEndpoint",
+        "QuicConnection"
+      ],
+      "CanHandle": [
+        "ConcurrentTransferGoal",
+        "DoQEndpoint"
+      ],
+      "RequestsToPrimary": [
+        "DeliverTransferResponse",
+        "DispatchTransferQuery",
+        "DoQEndpoint",
+        "MakeTransferResponseAvailable",
+        "TransferRequestGroup"
+      ],
+      "StreamsForRequestGroup": [
+        "DeliverTransferResponse",
+        "DispatchTransferQuery",
+        "MakeTransferResponseAvailable",
+        "ResponseStreamGroup",
+        "TransferRequestGroup"
+      ],
+      "TransferGroupMember": [
+        "DeliverTransferResponse",
+        "DispatchTransferQuery",
+        "MakeTransferResponseAvailable",
+        "TransferRequest",
+        "TransferRequestGroup"
+      ],
+      "ResponseForRequest": [
+        "DeliverTransferResponse",
+        "DispatchTransferQuery",
+        "MakeTransferResponseAvailable",
+        "TransferRequest",
+        "TransferResponse"
+      ],
+      "NextQueryOnConnection": [
+        "DeliverTransferResponse",
+        "DispatchTransferQuery",
+        "MakeTransferResponseAvailable",
+        "QuicConnection",
+        "TransferRequest"
+      ],
+      "AsSoonAsQueued": [
+        "QueueTiming",
+        "TransferRequestGroup"
+      ],
+      "ReceiveTransferResponse": [
+        "DeliverTransferResponse",
+        "DoQEndpoint",
+        "QuicConnection",
+        "TransferResponse"
+      ],
+      "SendTransferQuery": [
+        "DispatchTransferQuery",
+        "DoQEndpoint",
+        "QuicConnection",
+        "TransferRequest"
+      ],
+      "ResponseAvailable": [
+        "MakeTransferResponseAvailable",
+        "TransferResponse"
+      ],
+      "UseSameConnection": [
+        "DoQEndpoint",
+        "QuicConnection",
+        "TransferRequestGroup"
+      ],
+      "SendRequestsInParallel": [
+        "DoQEndpoint",
+        "QueueTiming",
+        "QuicConnection",
+        "TransferRequestGroup"
+      ],
+      "WaitForReceiptBeforeSend": [
+        "DoQEndpoint"
+      ],
+      "SendResponseWhenAvailable": [
+        "DoQEndpoint",
+        "QuicConnection",
+        "TransferResponse"
+      ],
+      "SendStreamsIntermingled": [
+        "DoQEndpoint",
+        "QuicConnection",
+        "ResponseStreamGroup"
+      ],
+      "u0.v0": [
+        "DoQEndpoint"
+      ],
+      "u0.v1": [
+        "QuicConnection"
+      ],
+      "u0.n2": [
+        "CanHandle",
+        "DeliverTransferResponse",
+        "DispatchTransferQuery",
+        "HandleConcurrently",
+        "MakeTransferResponseAvailable"
+      ],
+      "u0.n4": [
+        "HandleConcurrently"
+      ],
+      "u1.v0": [
+        "DoQEndpoint"
+      ],
+      "u1.v1": [
+        "QuicConnection"
+      ],
+      "u1.n2": [
+        "CanHandle",
+        "DeliverTransferResponse",
+        "DispatchTransferQuery",
+        "HandleConcurrently",
+        "MakeTransferResponseAvailable"
+      ],
+      "u1.n4": [
+        "HandleConcurrently"
+      ],
+      "u2.v0": [
+        "DoQEndpoint"
+      ],
+      "u2.v1": [
+        "QuicConnection"
+      ],
+      "u2.v2": [
+        "DoQEndpoint"
+      ],
+      "u2.v3": [
+        "TransferRequestGroup"
+      ],
+      "u2.v4": [
+        "ResponseStreamGroup"
+      ],
+      "u2.v5": [
+        "TransferRequest"
+      ],
+      "u2.v6": [
+        "TransferRequest"
+      ],
+      "u2.v7": [
+        "TransferResponse"
+      ],
+      "u2.v8": [
+        "TransferRequest"
+      ],
+      "u2.v9": [
+        "TransferResponse"
+      ],
+      "u2.n1": [
+        "RequestsToPrimary"
+      ],
+      "u2.n4": [
+        "StreamsForRequestGroup"
+      ],
+      "u2.n10": [
+        "DeliverTransferResponse",
+        "DispatchTransferQuery",
+        "MakeTransferResponseAvailable",
+        "UseSameConnection"
+      ],
+      "u2.n16": [
+        "AsSoonAsQueued",
+        "DeliverTransferResponse",
+        "DispatchTransferQuery",
+        "MakeTransferResponseAvailable",
+        "SendRequestsInParallel"
+      ],
+      "u2.n20": [
+        "AsSoonAsQueued"
+      ],
+      "u2.n23": [
+        "TransferGroupMember"
+      ],
+      "u2.n26": [
+        "TransferGroupMember"
+      ],
+      "u2.n29": [
+        "ResponseForRequest"
+      ],
+      "u2.n32": [
+        "NextQueryOnConnection"
+      ],
+      "u2.n37": [
+        "DeliverTransferResponse",
+        "DispatchTransferQuery",
+        "MakeTransferResponseAvailable",
+        "ReceiveTransferResponse",
+        "SendTransferQuery",
+        "WaitForReceiptBeforeSend"
+      ],
+      "u2.n39": [
+        "ReceiveTransferResponse"
+      ],
+      "u2.n43": [
+        "SendTransferQuery"
+      ],
+      "u2.n49": [
+        "TransferGroupMember"
+      ],
+      "u2.n53": [
+        "ResponseForRequest"
+      ],
+      "u2.n56": [
+        "DeliverTransferResponse",
+        "DispatchTransferQuery",
+        "MakeTransferResponseAvailable",
+        "ResponseAvailable",
+        "SendResponseWhenAvailable"
+      ],
+      "u2.n60": [
+        "ResponseAvailable"
+      ],
+      "u2.n63": [
+        "DeliverTransferResponse",
+        "DispatchTransferQuery",
+        "MakeTransferResponseAvailable",
+        "SendStreamsIntermingled"
+      ],
+      "DispatchTransferQuery": [
+        "DoQEndpoint",
+        "QuicConnection",
+        "SendTransferQuery",
+        "TransferRequest"
+      ],
+      "DeliverTransferResponse": [
+        "DoQEndpoint",
+        "QuicConnection",
+        "ReceiveTransferResponse",
+        "TransferResponse"
+      ],
+      "MakeTransferResponseAvailable": [
+        "ResponseAvailable",
+        "TransferResponse"
+      ],
+      "u2": [
+        "DeliverTransferResponse",
+        "DispatchTransferQuery",
+        "MakeTransferResponseAvailable"
+      ]
+    },
+    "verification_inputs": {
+      "CanHandle": [
+        "For each applicable bound server/connection context, assess CanHandle against a witness execution allowed from that context. Supply the server configuration, request identities and types, and server-side handling intervals or equivalent evidence establishing overlap of at least two distinct requests of the goal's type on that connection. A mixed-type pair, queued requests alone, or a witness from a different context does not suffice. This is not a state invariant requiring active requests.",
+        "For each request type independently, supply the server configuration, connection identity, request-type and request-instance evidence, and server-side handling observations or equivalent capability evidence showing overlap of two or more distinct matching requests on that connection. A mixed-type pair alone is not a witness for either same-type goal."
+      ],
+      "UseSameConnection": [
+        "Supply request identities and types, the intended primary, and query handoff evidence with actual connection identities for the selected dispatches. Exercise cross-type reuse with a mixed AXFR/IXFR group to that primary. Missing dispatch evidence is not a successful reuse check.",
+        "Supply the selected group, its AXFR/IXFR classifications, intended primary, and outbound dispatch-to-connection mapping over the observation window. Exercising reuse across request types requires a mixed AXFR/IXFR group to that primary."
+      ],
+      "SendRequestsInParallel": [
+        "For each selected queued request, supply its own enqueue point, first eligible query handoff opportunity, and actual handoff, with evidence distinguishing transport blocking from a response-dependent guard. No simultaneous-send requirement or fixed wall-clock bound is imposed.",
+        "Supply per-request enqueue and dispatch observations and evidence of send eligibility, including transport blocking and any response-dependent dispatch guard. The assessment is defined only for an observation window with sufficient evidence to judge the selected dispatches."
+      ],
+      "WaitForReceiptBeforeSend": [
+        "Supply the actual dispatch enabling conditions, or equivalent evidence that distinguishes an otherwise eligible dispatch with receipt pending from a dispatch gated on that receipt. Receipt preceding dispatch in a trace is insufficient by itself.",
+        "Supply the dispatch enabling condition, or an observation that distinguishes an otherwise eligible send with receipt pending from one gated on receipt. Timestamp order alone is insufficient."
+      ],
+      "SendResponseWhenAvailable": [
+        "For each sampled response, supply its producer and request correlation, first-readiness event, first eligible submission opportunity on the bound connection, and matching submission or evidence of omission. Distinguish transport blocking from a policy that waits for another response or stream.",
+        "Supply producer and request correlation for each response, its readiness observation, the connection and response dispatch observation, and the transport eligibility history needed to distinguish blocking from intentional delay."
+      ],
+      "SendStreamsIntermingled": [
+        "Supply selected stream identities and ordered sender-side stream-data observations for the bound actor and connection. An A-B-A pattern across two selected streams can witness interleaving; whole-response delivery order alone cannot.",
+        "Supply the selected stream membership and ordered sender-side stream-data observations for that connection. Whole-response delivery order at the peer alone does not determine stream-data interleaving."
+      ],
+      "u2": [
+        "Supply the bound scenario and its termination and scheduling semantics, including role and connection assignments and the group and correlation facts at scope entry. An open observation prefix or a search cutoff does not establish completion or omission."
+      ]
+    },
+    "closed_events": {}
+  },
+  "readiness": {
+    "section_status": [
+      {
+        "run_index": 0,
+        "section_id": "RFC9250:section-5.7",
+        "status": "accepted"
+      }
+    ],
+    "targets": [
+      {
+        "unit": "u0",
+        "modeling_ready": false,
+        "verification_ready": false,
+        "verification_status": "incomplete",
+        "verification_conditions_declared": false,
+        "anchors": [
+          {
+            "anchor": "RFC9250:section-5.7-2.1:A1",
+            "norm": "u0.n1",
+            "strength": "MUST",
+            "modeling_ready": false,
+            "gaps": {
+              "DeliverTransferResponse": [
+                "E is unknown",
+                "G is unknown",
+                "M is unknown",
+                "Only delivery to the requesting actor's DoQ processing is observed here. Missing are the transport and delivery patterns that bind the actor, connection and response from the data actually sent, the delivery conditions, and the associated consumption and state effects. ResponseForRequest records correlation, not arrival or delivery. This rule does not merge transport receipt with DoQ delivery.",
+                "The DoQ delivery label is identified, but the matching transport data, delivery guard, and consumption and state effects are unspecified. Correlation alone is not delivery."
+              ],
+              "DispatchTransferQuery": [
+                "E is unknown",
+                "G is unknown",
+                "M is unknown",
+                "Only the query handoff observation is defined. The local patterns supplying the actor, queued query, selected connection and destination, actual dispatch eligibility, and atomic queue and transport effects are missing. The SHOULD does not establish a reuse policy, a scheduling restriction, or the presence or absence of a receipt-dependent guard.",
+                "The handoff label is identified, but the local match patterns, connection selection, dispatch guard, and queue and transport effects are unspecified. The recommendation does not determine whether the actual guard depends on receipt."
+              ],
+              "MakeTransferResponseAvailable": [
+                "E is unknown",
+                "G is unknown",
+                "M is unknown",
+                "The first-readiness observation is distinct from send eligibility and submission. The local producer state that binds the individual response, the condition for first readiness, and the atomic effects recording that readiness are unspecified.",
+                "The readiness label is identified, but the producer-side match, first-readiness condition, and effects are unspecified. Readiness is neither transport eligibility nor submission."
+              ],
+              "u0": [
+                "B does not yet specify IXFR admission, handling start and end, or resource and scheduling conditions for overlap. An executable witness cannot be established from the supplied rules; this does not establish that the capability is absent.",
+                "Behavior rules have not yet defined the start and end of IXFR handling or how multiple IXFR requests are admitted and serviced on a connection.",
+                "The IXFR MUST (u0.e0) supplies a capability constraint, not a handling transition. Admission, start and end of server handling, and resource or scheduling conditions for overlap remain unspecified. No executable IXFR handling rule is derived here."
+              ],
+              "u0.n2": [
+                "u0.n2: external capability assertion needs a behavioral witness or its evidence"
+              ]
+            },
+            "criteria": [
+              {
+                "node": "u0.n2",
+                "locally_ready": false,
+                "local_gaps": [
+                  "DeliverTransferResponse",
+                  "DispatchTransferQuery",
+                  "MakeTransferResponseAvailable",
+                  "u0",
+                  "u0.n2"
+                ]
+              }
+            ]
+          }
+        ],
+        "dependencies": [
+          "CanHandle",
+          "ConcurrentTransferGoal",
+          "DeliverTransferResponse",
+          "DispatchTransferQuery",
+          "DoQEndpoint",
+          "HandleConcurrently",
+          "MakeTransferResponseAvailable",
+          "QuicConnection",
+          "ReceiveTransferResponse",
+          "ResponseAvailable",
+          "SendTransferQuery",
+          "TransferRequest",
+          "TransferResponse",
+          "u0.e0",
+          "u0.n0",
+          "u0.n1",
+          "u0.n2",
+          "u0.n3",
+          "u0.n4",
+          "u0.n5",
+          "u0.n6",
+          "u0.n7",
+          "u0.n8",
+          "u0.v0",
+          "u0.v1"
+        ],
+        "assumptions": {
+          "DoQEndpoint": [
+            "Interpret the u2 implementation declaration as a deployed protocol actor, not a software product identifier. Within any one interpretation of u2, all references to that declaration keep the same identity. When observing both sides of a connection, use separate endpoint views and identify the requesting and responding actors explicitly; do not silently rebind the declaration. No endpoint or connection identity is inferred across units."
+          ]
+        },
+        "gaps": {
+          "DeliverTransferResponse": [
+            "E is unknown",
+            "G is unknown",
+            "M is unknown",
+            "Only delivery to the requesting actor's DoQ processing is observed here. Missing are the transport and delivery patterns that bind the actor, connection and response from the data actually sent, the delivery conditions, and the associated consumption and state effects. ResponseForRequest records correlation, not arrival or delivery. This rule does not merge transport receipt with DoQ delivery.",
+            "The DoQ delivery label is identified, but the matching transport data, delivery guard, and consumption and state effects are unspecified. Correlation alone is not delivery."
+          ],
+          "DispatchTransferQuery": [
+            "E is unknown",
+            "G is unknown",
+            "M is unknown",
+            "Only the query handoff observation is defined. The local patterns supplying the actor, queued query, selected connection and destination, actual dispatch eligibility, and atomic queue and transport effects are missing. The SHOULD does not establish a reuse policy, a scheduling restriction, or the presence or absence of a receipt-dependent guard.",
+            "The handoff label is identified, but the local match patterns, connection selection, dispatch guard, and queue and transport effects are unspecified. The recommendation does not determine whether the actual guard depends on receipt."
+          ],
+          "MakeTransferResponseAvailable": [
+            "E is unknown",
+            "G is unknown",
+            "M is unknown",
+            "The first-readiness observation is distinct from send eligibility and submission. The local producer state that binds the individual response, the condition for first readiness, and the atomic effects recording that readiness are unspecified.",
+            "The readiness label is identified, but the producer-side match, first-readiness condition, and effects are unspecified. Readiness is neither transport eligibility nor submission."
+          ],
+          "u0": [
+            "B does not yet specify IXFR admission, handling start and end, or resource and scheduling conditions for overlap. An executable witness cannot be established from the supplied rules; this does not establish that the capability is absent.",
+            "Behavior rules have not yet defined the start and end of IXFR handling or how multiple IXFR requests are admitted and serviced on a connection.",
+            "The IXFR MUST (u0.e0) supplies a capability constraint, not a handling transition. Admission, start and end of server handling, and resource or scheduling conditions for overlap remain unspecified. No executable IXFR handling rule is derived here."
+          ],
+          "u0.n2": [
+            "u0.n2: external capability assertion needs a behavioral witness or its evidence"
+          ]
+        },
+        "missing_verification_inputs": [
+          "For each applicable bound server/connection context, assess CanHandle against a witness execution allowed from that context. Supply the server configuration, request identities and types, and server-side handling intervals or equivalent evidence establishing overlap of at least two distinct requests of the goal's type on that connection. A mixed-type pair, queued requests alone, or a witness from a different context does not suffice. This is not a state invariant requiring active requests.",
+          "For each request type independently, supply the server configuration, connection identity, request-type and request-instance evidence, and server-side handling observations or equivalent capability evidence showing overlap of two or more distinct matching requests on that connection. A mixed-type pair alone is not a witness for either same-type goal.",
+          "concrete scenario or configuration",
+          "check method covering Capability",
+          "existential execution witness method"
+        ],
+        "plan": {}
+      },
+      {
+        "unit": "u1",
+        "modeling_ready": false,
+        "verification_ready": false,
+        "verification_status": "incomplete",
+        "verification_conditions_declared": false,
+        "anchors": [
+          {
+            "anchor": "RFC9250:section-5.7-2.2:A1",
+            "norm": "u1.n1",
+            "strength": "MUST",
+            "modeling_ready": false,
+            "gaps": {
+              "DeliverTransferResponse": [
+                "E is unknown",
+                "G is unknown",
+                "M is unknown",
+                "Only delivery to the requesting actor's DoQ processing is observed here. Missing are the transport and delivery patterns that bind the actor, connection and response from the data actually sent, the delivery conditions, and the associated consumption and state effects. ResponseForRequest records correlation, not arrival or delivery. This rule does not merge transport receipt with DoQ delivery.",
+                "The DoQ delivery label is identified, but the matching transport data, delivery guard, and consumption and state effects are unspecified. Correlation alone is not delivery."
+              ],
+              "DispatchTransferQuery": [
+                "E is unknown",
+                "G is unknown",
+                "M is unknown",
+                "Only the query handoff observation is defined. The local patterns supplying the actor, queued query, selected connection and destination, actual dispatch eligibility, and atomic queue and transport effects are missing. The SHOULD does not establish a reuse policy, a scheduling restriction, or the presence or absence of a receipt-dependent guard.",
+                "The handoff label is identified, but the local match patterns, connection selection, dispatch guard, and queue and transport effects are unspecified. The recommendation does not determine whether the actual guard depends on receipt."
+              ],
+              "MakeTransferResponseAvailable": [
+                "E is unknown",
+                "G is unknown",
+                "M is unknown",
+                "The first-readiness observation is distinct from send eligibility and submission. The local producer state that binds the individual response, the condition for first readiness, and the atomic effects recording that readiness are unspecified.",
+                "The readiness label is identified, but the producer-side match, first-readiness condition, and effects are unspecified. Readiness is neither transport eligibility nor submission."
+              ],
+              "u1": [
+                "B does not yet specify AXFR admission, handling start and end, or resource and scheduling conditions for overlap. An executable witness cannot be established from the supplied rules; this does not establish that the capability is absent.",
+                "Behavior rules have not yet defined the start and end of AXFR handling or how multiple AXFR requests are admitted and serviced on a connection.",
+                "The AXFR MUST (u1.e0) supplies a capability constraint, not a handling transition. Admission, start and end of server handling, and resource or scheduling conditions for overlap remain unspecified. No executable AXFR handling rule is derived here."
+              ],
+              "u1.n2": [
+                "u1.n2: external capability assertion needs a behavioral witness or its evidence"
+              ]
+            },
+            "criteria": [
+              {
+                "node": "u1.n2",
+                "locally_ready": false,
+                "local_gaps": [
+                  "DeliverTransferResponse",
+                  "DispatchTransferQuery",
+                  "MakeTransferResponseAvailable",
+                  "u1",
+                  "u1.n2"
+                ]
+              }
+            ]
+          }
+        ],
+        "dependencies": [
+          "CanHandle",
+          "ConcurrentTransferGoal",
+          "DeliverTransferResponse",
+          "DispatchTransferQuery",
+          "DoQEndpoint",
+          "HandleConcurrently",
+          "MakeTransferResponseAvailable",
+          "QuicConnection",
+          "ReceiveTransferResponse",
+          "ResponseAvailable",
+          "SendTransferQuery",
+          "TransferRequest",
+          "TransferResponse",
+          "u1.e0",
+          "u1.n0",
+          "u1.n1",
+          "u1.n2",
+          "u1.n3",
+          "u1.n4",
+          "u1.n5",
+          "u1.n6",
+          "u1.n7",
+          "u1.n8",
+          "u1.v0",
+          "u1.v1"
+        ],
+        "assumptions": {
+          "DoQEndpoint": [
+            "Interpret the u2 implementation declaration as a deployed protocol actor, not a software product identifier. Within any one interpretation of u2, all references to that declaration keep the same identity. When observing both sides of a connection, use separate endpoint views and identify the requesting and responding actors explicitly; do not silently rebind the declaration. No endpoint or connection identity is inferred across units."
+          ]
+        },
+        "gaps": {
+          "DeliverTransferResponse": [
+            "E is unknown",
+            "G is unknown",
+            "M is unknown",
+            "Only delivery to the requesting actor's DoQ processing is observed here. Missing are the transport and delivery patterns that bind the actor, connection and response from the data actually sent, the delivery conditions, and the associated consumption and state effects. ResponseForRequest records correlation, not arrival or delivery. This rule does not merge transport receipt with DoQ delivery.",
+            "The DoQ delivery label is identified, but the matching transport data, delivery guard, and consumption and state effects are unspecified. Correlation alone is not delivery."
+          ],
+          "DispatchTransferQuery": [
+            "E is unknown",
+            "G is unknown",
+            "M is unknown",
+            "Only the query handoff observation is defined. The local patterns supplying the actor, queued query, selected connection and destination, actual dispatch eligibility, and atomic queue and transport effects are missing. The SHOULD does not establish a reuse policy, a scheduling restriction, or the presence or absence of a receipt-dependent guard.",
+            "The handoff label is identified, but the local match patterns, connection selection, dispatch guard, and queue and transport effects are unspecified. The recommendation does not determine whether the actual guard depends on receipt."
+          ],
+          "MakeTransferResponseAvailable": [
+            "E is unknown",
+            "G is unknown",
+            "M is unknown",
+            "The first-readiness observation is distinct from send eligibility and submission. The local producer state that binds the individual response, the condition for first readiness, and the atomic effects recording that readiness are unspecified.",
+            "The readiness label is identified, but the producer-side match, first-readiness condition, and effects are unspecified. Readiness is neither transport eligibility nor submission."
+          ],
+          "u1": [
+            "B does not yet specify AXFR admission, handling start and end, or resource and scheduling conditions for overlap. An executable witness cannot be established from the supplied rules; this does not establish that the capability is absent.",
+            "Behavior rules have not yet defined the start and end of AXFR handling or how multiple AXFR requests are admitted and serviced on a connection.",
+            "The AXFR MUST (u1.e0) supplies a capability constraint, not a handling transition. Admission, start and end of server handling, and resource or scheduling conditions for overlap remain unspecified. No executable AXFR handling rule is derived here."
+          ],
+          "u1.n2": [
+            "u1.n2: external capability assertion needs a behavioral witness or its evidence"
+          ]
+        },
+        "missing_verification_inputs": [
+          "For each applicable bound server/connection context, assess CanHandle against a witness execution allowed from that context. Supply the server configuration, request identities and types, and server-side handling intervals or equivalent evidence establishing overlap of at least two distinct requests of the goal's type on that connection. A mixed-type pair, queued requests alone, or a witness from a different context does not suffice. This is not a state invariant requiring active requests.",
+          "For each request type independently, supply the server configuration, connection identity, request-type and request-instance evidence, and server-side handling observations or equivalent capability evidence showing overlap of two or more distinct matching requests on that connection. A mixed-type pair alone is not a witness for either same-type goal.",
+          "concrete scenario or configuration",
+          "check method covering Capability",
+          "existential execution witness method"
+        ],
+        "plan": {}
+      },
+      {
+        "unit": "u2",
+        "modeling_ready": false,
+        "verification_ready": false,
+        "verification_status": "incomplete",
+        "verification_conditions_declared": false,
+        "anchors": [
+          {
+            "anchor": "RFC9250:section-5.7-2.3:A1",
+            "norm": "u2.n8",
+            "strength": "SHOULD",
+            "modeling_ready": false,
+            "gaps": {
+              "DeliverTransferResponse": [
+                "E is unknown",
+                "G is unknown",
+                "M is unknown",
+                "Only delivery to the requesting actor's DoQ processing is observed here. Missing are the transport and delivery patterns that bind the actor, connection and response from the data actually sent, the delivery conditions, and the associated consumption and state effects. ResponseForRequest records correlation, not arrival or delivery. This rule does not merge transport receipt with DoQ delivery.",
+                "The DoQ delivery label is identified, but the matching transport data, delivery guard, and consumption and state effects are unspecified. Correlation alone is not delivery."
+              ],
+              "DispatchTransferQuery": [
+                "E is unknown",
+                "G is unknown",
+                "M is unknown",
+                "Only the query handoff observation is defined. The local patterns supplying the actor, queued query, selected connection and destination, actual dispatch eligibility, and atomic queue and transport effects are missing. The SHOULD does not establish a reuse policy, a scheduling restriction, or the presence or absence of a receipt-dependent guard.",
+                "The handoff label is identified, but the local match patterns, connection selection, dispatch guard, and queue and transport effects are unspecified. The recommendation does not determine whether the actual guard depends on receipt."
+              ],
+              "MakeTransferResponseAvailable": [
+                "E is unknown",
+                "G is unknown",
+                "M is unknown",
+                "The first-readiness observation is distinct from send eligibility and submission. The local producer state that binds the individual response, the condition for first readiness, and the atomic effects recording that readiness are unspecified.",
+                "The readiness label is identified, but the producer-side match, first-readiness condition, and effects are unspecified. Readiness is neither transport eligibility nor submission."
+              ],
+              "u2": [
+                "B lacks queue-entry, response-submission, and ordered sender-side stream-data behavior, as well as the eligibility history needed for the promptness assessments. Missing producers in this partial model do not establish closed events. Record any added history without changing the allowed protocol executions, including executions that omit a recommended send.",
+                "Behavior rules must supply connection selection, queue and dispatch observations, response readiness and send steps, and stream-data observations. The normative checks must retain the indexed SHOULD and MAY scopes; a trace without interleaving is not by itself a violation. Missing observations are not evidence that a recommendation was satisfied or violated.",
+                "The shared model does not supply queue-entry, response-submission, or sender-side stream-data actions. Response submission needs a separate observation and transport effects tied to the individual response, producer and connection; checking interleaving requires ordered stream-data observations rather than whole-response delivery order."
+              ]
+            },
+            "criteria": [
+              {
+                "node": "u2.n1",
+                "locally_ready": false,
+                "local_gaps": [
+                  "DeliverTransferResponse",
+                  "DispatchTransferQuery",
+                  "MakeTransferResponseAvailable",
+                  "u2"
+                ]
+              },
+              {
+                "node": "u2.n4",
+                "locally_ready": false,
+                "local_gaps": [
+                  "DeliverTransferResponse",
+                  "DispatchTransferQuery",
+                  "MakeTransferResponseAvailable",
+                  "u2"
+                ]
+              },
+              {
+                "node": "u2.n10",
+                "locally_ready": false,
+                "local_gaps": [
+                  "DeliverTransferResponse",
+                  "DispatchTransferQuery",
+                  "MakeTransferResponseAvailable",
+                  "u2"
+                ]
+              },
+              {
+                "node": "u2.n16",
+                "locally_ready": false,
+                "local_gaps": [
+                  "DeliverTransferResponse",
+                  "DispatchTransferQuery",
+                  "MakeTransferResponseAvailable",
+                  "u2"
+                ]
+              },
+              {
+                "node": "u2.n23",
+                "locally_ready": false,
+                "local_gaps": [
+                  "DeliverTransferResponse",
+                  "DispatchTransferQuery",
+                  "MakeTransferResponseAvailable",
+                  "u2"
+                ]
+              },
+              {
+                "node": "u2.n26",
+                "locally_ready": false,
+                "local_gaps": [
+                  "DeliverTransferResponse",
+                  "DispatchTransferQuery",
+                  "MakeTransferResponseAvailable",
+                  "u2"
+                ]
+              },
+              {
+                "node": "u2.n29",
+                "locally_ready": false,
+                "local_gaps": [
+                  "DeliverTransferResponse",
+                  "DispatchTransferQuery",
+                  "MakeTransferResponseAvailable",
+                  "u2"
+                ]
+              },
+              {
+                "node": "u2.n32",
+                "locally_ready": false,
+                "local_gaps": [
+                  "DeliverTransferResponse",
+                  "DispatchTransferQuery",
+                  "MakeTransferResponseAvailable",
+                  "u2"
+                ]
+              },
+              {
+                "node": "u2.n37",
+                "locally_ready": false,
+                "local_gaps": [
+                  "DeliverTransferResponse",
+                  "DispatchTransferQuery",
+                  "MakeTransferResponseAvailable",
+                  "u2"
+                ]
+              },
+              {
+                "node": "u2.n49",
+                "locally_ready": false,
+                "local_gaps": [
+                  "DeliverTransferResponse",
+                  "DispatchTransferQuery",
+                  "MakeTransferResponseAvailable",
+                  "u2"
+                ]
+              },
+              {
+                "node": "u2.n53",
+                "locally_ready": false,
+                "local_gaps": [
+                  "DeliverTransferResponse",
+                  "DispatchTransferQuery",
+                  "MakeTransferResponseAvailable",
+                  "u2"
+                ]
+              },
+              {
+                "node": "u2.n56",
+                "locally_ready": false,
+                "local_gaps": [
+                  "DeliverTransferResponse",
+                  "DispatchTransferQuery",
+                  "MakeTransferResponseAvailable",
+                  "u2"
+                ]
+              }
+            ]
+          },
+          {
+            "anchor": "RFC9250:section-5.7-2.3.2.3:A1",
+            "norm": "u2.n62",
+            "strength": "MAY",
+            "modeling_ready": false,
+            "gaps": {
+              "DeliverTransferResponse": [
+                "E is unknown",
+                "G is unknown",
+                "M is unknown",
+                "Only delivery to the requesting actor's DoQ processing is observed here. Missing are the transport and delivery patterns that bind the actor, connection and response from the data actually sent, the delivery conditions, and the associated consumption and state effects. ResponseForRequest records correlation, not arrival or delivery. This rule does not merge transport receipt with DoQ delivery.",
+                "The DoQ delivery label is identified, but the matching transport data, delivery guard, and consumption and state effects are unspecified. Correlation alone is not delivery."
+              ],
+              "DispatchTransferQuery": [
+                "E is unknown",
+                "G is unknown",
+                "M is unknown",
+                "Only the query handoff observation is defined. The local patterns supplying the actor, queued query, selected connection and destination, actual dispatch eligibility, and atomic queue and transport effects are missing. The SHOULD does not establish a reuse policy, a scheduling restriction, or the presence or absence of a receipt-dependent guard.",
+                "The handoff label is identified, but the local match patterns, connection selection, dispatch guard, and queue and transport effects are unspecified. The recommendation does not determine whether the actual guard depends on receipt."
+              ],
+              "MakeTransferResponseAvailable": [
+                "E is unknown",
+                "G is unknown",
+                "M is unknown",
+                "The first-readiness observation is distinct from send eligibility and submission. The local producer state that binds the individual response, the condition for first readiness, and the atomic effects recording that readiness are unspecified.",
+                "The readiness label is identified, but the producer-side match, first-readiness condition, and effects are unspecified. Readiness is neither transport eligibility nor submission."
+              ],
+              "u2": [
+                "B lacks queue-entry, response-submission, and ordered sender-side stream-data behavior, as well as the eligibility history needed for the promptness assessments. Missing producers in this partial model do not establish closed events. Record any added history without changing the allowed protocol executions, including executions that omit a recommended send.",
+                "Behavior rules must supply connection selection, queue and dispatch observations, response readiness and send steps, and stream-data observations. The normative checks must retain the indexed SHOULD and MAY scopes; a trace without interleaving is not by itself a violation. Missing observations are not evidence that a recommendation was satisfied or violated.",
+                "The shared model does not supply queue-entry, response-submission, or sender-side stream-data actions. Response submission needs a separate observation and transport effects tied to the individual response, producer and connection; checking interleaving requires ordered stream-data observations rather than whole-response delivery order."
+              ]
+            },
+            "criteria": [
+              {
+                "node": "u2.n1",
+                "locally_ready": false,
+                "local_gaps": [
+                  "DeliverTransferResponse",
+                  "DispatchTransferQuery",
+                  "MakeTransferResponseAvailable",
+                  "u2"
+                ]
+              },
+              {
+                "node": "u2.n4",
+                "locally_ready": false,
+                "local_gaps": [
+                  "DeliverTransferResponse",
+                  "DispatchTransferQuery",
+                  "MakeTransferResponseAvailable",
+                  "u2"
+                ]
+              },
+              {
+                "node": "u2.n63",
+                "locally_ready": false,
+                "local_gaps": [
+                  "DeliverTransferResponse",
+                  "DispatchTransferQuery",
+                  "MakeTransferResponseAvailable",
+                  "u2"
+                ]
+              }
+            ]
+          }
+        ],
+        "dependencies": [
+          "AsSoonAsQueued",
+          "DeliverTransferResponse",
+          "DispatchTransferQuery",
+          "DoQEndpoint",
+          "MakeTransferResponseAvailable",
+          "NextQueryOnConnection",
+          "QueueTiming",
+          "QuicConnection",
+          "ReceiveTransferResponse",
+          "RequestsToPrimary",
+          "ResponseAvailable",
+          "ResponseForRequest",
+          "ResponseStreamGroup",
+          "SendRequestsInParallel",
+          "SendResponseWhenAvailable",
+          "SendStreamsIntermingled",
+          "SendTransferQuery",
+          "StreamsForRequestGroup",
+          "TransferGroupMember",
+          "TransferRequest",
+          "TransferRequestGroup",
+          "TransferResponse",
+          "UseSameConnection",
+          "WaitForReceiptBeforeSend",
+          "u2.e0",
+          "u2.e1",
+          "u2.e2",
+          "u2.e3",
+          "u2.e4",
+          "u2.e5",
+          "u2.n0",
+          "u2.n1",
+          "u2.n10",
+          "u2.n11",
+          "u2.n12",
+          "u2.n13",
+          "u2.n14",
+          "u2.n15",
+          "u2.n16",
+          "u2.n17",
+          "u2.n18",
+          "u2.n19",
+          "u2.n2",
+          "u2.n20",
+          "u2.n21",
+          "u2.n22",
+          "u2.n23",
+          "u2.n24",
+          "u2.n25",
+          "u2.n26",
+          "u2.n27",
+          "u2.n28",
+          "u2.n29",
+          "u2.n3",
+          "u2.n30",
+          "u2.n31",
+          "u2.n32",
+          "u2.n33",
+          "u2.n34",
+          "u2.n35",
+          "u2.n36",
+          "u2.n37",
+          "u2.n38",
+          "u2.n39",
+          "u2.n4",
+          "u2.n40",
+          "u2.n41",
+          "u2.n42",
+          "u2.n43",
+          "u2.n44",
+          "u2.n45",
+          "u2.n46",
+          "u2.n47",
+          "u2.n48",
+          "u2.n49",
+          "u2.n5",
+          "u2.n50",
+          "u2.n51",
+          "u2.n52",
+          "u2.n53",
+          "u2.n54",
+          "u2.n55",
+          "u2.n56",
+          "u2.n57",
+          "u2.n58",
+          "u2.n59",
+          "u2.n6",
+          "u2.n60",
+          "u2.n61",
+          "u2.n62",
+          "u2.n63",
+          "u2.n64",
+          "u2.n65",
+          "u2.n66",
+          "u2.n7",
+          "u2.n8",
+          "u2.n9",
+          "u2.v0",
+          "u2.v1",
+          "u2.v2",
+          "u2.v3",
+          "u2.v4",
+          "u2.v5",
+          "u2.v6",
+          "u2.v7",
+          "u2.v8",
+          "u2.v9"
+        ],
+        "assumptions": {
+          "DoQEndpoint": [
+            "Interpret the u2 implementation declaration as a deployed protocol actor, not a software product identifier. Within any one interpretation of u2, all references to that declaration keep the same identity. When observing both sides of a connection, use separate endpoint views and identify the requesting and responding actors explicitly; do not silently rebind the declaration. No endpoint or connection identity is inferred across units."
+          ],
+          "u2": [
+            "Group membership, intended primary, response correlation, and selected dispatch pairs are available at their observation points independently of whether the recommended sends occur. Request groups do not encode dispatch order. The no-wait and response-send scopes use the same correlation relation but do not identify their independently declared instances.",
+            "Keep the implementation binding fixed within each interpretation. Query dispatch and receipt are requester-side observations; availability and response submission concern the producer of the bound response. Relate endpoint views explicitly rather than borrowing another actor's behavior to satisfy a branch.",
+            "Sample the scenario associations and quantifier restrictions at entry to their respective scopes, independently of whether the recommended sends occur. Keep the resulting bindings through each assessment. The path-valued external assessments use evidence from the path under judgment, not a different path or only the instantaneous state at scope entry.",
+            "The event terms nested in the external calls identify the exact events being assessed; they are not assertions that those events occurred at scope entry. The inherited not negates receipt-dependent gating, not receipt or its temporal precedence. The inherited MAY permits interleaving without requiring it.",
+            "The partial rules retain the requester view for query handoff and response delivery; readiness belongs to the producer identified by the response. This does not identify the two endpoint roles or rebind the implementation declaration within a check. Reuse, prompt dispatch, no-wait, and prompt response submission remain independent checks; interleaving is permitted, not required."
+          ]
+        },
+        "gaps": {
+          "DeliverTransferResponse": [
+            "E is unknown",
+            "G is unknown",
+            "M is unknown",
+            "Only delivery to the requesting actor's DoQ processing is observed here. Missing are the transport and delivery patterns that bind the actor, connection and response from the data actually sent, the delivery conditions, and the associated consumption and state effects. ResponseForRequest records correlation, not arrival or delivery. This rule does not merge transport receipt with DoQ delivery.",
+            "The DoQ delivery label is identified, but the matching transport data, delivery guard, and consumption and state effects are unspecified. Correlation alone is not delivery."
+          ],
+          "DispatchTransferQuery": [
+            "E is unknown",
+            "G is unknown",
+            "M is unknown",
+            "Only the query handoff observation is defined. The local patterns supplying the actor, queued query, selected connection and destination, actual dispatch eligibility, and atomic queue and transport effects are missing. The SHOULD does not establish a reuse policy, a scheduling restriction, or the presence or absence of a receipt-dependent guard.",
+            "The handoff label is identified, but the local match patterns, connection selection, dispatch guard, and queue and transport effects are unspecified. The recommendation does not determine whether the actual guard depends on receipt."
+          ],
+          "MakeTransferResponseAvailable": [
+            "E is unknown",
+            "G is unknown",
+            "M is unknown",
+            "The first-readiness observation is distinct from send eligibility and submission. The local producer state that binds the individual response, the condition for first readiness, and the atomic effects recording that readiness are unspecified.",
+            "The readiness label is identified, but the producer-side match, first-readiness condition, and effects are unspecified. Readiness is neither transport eligibility nor submission."
+          ],
+          "u2": [
+            "B lacks queue-entry, response-submission, and ordered sender-side stream-data behavior, as well as the eligibility history needed for the promptness assessments. Missing producers in this partial model do not establish closed events. Record any added history without changing the allowed protocol executions, including executions that omit a recommended send.",
+            "Behavior rules must supply connection selection, queue and dispatch observations, response readiness and send steps, and stream-data observations. The normative checks must retain the indexed SHOULD and MAY scopes; a trace without interleaving is not by itself a violation. Missing observations are not evidence that a recommendation was satisfied or violated.",
+            "The shared model does not supply queue-entry, response-submission, or sender-side stream-data actions. Response submission needs a separate observation and transport effects tied to the individual response, producer and connection; checking interleaving requires ordered stream-data observations rather than whole-response delivery order."
+          ]
+        },
+        "missing_verification_inputs": [
+          "For each sampled response, supply its producer and request correlation, first-readiness event, first eligible submission opportunity on the bound connection, and matching submission or evidence of omission. Distinguish transport blocking from a policy that waits for another response or stream.",
+          "For each selected queued request, supply its own enqueue point, first eligible query handoff opportunity, and actual handoff, with evidence distinguishing transport blocking from a response-dependent guard. No simultaneous-send requirement or fixed wall-clock bound is imposed.",
+          "Supply per-request enqueue and dispatch observations and evidence of send eligibility, including transport blocking and any response-dependent dispatch guard. The assessment is defined only for an observation window with sufficient evidence to judge the selected dispatches.",
+          "Supply producer and request correlation for each response, its readiness observation, the connection and response dispatch observation, and the transport eligibility history needed to distinguish blocking from intentional delay.",
+          "Supply request identities and types, the intended primary, and query handoff evidence with actual connection identities for the selected dispatches. Exercise cross-type reuse with a mixed AXFR/IXFR group to that primary. Missing dispatch evidence is not a successful reuse check.",
+          "Supply selected stream identities and ordered sender-side stream-data observations for the bound actor and connection. An A-B-A pattern across two selected streams can witness interleaving; whole-response delivery order alone cannot.",
+          "Supply the actual dispatch enabling conditions, or equivalent evidence that distinguishes an otherwise eligible dispatch with receipt pending from a dispatch gated on that receipt. Receipt preceding dispatch in a trace is insufficient by itself.",
+          "Supply the bound scenario and its termination and scheduling semantics, including role and connection assignments and the group and correlation facts at scope entry. An open observation prefix or a search cutoff does not establish completion or omission.",
+          "Supply the dispatch enabling condition, or an observation that distinguishes an otherwise eligible send with receipt pending from one gated on receipt. Timestamp order alone is insufficient.",
+          "Supply the selected group, its AXFR/IXFR classifications, intended primary, and outbound dispatch-to-connection mapping over the observation window. Exercising reuse across request types requires a mixed AXFR/IXFR group to that primary.",
+          "Supply the selected stream membership and ordered sender-side stream-data observations for that connection. Whole-response delivery order at the peer alone does not determine stream-data interleaving.",
+          "concrete scenario or configuration",
+          "check method covering Path, State",
+          "universal path method"
+        ],
+        "plan": {}
+      }
+    ]
+  }
+}

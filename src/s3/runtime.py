@@ -90,18 +90,19 @@ def construct_behavior(sources, definitions, bindings, notes, backend):
     reply = propose("C2", backend, indexed_units=sources.prompt, definitions=definitions,
                     bindings=bindings, definition_notes=notes)
     try:
-        vocab = Vocabulary(definitions)
+        vocab = sources.vocab
+        checked = {}
         for name, rule in unique(reply["rules"], "id", "rules").items():
-            check_rule(rule, vocab)
-            require(all(k in sources.nodes for k in rule["basis"]), name, "unknown source in basis")
+            used, writes, missing = check_rule(rule, vocab)
+            checked[name] = (used, writes, missing + sources.check_rule_uses(rule))
     except ValueError as exc:
         raise GenerationError("C2", str(exc), reply) from exc
-    return reply["rules"], reply["notes"]
+    return reply["rules"], reply["notes"], checked
 
 
-def construct_requirements(sources, definitions, bindings, rules, notes, backend):
+def construct_requirements(sources, definitions, bindings, rules, notes, backend, *, rule_gaps=None):
     return propose("C3", backend, indexed_units=sources.prompt, definitions=definitions,
-                   bindings=bindings, rules=rules, model_notes=notes)
+                   bindings=bindings, rules=rules, rule_gaps=rule_gaps or {}, model_notes=notes)
 
 
 def index_structure(intake):
@@ -112,7 +113,7 @@ def index_structure(intake):
     for unit in intake["semantic_units"]:
         pointer = unit["unit_pointer"]
         try:
-            indexed.append(index_unit_structure(unit, bindings.get(pointer, [])))
+            indexed.append(index_unit_structure(unit, bindings.get(pointer, []), with_scopes=True))
         except (KeyError, TypeError, ValueError) as exc:
             raise ValueError(f"{pointer}: invalid indexed structure: {exc}") from exc
     return indexed
@@ -136,12 +137,13 @@ def run_s3(s2_result, backend=None, *, shared_definitions=None, verification=Non
         backend = load_llm_backend(config, provider=provider)
 
     definitions, bindings, notes = construct_definitions(sources, backend, shared_definitions)
-    rules, rule_notes = construct_behavior(sources, definitions, bindings, notes, backend)
+    rules, rule_notes, checked = construct_behavior(sources, definitions, bindings, notes, backend)
     notes = [*notes, *rule_notes]
-    reply = construct_requirements(sources, definitions, bindings, rules, notes, backend)
+    reply = construct_requirements(sources, definitions, bindings, rules, notes, backend,
+                                   rule_gaps={rid: missing for rid, (_, _, missing) in checked.items() if missing})
     try:
         model = assemble_model(intake["document_id"], sources, definitions, bindings, rules,
-                               reply["requirements"], notes, reply["notes"])
+                               reply["requirements"], notes, reply["notes"], checked_rules=checked)
     except ValueError as exc:
         raise GenerationError("assembly", str(exc), {"definitions": definitions, "bindings": bindings,
                               "rules": rules, "notes": notes, "C3": reply}) from exc

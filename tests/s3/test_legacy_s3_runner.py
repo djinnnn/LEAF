@@ -1,4 +1,4 @@
-"""Offline integration tests for the unified S3 entry point."""
+"""Offline regression of the historical explicit-contract runner."""
 import copy
 import hashlib
 import json
@@ -15,7 +15,8 @@ for folder in ("src", "src/s3", "evaluation/s3", "scripts"):
 from llm_backend import LLMResponse
 from structured_input import load_structured
 from rfc9250_contract_profile import make_profile
-import run_s3
+sys.path.insert(0, str(ROOT / "scripts/s3"))
+import run_s3_baseline as run_s3
 
 
 class S3RunnerTests(unittest.TestCase):

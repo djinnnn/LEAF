@@ -1,0 +1,268 @@
+[
+  {
+    "case": "cancel-without-optional-code",
+    "source": "supplied observation trace",
+    "expected": true,
+    "agrees": true,
+    "mandatory_on_path": true,
+    "judgements": [
+      {
+        "norm": "u0.n26",
+        "strength": "MUST",
+        "entry": 0,
+        "objects": {
+          "client": "client",
+          "server": "server",
+          "query": "q",
+          "transaction": "t",
+          "stream": "stream",
+          "stop_sending": "stop"
+        },
+        "content": true,
+        "permission": false
+      },
+      {
+        "norm": "u0.n31",
+        "strength": "SHOULD",
+        "entry": 0,
+        "objects": {
+          "client": "client",
+          "server": "server",
+          "query": "q",
+          "transaction": "t",
+          "stream": "stream",
+          "stop_sending": "stop"
+        },
+        "content": false,
+        "permission": false
+      },
+      {
+        "norm": "u0.n36",
+        "strength": "MAY",
+        "entry": 0,
+        "objects": {
+          "client": "client",
+          "server": "server",
+          "query": "q",
+          "transaction": "t",
+          "stream": "stream",
+          "stop_sending": "stop"
+        },
+        "content": false,
+        "permission": true
+      },
+      {
+        "norm": "u0.n50",
+        "strength": "MUST",
+        "entry": 0,
+        "objects": {
+          "client": "client",
+          "server": "server",
+          "query": "q",
+          "transaction": "t",
+          "stream": "stream",
+          "stop_sending": "stop"
+        },
+        "content": true,
+        "permission": false
+      },
+      {
+        "norm": "u0.n60",
+        "strength": "SHOULD_NOT",
+        "entry": 2,
+        "objects": {
+          "client": "client",
+          "server": "server",
+          "query": "q",
+          "transaction": "t",
+          "stream": "stream",
+          "stop_sending": "stop"
+        },
+        "content": true,
+        "permission": false
+      }
+    ],
+    "instances": [
+      {
+        "norm": "u0.n26",
+        "criterion": "u0.n27",
+        "entry": 0,
+        "objects": {
+          "client": "client",
+          "server": "server",
+          "query": "q",
+          "transaction": "t",
+          "stream": "stream",
+          "stop_sending": "stop"
+        },
+        "fulfilled": true,
+        "fulfilled_at": 1
+      },
+      {
+        "norm": "u0.n31",
+        "criterion": "u0.n32",
+        "entry": 0,
+        "objects": {
+          "client": "client",
+          "server": "server",
+          "query": "q",
+          "transaction": "t",
+          "stream": "stream",
+          "stop_sending": "stop"
+        },
+        "fulfilled": false,
+        "fulfilled_at": null
+      },
+      {
+        "norm": "u0.n50",
+        "criterion": "u0.n51",
+        "entry": 0,
+        "objects": {
+          "client": "client",
+          "server": "server",
+          "query": "q",
+          "transaction": "t",
+          "stream": "stream",
+          "stop_sending": "stop"
+        },
+        "fulfilled": true,
+        "fulfilled_at": 1
+      },
+      {
+        "norm": "u0.n60",
+        "criterion": "u0.n61",
+        "entry": 2,
+        "objects": {
+          "client": "client",
+          "server": "server",
+          "query": "q",
+          "transaction": "t",
+          "stream": "stream",
+          "stop_sending": "stop"
+        },
+        "fulfilled": false,
+        "fulfilled_at": null
+      }
+    ],
+    "gaps": [],
+    "complete": true
+  },
+  {
+    "case": "send-without-abandon",
+    "source": "supplied observation trace",
+    "expected": false,
+    "agrees": true,
+    "mandatory_on_path": false,
+    "judgements": [
+      {
+        "norm": "u0.n26",
+        "strength": "MUST",
+        "entry": 0,
+        "objects": {
+          "client": "client",
+          "server": "server",
+          "query": "q",
+          "transaction": "t",
+          "stream": "stream",
+          "stop_sending": "stop"
+        },
+        "content": true,
+        "permission": false
+      },
+      {
+        "norm": "u0.n31",
+        "strength": "SHOULD",
+        "entry": 0,
+        "objects": {
+          "client": "client",
+          "server": "server",
+          "query": "q",
+          "transaction": "t",
+          "stream": "stream",
+          "stop_sending": "stop"
+        },
+        "content": false,
+        "permission": false
+      },
+      {
+        "norm": "u0.n36",
+        "strength": "MAY",
+        "entry": 0,
+        "objects": {
+          "client": "client",
+          "server": "server",
+          "query": "q",
+          "transaction": "t",
+          "stream": "stream",
+          "stop_sending": "stop"
+        },
+        "content": false,
+        "permission": true
+      },
+      {
+        "norm": "u0.n50",
+        "strength": "MUST",
+        "entry": 0,
+        "objects": {
+          "client": "client",
+          "server": "server",
+          "query": "q",
+          "transaction": "t",
+          "stream": "stream",
+          "stop_sending": "stop"
+        },
+        "content": false,
+        "permission": false
+      }
+    ],
+    "instances": [
+      {
+        "norm": "u0.n26",
+        "criterion": "u0.n27",
+        "entry": 0,
+        "objects": {
+          "client": "client",
+          "server": "server",
+          "query": "q",
+          "transaction": "t",
+          "stream": "stream",
+          "stop_sending": "stop"
+        },
+        "fulfilled": true,
+        "fulfilled_at": 1
+      },
+      {
+        "norm": "u0.n31",
+        "criterion": "u0.n32",
+        "entry": 0,
+        "objects": {
+          "client": "client",
+          "server": "server",
+          "query": "q",
+          "transaction": "t",
+          "stream": "stream",
+          "stop_sending": "stop"
+        },
+        "fulfilled": false,
+        "fulfilled_at": null
+      },
+      {
+        "norm": "u0.n50",
+        "criterion": "u0.n51",
+        "entry": 0,
+        "objects": {
+          "client": "client",
+          "server": "server",
+          "query": "q",
+          "transaction": "t",
+          "stream": "stream",
+          "stop_sending": "stop"
+        },
+        "fulfilled": false,
+        "fulfilled_at": null
+      }
+    ],
+    "gaps": [],
+    "complete": true
+  }
+]

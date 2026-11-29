@@ -1,0 +1,106 @@
+{
+  "schema_version": "s4-scenario/v1",
+  "domains": {
+    "DoqEndpoint": [
+      {
+        "atom": "client"
+      },
+      {
+        "atom": "server"
+      }
+    ],
+    "DnsTransaction": [
+      {
+        "atom": "t1"
+      }
+    ],
+    "DnsQuery": [
+      {
+        "atom": "q1"
+      }
+    ],
+    "DoqStream": [
+      {
+        "atom": "stream1"
+      }
+    ],
+    "QuicConnection": [
+      {
+        "atom": "c1"
+      }
+    ],
+    "StopSendingRequest": [
+      {
+        "atom": "stop1"
+      }
+    ],
+    "CancellationLimitPolicy": [
+      {
+        "atom": "limits1"
+      }
+    ],
+    "String": [
+      "DOQ_EXCESSIVE_LOAD",
+      "OTHER"
+    ]
+  },
+  "initial": [
+    [
+      "TransactionQuery",
+      {
+        "atom": "t1"
+      },
+      {
+        "atom": "q1"
+      }
+    ],
+    [
+      "TransactionStream",
+      {
+        "atom": "t1"
+      },
+      {
+        "atom": "stream1"
+      },
+      {
+        "atom": "client"
+      },
+      {
+        "atom": "server"
+      }
+    ],
+    [
+      "OutstandingQuery",
+      {
+        "atom": "q1"
+      },
+      {
+        "atom": "client"
+      }
+    ],
+    [
+      "WantsCancellation",
+      {
+        "atom": "client"
+      },
+      [
+        "CancelQuery",
+        {
+          "atom": "client"
+        },
+        {
+          "atom": "q1"
+        }
+      ]
+    ],
+    [
+      "ServerConnection",
+      {
+        "atom": "server"
+      },
+      {
+        "atom": "c1"
+      }
+    ]
+  ]
+}
